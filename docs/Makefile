@@ -7,8 +7,8 @@
 DIAGRAMAS := $(patsubst %.puml,%.pdf,$(wildcard diagramas/*.puml))
 LATEX := pdflatex -interaction=nonstopmode -halt-on-error
 
-ERS := ers/ERS_Caiza_Freire_Medina.pdf
-INFORME := informe/Informe_Caiza_Freire_Medina.pdf
+ERS := ers/ERS_Caiza_Frias_Medina.pdf
+INFORME := informe/Informe_Caiza_Frias_Medina.pdf
 
 .PHONY: all ers informe diagramas limpiar
 

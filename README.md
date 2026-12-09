@@ -1,6 +1,6 @@
 # Plataforma de Reseñas y Apoyo Académico Estudiantil
 
-Proyecto final de **Aplicaciones Distribuidas** (NRC 36882, ESPE) — Caiza, Freire, Medina.
+Proyecto final de **Aplicaciones Distribuidas** (NRC 36882, ESPE) — Caiza, Frias, Medina.
 
 Los estudiantes consultan y califican a profesores y materias, comentan y reaccionan a las
 reseñas, comparten material de estudio (PDF, JPG, PNG) y guardan favoritos. Un administrador

@@ -4,7 +4,7 @@
 
 @section('contenido')
     <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <h1 class="text-3xl font-bold tracking-tight text-stone-900">Escribir una reseña</h1>
+        <h1 class="titulo-pagina">Escribir una reseña</h1>
         <p class="mt-1 text-stone-500">Cuenta tu experiencia de forma respetuosa y útil para otros estudiantes.</p>
 
         <form method="POST" action="{{ route('resenas.store') }}" enctype="multipart/form-data" class="tarjeta mt-8 space-y-7 p-6 sm:p-8">
@@ -49,7 +49,7 @@
 
             @include('partials.zona-archivos', ['obligatorio' => false])
 
-            <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-stone-50/70 p-4 has-checked:border-marca-300 has-checked:bg-marca-50">
+            <label class="flex cursor-pointer items-start gap-3 rounded-md border border-stone-200 bg-stone-50/70 p-4 has-checked:border-marca-300 has-checked:bg-marca-50">
                 <input type="hidden" name="anonima" value="0">
                 <input type="checkbox" name="anonima" value="1" @checked(old('anonima')) class="peer sr-only">
                 <span class="relative mt-0.5 inline-flex h-6 w-11 shrink-0 rounded-full bg-stone-300 transition peer-checked:bg-marca-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-marca-500

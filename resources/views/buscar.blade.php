@@ -26,8 +26,8 @@
             </p>
 
             @if ($profesores->isNotEmpty())
-                <h2 class="titulo-seccion mt-8 mb-4">Profesores <span class="text-stone-400">({{ $profesores->count() }})</span></h2>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <h2 class="titulo-seccion mt-8 mb-3">Profesores <span class="font-sans text-base font-normal text-stone-400">({{ $profesores->count() }})</span></h2>
+                <div class="border-t border-stone-200">
                     @foreach ($profesores as $profesor)
                         <x-tarjeta-elemento :elemento="$profesor" />
                     @endforeach
@@ -35,8 +35,8 @@
             @endif
 
             @if ($materias->isNotEmpty())
-                <h2 class="titulo-seccion mt-10 mb-4">Materias <span class="text-stone-400">({{ $materias->count() }})</span></h2>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <h2 class="titulo-seccion mt-10 mb-3">Materias <span class="font-sans text-base font-normal text-stone-400">({{ $materias->count() }})</span></h2>
+                <div class="border-t border-stone-200">
                     @foreach ($materias as $materia)
                         <x-tarjeta-elemento :elemento="$materia" />
                     @endforeach

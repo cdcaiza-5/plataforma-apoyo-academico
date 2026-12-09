@@ -4,38 +4,37 @@
     $total = array_sum($distribucion);
 @endphp
 
-<section class="tarjeta overflow-hidden">
-    <div class="h-1.5 bg-gradient-to-r from-marca-600 via-marca-400 to-amber-300"></div>
-    <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_18rem]">
-        <div class="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-start">
+<section class="border-b border-stone-200" aria-labelledby="ficha-titulo">
+    <div class="grid gap-6 py-4 sm:py-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
+        <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
             @if ($esProfesor)
                 <x-avatar :nombre="$elemento->nombre" tamano="xl" />
             @else
-                <span class="inline-flex size-20 shrink-0 items-center justify-center rounded-3xl bg-marca-50 text-marca-700">
-                    <x-icono nombre="libro" class="size-9" />
+                <span class="inline-flex size-14 shrink-0 items-center justify-center rounded-md border border-stone-200 bg-stone-50 text-stone-500" aria-hidden="true">
+                    <x-icono nombre="libro" class="size-7" />
                 </span>
             @endif
 
             <div class="min-w-0">
-                <p class="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wider text-marca-700 uppercase">
-                    {{ $esProfesor ? 'Profesor' : 'Materia' }}
-                    @if (! $esProfesor && $elemento->codigo)
-                        <span class="insignia bg-stone-100 tracking-normal text-stone-600 normal-case">{{ $elemento->codigo }}</span>
+                <p class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-stone-500">
+                    <span class="text-[11px] font-semibold tracking-widest text-stone-900 uppercase">{{ $esProfesor ? 'Profesor' : 'Materia' }}</span>
+                    @if ($esProfesor && $elemento->departamento)
+                        <span>{{ $elemento->departamento }}</span>
                     @endif
-                    <span data-conexion="iniciando" class="group/con inline-flex items-center gap-1.5 font-medium tracking-normal text-stone-400 normal-case" title="Actualizaciones en tiempo real">
-                        <span class="size-2 rounded-full bg-stone-300 group-data-[conexion=connected]/con:animate-pulse group-data-[conexion=connected]/con:bg-marca-500"></span>
-                        <span class="group-data-[conexion=connected]/con:hidden">sin conexión en vivo</span>
-                        <span class="hidden group-data-[conexion=connected]/con:inline text-marca-700">en vivo</span>
+                    @if (! $esProfesor && $elemento->codigo)
+                        <span class="font-mono text-xs">{{ $elemento->codigo }}</span>
+                    @endif
+                    <span data-conexion="iniciando" class="group/con inline-flex items-center gap-1.5 text-xs font-semibold text-stone-400" title="Actualizaciones en tiempo real">
+                        <span class="size-2 rounded-full bg-stone-300 group-data-[conexion=connected]/con:animate-pulse group-data-[conexion=connected]/con:bg-marca-600"></span>
+                        <span class="group-data-[conexion=connected]/con:hidden">Sin conexión en vivo</span>
+                        <span class="hidden text-marca-700 group-data-[conexion=connected]/con:inline">En vivo</span>
                     </span>
                 </p>
-                <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-balance text-stone-900 sm:text-3xl">{{ $elemento->nombre }}</h1>
-                @if ($esProfesor)
-                    <p class="mt-1 text-stone-500">{{ $elemento->departamento ?? 'Departamento no registrado' }}</p>
-                @endif
+                <h1 id="ficha-titulo" class="mt-1 font-serif text-2xl leading-tight font-semibold tracking-tight text-balance text-stone-900 sm:text-3xl">{{ $elemento->nombre }}</h1>
 
                 @unless ($elemento->activo)
-                    <p class="mt-3 inline-flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                        <x-icono nombre="alerta" class="mt-px size-4" />
+                    <p class="mt-3 flex items-start gap-2 border-l-3 border-amber-400 bg-amber-50 py-2 pr-3 pl-3 text-sm text-amber-900">
+                        <x-icono nombre="alerta" class="mt-px size-4 shrink-0" />
                         Registro desactivado: no admite nuevas publicaciones. Su historial se conserva.
                     </p>
                 @endunless
@@ -46,16 +45,13 @@
 
                 @php $relacionados = $esProfesor ? $elemento->materias : $elemento->profesores; @endphp
                 @if ($relacionados->isNotEmpty())
-                    <div class="mt-4">
-                        <p class="mb-2 text-xs font-semibold text-stone-500">{{ $esProfesor ? 'Materias que dicta' : 'Profesores que la dictan' }}</p>
-                        <div class="flex flex-wrap gap-1.5">
-                            @foreach ($relacionados as $relacionado)
-                                <a href="{{ $relacionado->urlFicha() }}" class="insignia border border-stone-200 bg-white py-1 font-medium text-stone-700 hover:border-marca-300 hover:text-marca-800">
-                                    {{ $relacionado->nombre }}
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
+                    <p class="mt-4 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm">
+                        <span class="text-stone-500">{{ $esProfesor ? 'Dicta' : 'La dictan' }}</span>
+                        @foreach ($relacionados as $relacionado)
+                            <a href="{{ $relacionado->urlFicha() }}" class="enlace">{{ $relacionado->nombre }}</a>
+                            @unless ($loop->last) <span class="text-stone-300" aria-hidden="true">·</span> @endunless
+                        @endforeach
+                    </p>
                 @endif
 
                 <div class="mt-5 flex flex-wrap gap-2">
@@ -73,9 +69,9 @@
             </div>
         </div>
 
-        <aside class="rounded-2xl bg-stone-50 p-5" aria-label="Resumen de calificaciones">
+        <aside class="border-t border-stone-200 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6" aria-label="Resumen de calificaciones">
             <div class="flex items-center gap-4">
-                <span data-promedio-valor class="text-5xl font-bold tracking-tight text-stone-900 tabular-nums">
+                <span data-promedio-valor class="font-serif text-5xl leading-none font-semibold text-stone-900 tabular-nums">
                     {{ $elemento->tieneCalificaciones() ? $elemento->promedioTexto() : '—' }}
                 </span>
                 <div>
@@ -90,14 +86,14 @@
                 </div>
             </div>
 
-            <ul class="mt-5 space-y-1.5">
+            <ul class="mt-5 grid gap-1.5">
                 @foreach ($distribucion as $estrellas => $cantidad)
-                    <li class="flex items-center gap-2 text-xs text-stone-500">
-                        <span class="w-6 font-semibold text-stone-600 tabular-nums">{{ $estrellas }}★</span>
-                        <span class="h-2 flex-1 overflow-hidden rounded-full bg-stone-200">
-                            <span class="block h-full rounded-full bg-amber-400" style="width: {{ $total > 0 ? round($cantidad / $total * 100) : 0 }}%"></span>
+                    <li class="grid grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] items-center gap-2 text-xs text-stone-500 tabular-nums">
+                        <span class="text-right font-semibold text-stone-900">{{ $estrellas }}<span class="text-ambar" aria-hidden="true">★</span></span>
+                        <span class="block h-1.5 overflow-hidden rounded-full bg-stone-100">
+                            <span class="block h-full rounded-full bg-ambar" style="width: {{ $total > 0 ? round($cantidad / $total * 100) : 0 }}%"></span>
                         </span>
-                        <span class="w-6 text-right tabular-nums">{{ $cantidad }}</span>
+                        <span class="text-right">{{ $cantidad }}</span>
                     </li>
                 @endforeach
             </ul>

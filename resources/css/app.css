@@ -3,9 +3,29 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* ---------------------------------------------------------------------------
+   Diseño «catálogo universitario»: papel cálido, tinta, verde institucional solo
+   como acento y ámbar únicamente para calificaciones. La escala stone se redefine
+   con estos tonos para que todas las vistas hereden la paleta sin renombrar clases.
+   --------------------------------------------------------------------------- */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Source Serif 4', 'Noto Serif', Georgia, 'Times New Roman', serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'DejaVu Sans Mono', Menlo, monospace;
+
+    /* Papel y tinta */
+    --color-stone-50: #f6f5f0;
+    --color-stone-100: #efede6;
+    --color-stone-200: #dcd9cf;
+    --color-stone-300: #b8b4a7;
+    --color-stone-400: #a3a093;
+    --color-stone-500: #5f5c55;
+    --color-stone-600: #4a4842;
+    --color-stone-700: #3a3833;
+    --color-stone-800: #28261f;
+    --color-stone-900: #1b1a17;
+    --color-stone-950: #141311;
 
     /* Verde institucional: color de marca de la plataforma */
     --color-marca-50: #eefbf3;
@@ -20,15 +40,20 @@
     --color-marca-900: #10442f;
     --color-marca-950: #07261a;
 
-    --shadow-suave: 0 1px 2px 0 rgb(28 25 23 / 0.04), 0 1px 3px 0 rgb(28 25 23 / 0.06);
-    --shadow-elevada: 0 10px 30px -12px rgb(28 25 23 / 0.25);
+    /* Ámbar de calificaciones (más profundo que el ámbar por defecto de Tailwind) */
+    --color-ambar: #d69a12;
+    --color-ambar-vacio: #d4d0c6;
+    --color-amber-400: #d69a12;
 
-    --animate-aparecer: aparecer 0.25s ease-out;
+    /* Sombra solo para menús desplegables */
+    --shadow-menu: 0 1px 2px rgb(27 26 23 / 0.08), 0 4px 12px -4px rgb(27 26 23 / 0.12);
+
+    --animate-aparecer: aparecer 0.2s ease-out;
 
     @keyframes aparecer {
         from {
             opacity: 0;
-            transform: translateY(-6px);
+            transform: translateY(-4px);
         }
         to {
             opacity: 1;
@@ -59,17 +84,18 @@
 
 /* Base de todos los botones; es @utility para poder usarla con @apply. */
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-500 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold whitespace-nowrap transition
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-600 disabled:cursor-not-allowed disabled:opacity-60;
 }
 
 @layer components {
+    /* Paneles planos: formularios, administración, estados vacíos */
     .tarjeta {
-        @apply rounded-2xl border border-stone-200/80 bg-white shadow-suave;
+        @apply rounded-md border border-stone-200 bg-white;
     }
 
     .btn-primario {
-        @apply btn bg-marca-700 text-white shadow-suave hover:bg-marca-800;
+        @apply btn bg-marca-700 text-white hover:bg-marca-800;
     }
 
     .btn-secundario {
@@ -77,15 +103,15 @@
     }
 
     .btn-fantasma {
-        @apply btn px-3 text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+        @apply btn px-2.5 font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-800;
     }
 
     .btn-peligro {
-        @apply btn bg-rose-600 text-white hover:bg-rose-700;
+        @apply btn bg-rose-700 text-white hover:bg-rose-800;
     }
 
     .btn-chico {
-        @apply rounded-lg px-2.5 py-1.5 text-xs;
+        @apply rounded px-2.5 py-1.5 text-xs;
     }
 
     .etiqueta {
@@ -93,8 +119,8 @@
     }
 
     .campo {
-        @apply block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-suave transition
-            placeholder:text-stone-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-500/15 focus:outline-none;
+        @apply block w-full rounded border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 transition
+            placeholder:text-stone-400 focus:border-marca-600 focus:ring-4 focus:ring-marca-600/15 focus:outline-none;
     }
 
     .campo-error {
@@ -109,30 +135,53 @@
         @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-600;
     }
 
+    /* Etiqueta pequeña con borde; los usos con fondo (marca-50, etc.) lo sobreescriben */
     .insignia {
-        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+        @apply inline-flex items-center gap-1 rounded-sm border border-stone-200 bg-white px-1.5 py-px text-xs font-medium text-stone-600;
     }
 
     .enlace {
-        @apply font-semibold text-marca-700 underline-offset-4 hover:underline;
+        @apply font-medium text-marca-700 underline-offset-4 hover:underline;
     }
 
     .titulo-seccion {
-        @apply text-lg font-semibold tracking-tight text-stone-900;
+        @apply font-serif text-xl font-semibold tracking-tight text-stone-900;
     }
 
-    /* Selector de estrellas sin JavaScript: el DOM va de 5 a 1 y se invierte con flex-row-reverse,
-       así "input:checked ~ label" pinta la estrella elegida y las anteriores. */
+    .titulo-pagina {
+        @apply font-serif text-2xl leading-tight font-semibold tracking-tight text-stone-900 sm:text-3xl;
+    }
+
+    .cifra {
+        @apply font-serif text-lg font-semibold tabular-nums;
+    }
+
+    /* Filas de lista con separadores: catálogos, rankings y resultados */
+    .fila {
+        @apply grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-stone-200 px-2 py-3 transition-colors hover:bg-white;
+    }
+
+    /* Ranking: número de posición, avatar, nombre y calificación */
+    .fila--rango {
+        grid-template-columns: 1.25rem 2.5rem minmax(0, 1fr) auto;
+    }
+
+    .fila__nota {
+        @apply flex items-center gap-2;
+    }
+
     .selector-estrellas {
         @apply inline-flex flex-row-reverse justify-end gap-1;
     }
 
+    /* Selector de estrellas sin JavaScript: el DOM va de 5 a 1 y se invierte con flex-row-reverse,
+       así "input:checked ~ label" pinta la estrella elegida y las anteriores. */
     .selector-estrellas input {
         @apply sr-only;
     }
 
     .selector-estrellas label {
-        @apply cursor-pointer rounded-lg p-0.5 text-stone-300 transition hover:scale-110;
+        @apply cursor-pointer rounded p-0.5 text-stone-300 transition hover:scale-110;
     }
 
     .selector-estrellas input:checked ~ label,
@@ -142,6 +191,24 @@
     }
 
     .selector-estrellas input:focus-visible + label {
-        @apply outline-2 outline-offset-2 outline-marca-500;
+        @apply outline-2 outline-offset-2 outline-marca-600;
+    }
+
+    @media (max-width: 639px) {
+        .fila {
+            grid-template-columns: 2.5rem minmax(0, 1fr);
+        }
+
+        .fila--rango {
+            grid-template-columns: 1.25rem 2.5rem minmax(0, 1fr);
+        }
+
+        .fila__nota {
+            grid-column: 2;
+        }
+
+        .fila--rango .fila__nota {
+            grid-column: 3;
+        }
     }
 }

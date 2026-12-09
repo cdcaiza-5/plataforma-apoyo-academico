@@ -8,7 +8,7 @@
         <a href="{{ $objetivo->urlFicha() }}#resena-{{ $resena->id }}" class="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-800">
             <x-icono nombre="flecha-izq" class="size-4" /> Volver a {{ $objetivo->nombre }}
         </a>
-        <h1 class="mt-3 text-3xl font-bold tracking-tight text-stone-900">Editar reseña</h1>
+        <h1 class="mt-3 titulo-pagina">Editar reseña</h1>
         <p class="mt-1 text-stone-500">
             Sobre <span class="font-semibold text-stone-800">{{ $objetivo->nombre }}</span>
             · publicada <x-fecha :valor="$resena->created_at" />

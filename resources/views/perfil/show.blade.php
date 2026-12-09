@@ -17,7 +17,7 @@
 
                 <dl class="mt-6 grid grid-cols-2 gap-2 text-left">
                     @foreach ([['resenas', 'Reseñas'], ['comentarios', 'Comentarios'], ['recursos', 'Recursos'], ['favoritos', 'Favoritos']] as [$clave, $etiqueta])
-                        <div class="rounded-xl bg-stone-50 px-3 py-2.5">
+                        <div class="rounded bg-stone-50 px-3 py-2.5">
                             <dt class="text-xs text-stone-500">{{ $etiqueta }}</dt>
                             <dd class="text-xl font-bold text-stone-900 tabular-nums">{{ $estadisticas[$clave] }}</dd>
                         </div>

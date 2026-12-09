@@ -4,7 +4,7 @@
         <p class="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-amber-700 uppercase">
             <x-icono nombre="escudo" class="size-3.5" /> Administración
         </p>
-        <h1 class="mt-1 text-3xl font-bold tracking-tight text-stone-900">{{ $titulo }}</h1>
+        <h1 class="mt-1 titulo-pagina">{{ $titulo }}</h1>
         @isset($subtitulo)<p class="mt-1 text-stone-500">{{ $subtitulo }}</p>@endisset
     </div>
     @isset($accionUrl)

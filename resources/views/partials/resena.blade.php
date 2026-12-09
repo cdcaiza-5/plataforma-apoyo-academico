@@ -1,4 +1,4 @@
-{{-- Tarjeta de reseña. Requiere: $resena; opcional: $favoritas (ids), $mostrarObjetivo (bool) --}}
+{{-- Reseña. Requiere: $resena; opcional: $favoritas (ids), $mostrarObjetivo (bool) --}}
 @php
     $usuario = auth()->user();
     $esAutor = $resena->esDe($usuario);
@@ -6,14 +6,14 @@
     $objetivo = $resena->objetivo();
 @endphp
 
-<article id="resena-{{ $resena->id }}" class="tarjeta scroll-mt-24 p-5 transition sm:p-6">
+<article id="resena-{{ $resena->id }}" class="scroll-mt-24 border-b border-stone-200 py-5 transition">
     <header class="flex items-start gap-3">
-        <x-avatar :nombre="$resena->nombreAutorPublico()" :anonimo="$resena->anonima" />
+        <x-avatar :nombre="$resena->nombreAutorPublico()" :anonimo="$resena->anonima" tamano="sm" />
         <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <span class="font-semibold text-stone-900">{{ $resena->nombreAutorPublico() }}</span>
                 @if ($esAutor)
-                    <span class="insignia bg-marca-50 text-marca-800">Tú{{ $resena->anonima ? ' · visible como anónima' : '' }}</span>
+                    <span class="insignia border-marca-200 bg-marca-50 text-marca-800">Tú{{ $resena->anonima ? ' · visible como anónima' : '' }}</span>
                 @endif
             </p>
             <p class="mt-0.5 text-xs text-stone-500">
@@ -26,17 +26,21 @@
                 @endif
             </p>
         </div>
-        <x-estrellas :valor="$resena->calificacion" />
+        <x-estrellas :valor="$resena->calificacion" tamano="sm" />
     </header>
 
-    <p class="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-stone-700">{{ $resena->texto }}</p>
+    <p class="mt-3 max-w-prose text-[15px] leading-relaxed whitespace-pre-line text-stone-700 sm:ml-10">{{ $resena->texto }}</p>
 
-    @includeWhen($resena->relationLoaded('archivos') && $resena->archivos->isNotEmpty(), 'partials.archivos-adjuntos', ['archivos' => $resena->archivos])
+    @if ($resena->relationLoaded('archivos') && $resena->archivos->isNotEmpty())
+        <div class="sm:ml-10">
+            @include('partials.archivos-adjuntos', ['archivos' => $resena->archivos])
+        </div>
+    @endif
 
-    <footer class="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
+    <footer class="mt-4 flex flex-wrap items-center justify-between gap-2 sm:ml-10">
         @include('partials.reacciones', ['resena' => $resena])
 
-        <div class="ml-auto flex items-center gap-0.5">
+        <div class="flex items-center gap-0.5">
             @auth
                 <form method="POST" action="{{ route('favoritos.alternar') }}" data-favorito>
                     @csrf
@@ -56,7 +60,7 @@
                     <form method="POST" action="{{ route('resenas.destroy', $resena) }}" data-confirmar="¿Eliminar tu reseña? Dejará de mostrarse y saldrá del promedio.">
                         @csrf
                         @method('DELETE')
-                        <button class="btn-fantasma btn-chico hover:bg-rose-50 hover:text-rose-700" title="Eliminar">
+                        <button class="btn-fantasma btn-chico text-rose-700 hover:bg-rose-50 hover:text-rose-800" title="Eliminar">
                             <x-icono nombre="papelera" class="size-4" /><span class="sr-only">Eliminar</span>
                         </button>
                     </form>
@@ -66,7 +70,7 @@
                         <form method="POST" action="{{ route('admin.resenas.retirar', $resena) }}" data-confirmar="¿Retirar esta reseña por moderación?">
                             @csrf
                             @method('DELETE')
-                            <button class="btn-fantasma btn-chico text-rose-700 hover:bg-rose-50" title="Retirar (moderación)">
+                            <button class="btn-fantasma btn-chico text-rose-700 hover:bg-rose-50 hover:text-rose-800" title="Retirar (moderación)">
                                 <x-icono nombre="escudo" class="size-4" /><span class="hidden sm:inline">Retirar</span>
                             </button>
                         </form>
@@ -77,6 +81,8 @@
     </footer>
 
     @if ($resena->relationLoaded('comentarios'))
-        @include('partials.comentarios', ['resena' => $resena])
+        <div class="sm:ml-10">
+            @include('partials.comentarios', ['resena' => $resena])
+        </div>
     @endif
 </article>

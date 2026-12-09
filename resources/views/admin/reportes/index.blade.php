@@ -9,13 +9,13 @@
         <div class="mt-6 flex flex-wrap gap-2">
             @foreach (\App\Enums\EstadoReporte::cases() as $opcion)
                 <a href="{{ route('admin.reportes.index', ['estado' => $opcion->value]) }}" @class([
-                    'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition',
+                    'inline-flex items-center gap-2 rounded border px-3.5 py-1.5 text-sm font-medium transition',
                     'border-marca-600 bg-marca-700 text-white' => $estado === $opcion,
                     'border-stone-300 bg-white text-stone-600 hover:border-stone-400' => $estado !== $opcion,
                 ])>
                     {{ $opcion === \App\Enums\EstadoReporte::Pendiente ? 'Pendientes' : 'Resueltos' }}
                     <span @class([
-                        'rounded-full px-1.5 text-xs tabular-nums',
+                        'rounded px-1.5 text-xs tabular-nums',
                         'bg-white/20' => $estado === $opcion,
                         'bg-stone-100' => $estado !== $opcion,
                     ])>{{ $conteo[$opcion->value] ?? 0 }}</span>

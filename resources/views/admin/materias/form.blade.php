@@ -9,7 +9,7 @@
         <a href="{{ route('admin.materias.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-stone-800">
             <x-icono nombre="flecha-izq" class="size-4" /> Materias
         </a>
-        <h1 class="mt-3 text-3xl font-bold tracking-tight text-stone-900">{{ $editando ? 'Editar materia' : 'Registrar materia' }}</h1>
+        <h1 class="mt-3 titulo-pagina">{{ $editando ? 'Editar materia' : 'Registrar materia' }}</h1>
         <p class="mt-1 text-stone-500">El nombre y el código deben ser únicos dentro del catálogo.</p>
 
         <form method="POST" action="{{ $editando ? route('admin.materias.update', $materia) : route('admin.materias.store') }}" class="tarjeta mt-8 space-y-6 p-6 sm:p-8">
@@ -42,7 +42,7 @@
                 @if ($profesores->isEmpty())
                     <p class="ayuda">Aún no hay profesores registrados. <a href="{{ route('admin.profesores.create') }}" class="enlace">Registrar uno</a>.</p>
                 @else
-                    <div class="mt-1 grid max-h-72 gap-2 overflow-y-auto rounded-xl border border-stone-200 p-3 sm:grid-cols-2">
+                    <div class="mt-1 grid max-h-72 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
                         @foreach ($profesores as $profesor)
                             <label class="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm hover:bg-stone-50 has-checked:bg-marca-50">
                                 <input type="checkbox" name="profesores[]" value="{{ $profesor->id }}" class="size-4 rounded accent-marca-700"

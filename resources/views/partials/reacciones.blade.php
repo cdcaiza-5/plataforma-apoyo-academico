@@ -2,7 +2,7 @@
 @php
     $conteos = $resena->conteoReacciones();
     $mia = $resena->reaccionDe(auth()->user());
-    $claseBoton = 'inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-sm transition hover:border-stone-300 hover:bg-stone-50 aria-pressed:border-marca-300 aria-pressed:bg-marca-50 aria-pressed:ring-1 aria-pressed:ring-marca-200';
+    $claseBoton = 'inline-flex items-center gap-1.5 rounded border border-transparent px-2 py-1.5 text-sm text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 aria-pressed:border-marca-200 aria-pressed:bg-marca-50 aria-pressed:text-marca-800';
 @endphp
 
 <div class="flex flex-wrap items-center gap-1.5" data-reacciones="{{ $resena->id }}">
@@ -14,14 +14,14 @@
                 <button type="submit" class="{{ $claseBoton }}" data-tipo="{{ $tipo->value }}"
                     aria-pressed="{{ $mia === $tipo ? 'true' : 'false' }}" title="{{ $tipo->etiqueta() }}">
                     <span aria-hidden="true">{{ $tipo->emoji() }}</span>
-                    <span data-conteo class="text-xs font-semibold text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
+                    <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
                     <span class="sr-only">{{ $tipo->etiqueta() }}</span>
                 </button>
             </form>
         @else
             <a href="{{ route('login') }}" class="{{ $claseBoton }}" data-tipo="{{ $tipo->value }}" title="Inicia sesión para reaccionar">
                 <span aria-hidden="true">{{ $tipo->emoji() }}</span>
-                <span data-conteo class="text-xs font-semibold text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
+                <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
                 <span class="sr-only">{{ $tipo->etiqueta() }}</span>
             </a>
         @endauth

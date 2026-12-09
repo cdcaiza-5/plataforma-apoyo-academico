@@ -4,7 +4,7 @@
         <x-icono nombre="bandera" class="size-4" /><span class="sr-only">Reportar</span>
     </summary>
     <form method="POST" action="{{ route('reportes.store') }}"
-        class="absolute right-0 z-20 mt-2 w-[min(18rem,calc(100vw-2.5rem))] animate-aparecer space-y-3 rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-elevada">
+        class="absolute right-0 z-20 mt-1 w-[min(18rem,calc(100vw-2.5rem))] animate-aparecer space-y-3 rounded-md border border-stone-200 bg-white p-4 text-left shadow-menu">
         @csrf
         <input type="hidden" name="tipo" value="{{ $tipo }}">
         <input type="hidden" name="id" value="{{ $id }}">

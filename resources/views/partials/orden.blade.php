@@ -6,7 +6,7 @@
     <label for="orden" class="flex items-center gap-1.5 text-sm text-stone-500">
         <x-icono nombre="ordenar" class="size-4" /> <span class="hidden sm:inline">Ordenar por</span>
     </label>
-    <select id="orden" name="orden" class="campo w-auto py-2 pr-8" onchange="this.form.submit()">
+    <select id="orden" name="orden" class="campo w-auto py-1.5 pr-8" onchange="this.form.submit()">
         @foreach (\App\Enums\OrdenResenas::cases() as $opcion)
             <option value="{{ $opcion->value }}" @selected($opcion === $orden)>{{ $opcion->etiqueta() }}</option>
         @endforeach

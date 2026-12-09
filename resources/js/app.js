@@ -37,10 +37,10 @@ export function aviso(texto, tipo = 'exito') {
     const elemento = document.createElement('div');
     elemento.setAttribute('role', 'status');
     elemento.className =
-        'pointer-events-auto flex animate-aparecer items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-elevada ' +
+        'pointer-events-auto flex animate-aparecer items-start gap-3 border-l-3 px-4 py-3 text-sm font-medium shadow-menu ' +
         (tipo === 'error'
-            ? 'border-rose-200 bg-rose-50 text-rose-800'
-            : 'border-marca-200 bg-marca-50 text-marca-900');
+            ? 'border-rose-500 bg-rose-50 text-rose-800'
+            : 'border-marca-500 bg-marca-50 text-marca-900');
     elemento.textContent = texto;
     contenedor?.appendChild(elemento);
 
@@ -173,8 +173,8 @@ function archivos() {
 
                 const fila = document.createElement('li');
                 fila.className =
-                    'flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm ' +
-                    (problema ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-stone-200 bg-stone-50 text-stone-700');
+                    'flex items-center justify-between gap-3 rounded border px-3 py-2 text-sm ' +
+                    (problema ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-stone-200 bg-stone-50 text-stone-700');
 
                 const nombre = document.createElement('span');
                 nombre.className = 'truncate font-medium';
@@ -300,12 +300,12 @@ function agregarComentario({ resenaId, comentarioId, autor, texto }) {
 
     const item = document.createElement('li');
     item.dataset.comentario = comentarioId;
-    item.className = 'animate-aparecer rounded-xl bg-stone-50 px-3.5 py-2.5';
+    item.className = 'animate-aparecer flex gap-3';
 
     const cabecera = document.createElement('p');
-    cabecera.className = 'text-xs text-stone-500';
+    cabecera.className = 'flex flex-wrap items-baseline gap-x-2 text-xs text-stone-500';
     const nombre = document.createElement('span');
-    nombre.className = 'font-semibold text-stone-800';
+    nombre.className = 'text-sm font-semibold text-stone-800';
     nombre.textContent = autor;
     cabecera.append(nombre, ' · ahora mismo');
 
@@ -314,7 +314,10 @@ function agregarComentario({ resenaId, comentarioId, autor, texto }) {
     // textContent: el texto llega del servidor pero nunca se interpreta como HTML.
     cuerpo.textContent = texto;
 
-    item.append(cabecera, cuerpo);
+    const caja = document.createElement('div');
+    caja.className = 'min-w-0 flex-1';
+    caja.append(cabecera, cuerpo);
+    item.append(caja);
     lista.appendChild(item);
 
     const contador = document.querySelector(`[data-total-comentarios="${resenaId}"]`);

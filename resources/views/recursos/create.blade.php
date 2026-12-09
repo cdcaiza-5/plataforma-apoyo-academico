@@ -4,7 +4,7 @@
 
 @section('contenido')
     <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <h1 class="text-3xl font-bold tracking-tight text-stone-900">Compartir un recurso</h1>
+        <h1 class="titulo-pagina">Compartir un recurso</h1>
         <p class="mt-1 text-stone-500">Apuntes, guías, ejercicios resueltos o diagramas que ayuden a estudiar una materia.</p>
 
         <form method="POST" action="{{ route('recursos.store') }}" enctype="multipart/form-data" class="tarjeta mt-8 space-y-6 p-6 sm:p-8">

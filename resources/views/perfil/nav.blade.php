@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
-        <h1 class="text-3xl font-bold tracking-tight text-stone-900">{{ $titulo }}</h1>
+        <h1 class="titulo-pagina">{{ $titulo }}</h1>
         <p class="mt-1 text-stone-500">{{ $subtitulo }}</p>
     </div>
 </div>

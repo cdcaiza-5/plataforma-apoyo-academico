@@ -3,9 +3,9 @@
 @section('titulo', 'Crear cuenta')
 
 @section('contenido')
-    <x-marco-auth titulo-panel="Comparte tu experiencia" texto-panel="Tu opinión ayuda a otros estudiantes a elegir mejor sus materias y a prepararse para ellas.">
-        <h1 class="text-2xl font-bold tracking-tight text-stone-900">Crear cuenta de estudiante</h1>
-        <p class="mt-1 text-sm text-stone-500">¿Ya tienes cuenta? <a href="{{ route('login') }}" class="enlace">Inicia sesión</a></p>
+    <x-marco-auth>
+        <h1 class="titulo-pagina">Crear cuenta de estudiante</h1>
+        <p class="mt-2 text-sm text-stone-500">¿Ya tienes cuenta? <a href="{{ route('login') }}" class="enlace">Inicia sesión</a></p>
 
         <form method="POST" action="{{ route('registro') }}" class="mt-8 space-y-5" novalidate>
             @csrf
@@ -36,7 +36,12 @@
                 </div>
             </div>
             <p class="ayuda -mt-2">Mínimo 8 caracteres, con al menos una letra y un número.</p>
-            <button class="btn-primario w-full py-3">Crear cuenta</button>
+            <button class="btn-primario w-full py-2.5">Crear cuenta</button>
         </form>
+
+        <p class="mt-8 flex items-start gap-2 border-t border-stone-200 pt-5 text-sm text-stone-500">
+            <x-icono nombre="ojo-tachado" class="mt-0.5 size-4 shrink-0" />
+            Tu correo nunca se muestra públicamente y puedes publicar reseñas de forma anónima.
+        </p>
     </x-marco-auth>
 @endsection

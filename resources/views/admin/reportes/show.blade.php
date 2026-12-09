@@ -15,7 +15,7 @@
             <x-icono nombre="flecha-izq" class="size-4" /> Reportes {{ $reporte->estaPendiente() ? 'pendientes' : 'resueltos' }}
         </a>
         <div class="mt-3 flex flex-wrap items-center gap-3">
-            <h1 class="text-3xl font-bold tracking-tight text-stone-900">Reporte #{{ $reporte->id }}</h1>
+            <h1 class="titulo-pagina">Reporte #{{ $reporte->id }}</h1>
             <span @class(['insignia', 'bg-rose-50 text-rose-700' => $reporte->estaPendiente(), 'bg-stone-100 text-stone-600' => ! $reporte->estaPendiente()])>
                 {{ $reporte->estado->etiqueta() }}
             </span>
@@ -52,7 +52,7 @@
                                 @if ($esResena && $contenido->anonima)
                                     <p class="mt-0.5 flex items-center gap-1 text-xs text-stone-500"><x-icono nombre="candado" class="size-3" /> Publicada como anónima: la identidad del autor no se muestra.</p>
                                 @endif
-                                <blockquote class="mt-3 rounded-xl border-l-4 border-rose-200 bg-stone-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line text-stone-800">{{ $contenido->texto }}</blockquote>
+                                <blockquote class="mt-3 rounded border-l-4 border-rose-200 bg-stone-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line text-stone-800">{{ $contenido->texto }}</blockquote>
                                 @if ($esResena && $contenido->archivos->isNotEmpty())
                                     <div class="mt-3">@include('partials.archivos-adjuntos', ['archivos' => $contenido->archivos])</div>
                                 @endif
@@ -60,7 +60,7 @@
                         </div>
 
                         @if ($contenido->trashed())
-                            <p class="mt-5 flex items-center gap-2 rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-600">
+                            <p class="mt-5 flex items-center gap-2 rounded bg-stone-100 px-4 py-3 text-sm text-stone-600">
                                 <x-icono nombre="ojo-tachado" class="size-4" />
                                 {{ ($esResena ? $contenido->retirada_por_moderacion : $contenido->retirado_por_moderacion) ? 'Este contenido ya fue retirado por moderación.' : 'El autor eliminó este contenido.' }}
                             </p>

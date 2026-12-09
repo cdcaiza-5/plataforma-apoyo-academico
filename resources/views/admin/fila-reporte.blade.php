@@ -2,7 +2,7 @@
 @php $contenido = $reporte->contenido(); @endphp
 <a href="{{ route('admin.reportes.show', $reporte) }}" class="group flex items-start gap-4 px-5 py-4 transition hover:bg-stone-50">
     <span @class([
-        'mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl',
+        'mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded',
         'bg-rose-50 text-rose-700' => $reporte->estaPendiente(),
         'bg-stone-100 text-stone-500' => ! $reporte->estaPendiente(),
     ])>

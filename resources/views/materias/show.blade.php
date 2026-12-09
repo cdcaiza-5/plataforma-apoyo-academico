@@ -3,45 +3,45 @@
 @section('titulo', $materia->nombre)
 
 @section('contenido')
-    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <nav class="mb-4 text-sm text-stone-500" aria-label="Ruta">
-            <a href="{{ route('materias.index') }}" class="hover:text-stone-800">Materias</a>
-            <span class="mx-1.5">/</span>
-            <span class="text-stone-800">{{ $materia->nombre }}</span>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <nav class="flex flex-wrap gap-x-1.5 gap-y-1 py-4 text-sm text-stone-500" aria-label="Ruta">
+            <a href="{{ route('materias.index') }}" class="enlace">Materias</a>
+            <span class="text-stone-300" aria-hidden="true">/</span>
+            <span class="text-stone-800" aria-current="page">{{ $materia->nombre }}</span>
         </nav>
 
         @include('partials.cabecera-ficha', ['elemento' => $materia])
 
         {{-- Pestañas --}}
-        <div class="mt-10 flex gap-1 border-b border-stone-200" role="tablist">
+        <div class="mt-6 flex gap-1 border-b border-stone-200" role="tablist">
             @foreach (['resenas' => ['Reseñas', $materia->total_resenas, 'estrella'], 'recursos' => ['Recursos de estudio', $materia->recursos_count, 'carpeta']] as $clave => [$etiqueta, $cantidad, $icono])
                 <a href="{{ route('materias.show', [$materia, 'pestana' => $clave]) }}" role="tab" aria-selected="{{ $pestana === $clave ? 'true' : 'false' }}"
                     @class([
-                        '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition',
-                        'border-marca-600 text-marca-800' => $pestana === $clave,
+                        '-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition',
+                        'border-marca-600 text-stone-900' => $pestana === $clave,
                         'border-transparent text-stone-500 hover:text-stone-800' => $pestana !== $clave,
                     ])>
                     <x-icono :nombre="$icono" class="size-4" /> {{ $etiqueta }}
-                    <span class="insignia bg-stone-100 text-stone-600">{{ $cantidad }}</span>
+                    <span class="insignia bg-stone-100">{{ $cantidad }}</span>
                 </a>
             @endforeach
         </div>
 
-        <section class="mt-6">
+        <section class="pt-6">
             @if ($pestana === 'resenas')
                 @if ($resenas->total() > 1)
-                    <div class="mb-5 flex justify-end">
+                    <div class="mb-4 flex justify-end">
                         @include('partials.orden', ['orden' => $orden, 'extra' => ['pestana' => 'resenas']])
                     </div>
                 @endif
 
-                <div class="space-y-4">
+                <div>
                     @include('partials.novedades')
 
                     @forelse ($resenas as $resena)
                         @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas])
                     @empty
-                        <x-vacio icono="estrella" titulo="Esta materia todavía no tiene reseñas">
+                        <x-vacio icono="estrella" titulo="Esta materia todavía no tiene reseñas" class="mt-6">
                             @if ($materia->activo)
                                 <a href="{{ route('resenas.create', ['materia' => $materia->id]) }}" class="enlace">Escribe la primera reseña</a>.
                             @endif
@@ -57,7 +57,7 @@
                     @forelse ($recursos as $recurso)
                         @include('partials.recurso', ['recurso' => $recurso, 'favoritos' => $recursosFavoritos])
                     @empty
-                        <x-vacio icono="carpeta" titulo="Aún no hay recursos para esta materia">
+                        <x-vacio icono="carpeta" titulo="Aún no hay recursos para esta materia" class="mt-6">
                             @if ($materia->activo)
                                 Comparte apuntes, guías o ejercicios en PDF o imagen. <a href="{{ route('recursos.create', ['materia' => $materia->id]) }}" class="enlace">Compartir un recurso</a>.
                             @endif

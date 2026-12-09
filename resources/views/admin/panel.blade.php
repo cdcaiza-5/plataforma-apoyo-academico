@@ -8,28 +8,28 @@
 
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <a href="{{ route('admin.reportes.index') }}" @class([
-                'tarjeta group p-5 transition hover:shadow-elevada',
+                'tarjeta group p-5 transition',
                 'border-rose-200 bg-rose-50/60' => $pendientes > 0,
             ])>
                 <p class="flex items-center justify-between text-sm font-medium text-stone-600">
                     Reportes pendientes <x-icono nombre="bandera" @class(['size-5', 'text-rose-600' => $pendientes > 0, 'text-stone-400' => $pendientes === 0]) />
                 </p>
-                <p @class(['mt-2 text-3xl font-bold tabular-nums', 'text-rose-700' => $pendientes > 0, 'text-stone-900' => $pendientes === 0])>{{ $pendientes }}</p>
+                <p @class(['mt-2 font-serif text-3xl font-semibold tabular-nums', 'text-rose-700' => $pendientes > 0, 'text-stone-900' => $pendientes === 0])>{{ $pendientes }}</p>
                 <p class="mt-1 text-xs text-stone-500 group-hover:text-stone-700">{{ $pendientes > 0 ? 'Revisar ahora →' : 'Todo al día' }}</p>
             </a>
             @foreach ([
                 ['Profesores', $totales['profesores'], $totales['profesoresInactivos'], 'usuarios', route('admin.profesores.index')],
                 ['Materias', $totales['materias'], $totales['materiasInactivas'], 'libro', route('admin.materias.index')],
             ] as [$etiqueta, $total, $inactivos, $icono, $url])
-                <a href="{{ $url }}" class="tarjeta group p-5 transition hover:shadow-elevada">
+                <a href="{{ $url }}" class="tarjeta group p-5 transition">
                     <p class="flex items-center justify-between text-sm font-medium text-stone-600">{{ $etiqueta }} <x-icono :nombre="$icono" class="size-5 text-stone-400" /></p>
-                    <p class="mt-2 text-3xl font-bold text-stone-900 tabular-nums">{{ $total }}</p>
+                    <p class="mt-2 font-serif text-3xl font-semibold text-stone-900 tabular-nums">{{ $total }}</p>
                     <p class="mt-1 text-xs text-stone-500">{{ $inactivos > 0 ? $inactivos.' inactivo'.($inactivos === 1 ? '' : 's') : 'Todos activos' }}</p>
                 </a>
             @endforeach
             <div class="tarjeta p-5">
                 <p class="flex items-center justify-between text-sm font-medium text-stone-600">Usuarios <x-icono nombre="usuario" class="size-5 text-stone-400" /></p>
-                <p class="mt-2 text-3xl font-bold text-stone-900 tabular-nums">{{ $totales['usuarios'] }}</p>
+                <p class="mt-2 font-serif text-3xl font-semibold text-stone-900 tabular-nums">{{ $totales['usuarios'] }}</p>
                 <p class="mt-1 text-xs text-stone-500">Cuentas registradas</p>
             </div>
         </div>
@@ -44,7 +44,7 @@
                     <div class="border-b border-stone-100 last:border-0">@include('admin.fila-reporte')</div>
                 @empty
                     <div class="flex flex-col items-center px-6 py-12 text-center">
-                        <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-marca-50 text-marca-700"><x-icono nombre="check" class="size-6" /></span>
+                        <span class="inline-flex size-12 items-center justify-center rounded-md bg-marca-50 text-marca-700"><x-icono nombre="check" class="size-6" /></span>
                         <p class="mt-3 font-semibold text-stone-900">No hay reportes pendientes</p>
                         <p class="mt-1 text-sm text-stone-500">Cuando un estudiante reporte contenido aparecerá aquí.</p>
                     </div>

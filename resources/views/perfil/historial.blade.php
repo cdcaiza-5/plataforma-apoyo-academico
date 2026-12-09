@@ -9,7 +9,7 @@
         <div class="mt-6 flex flex-wrap gap-2">
             @foreach (['todo' => 'Todo', 'resenas' => 'Reseñas', 'comentarios' => 'Comentarios', 'recursos' => 'Recursos'] as $clave => $etiqueta)
                 <a href="{{ route('perfil.historial', $clave === 'todo' ? [] : ['tipo' => $clave]) }}" @class([
-                    'rounded-full border px-3.5 py-1.5 text-sm font-medium transition',
+                    'rounded border px-3.5 py-1.5 text-sm font-medium transition',
                     'border-marca-600 bg-marca-700 text-white' => $filtro === $clave,
                     'border-stone-300 bg-white text-stone-600 hover:border-stone-400' => $filtro !== $clave,
                 ])>{{ $etiqueta }}</a>
@@ -30,12 +30,12 @@
                     <li class="tarjeta flex gap-4 p-5">
                         @php
                             [$icono, $color, $etiquetaTipo] = match ($elemento['tipo']) {
-                                'resena' => ['estrella', 'bg-amber-50 text-amber-700', 'Reseña'],
-                                'comentario' => ['comentario', 'bg-sky-50 text-sky-700', 'Comentario'],
-                                'recurso' => ['carpeta', 'bg-violet-50 text-violet-700', 'Recurso'],
+                                'resena' => ['estrella', 'border border-stone-200 bg-stone-50 text-stone-500', 'Reseña'],
+                                'comentario' => ['comentario', 'border border-stone-200 bg-stone-50 text-stone-500', 'Comentario'],
+                                'recurso' => ['carpeta', 'border border-stone-200 bg-stone-50 text-stone-500', 'Recurso'],
                             };
                         @endphp
-                        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl {{ $color }}">
+                        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded {{ $color }}">
                             <x-icono :nombre="$icono" class="size-5" />
                         </span>
 

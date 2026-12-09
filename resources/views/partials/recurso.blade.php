@@ -6,7 +6,7 @@
 
 <article id="recurso-{{ $recurso->id }}" class="tarjeta p-5 sm:p-6">
     <div class="flex items-start gap-3.5">
-        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-stone-200 bg-stone-50 text-stone-500">
             <x-icono nombre="carpeta" class="size-5" />
         </span>
         <div class="min-w-0 flex-1">

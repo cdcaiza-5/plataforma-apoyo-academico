@@ -1,0 +1,9 @@
+# Uso: COMPOSE_FILE="docker-compose.yml:.lab/compose.override.yml" docker compose up -d
+#
+# El puerto 8000 del host ya lo ocupa otro contenedor en esta máquina, así que la
+# app se publica en el 8010 (http://localhost:8010). Si liberas el 8000, puedes
+# borrar este archivo y usar docker compose normal.
+services:
+  app:
+    ports: !override
+      - "8010:8000"

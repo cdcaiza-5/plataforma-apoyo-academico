@@ -1,0 +1,138 @@
+@extends('layouts.app')
+
+@section('titulo', 'Reporte #'.$reporte->id)
+
+@php
+    $contenido = $reporte->contenido();
+    $esResena = (bool) $reporte->resena_id;
+    $resena = $esResena ? $contenido : $contenido?->resena;
+    $objetivo = $resena?->objetivo();
+@endphp
+
+@section('contenido')
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <a href="{{ route('admin.reportes.index', ['estado' => $reporte->estado->value]) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-stone-800">
+            <x-icono nombre="flecha-izq" class="size-4" /> Reportes {{ $reporte->estaPendiente() ? 'pendientes' : 'resueltos' }}
+        </a>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+            <h1 class="text-3xl font-bold tracking-tight text-stone-900">Reporte #{{ $reporte->id }}</h1>
+            <span @class(['insignia', 'bg-rose-50 text-rose-700' => $reporte->estaPendiente(), 'bg-stone-100 text-stone-600' => ! $reporte->estaPendiente()])>
+                {{ $reporte->estado->etiqueta() }}
+            </span>
+        </div>
+
+        <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
+            <div class="space-y-6">
+                <section class="tarjeta p-6">
+                    <h2 class="text-xs font-semibold tracking-wide text-stone-500 uppercase">{{ $esResena ? 'Reseña reportada' : 'Comentario reportado' }}</h2>
+
+                    @if ($contenido)
+                        @if ($objetivo)
+                            <p class="mt-3 text-sm text-stone-500">
+                                {{ $esResena ? 'Sobre' : 'En una reseña sobre' }}
+                                <a href="{{ $objetivo->urlFicha() }}" class="font-semibold text-stone-800 hover:text-marca-800">{{ $objetivo->nombre }}</a>
+                                ({{ $objetivo->tipo() === 'profesor' ? 'profesor' : 'materia' }})
+                            </p>
+                        @endif
+
+                        <div class="mt-4 flex items-start gap-3">
+                            @if ($esResena)
+                                <x-avatar :nombre="$contenido->nombreAutorPublico()" :anonimo="$contenido->anonima" tamano="md" />
+                            @else
+                                <x-avatar :nombre="$contenido->autor->name" tamano="md" />
+                            @endif
+                            <div class="min-w-0 flex-1">
+                                <p class="flex flex-wrap items-center gap-2 text-sm">
+                                    <span class="font-semibold text-stone-900">{{ $esResena ? $contenido->nombreAutorPublico() : $contenido->autor->name }}</span>
+                                    @if ($esResena)
+                                        <x-estrellas :valor="$contenido->calificacion" tamano="sm" />
+                                    @endif
+                                    <span class="text-xs text-stone-500">· <x-fecha :valor="$contenido->created_at" /></span>
+                                </p>
+                                @if ($esResena && $contenido->anonima)
+                                    <p class="mt-0.5 flex items-center gap-1 text-xs text-stone-500"><x-icono nombre="candado" class="size-3" /> Publicada como anónima: la identidad del autor no se muestra.</p>
+                                @endif
+                                <blockquote class="mt-3 rounded-xl border-l-4 border-rose-200 bg-stone-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line text-stone-800">{{ $contenido->texto }}</blockquote>
+                                @if ($esResena && $contenido->archivos->isNotEmpty())
+                                    <div class="mt-3">@include('partials.archivos-adjuntos', ['archivos' => $contenido->archivos])</div>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if ($contenido->trashed())
+                            <p class="mt-5 flex items-center gap-2 rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-600">
+                                <x-icono nombre="ojo-tachado" class="size-4" />
+                                {{ ($esResena ? $contenido->retirada_por_moderacion : $contenido->retirado_por_moderacion) ? 'Este contenido ya fue retirado por moderación.' : 'El autor eliminó este contenido.' }}
+                            </p>
+                        @endif
+                    @else
+                        <p class="mt-3 text-sm text-stone-500">El contenido ya no existe.</p>
+                    @endif
+                </section>
+
+                @if ($otros->isNotEmpty())
+                    <section class="tarjeta p-6">
+                        <h2 class="font-semibold text-stone-900">Otros reportes sobre este contenido ({{ $otros->count() }})</h2>
+                        <ul class="mt-4 divide-y divide-stone-100">
+                            @foreach ($otros as $otro)
+                                <li class="flex items-start justify-between gap-3 py-3 text-sm">
+                                    <div>
+                                        <p class="font-medium text-stone-800">{{ $otro->motivo->etiqueta() }}</p>
+                                        @if ($otro->detalle)<p class="mt-0.5 text-stone-600">«{{ $otro->detalle }}»</p>@endif
+                                        <p class="mt-0.5 text-xs text-stone-500">{{ $otro->reportante->name }} · <x-fecha :valor="$otro->created_at" /></p>
+                                    </div>
+                                    <span @class(['insignia shrink-0', 'bg-rose-50 text-rose-700' => $otro->estaPendiente(), 'bg-stone-100 text-stone-600' => ! $otro->estaPendiente()])>{{ $otro->estado->etiqueta() }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            </div>
+
+            <aside class="space-y-6">
+                <section class="tarjeta p-6">
+                    <h2 class="font-semibold text-stone-900">Detalle del reporte</h2>
+                    <dl class="mt-4 space-y-3 text-sm">
+                        <div><dt class="text-xs text-stone-500">Motivo</dt><dd class="font-medium text-stone-900">{{ $reporte->motivo->etiqueta() }}</dd></div>
+                        @if ($reporte->detalle)
+                            <div><dt class="text-xs text-stone-500">Comentario del reportante</dt><dd class="text-stone-700">«{{ $reporte->detalle }}»</dd></div>
+                        @endif
+                        <div><dt class="text-xs text-stone-500">Reportado por</dt><dd class="text-stone-900">{{ $reporte->reportante->name }}</dd></div>
+                        <div><dt class="text-xs text-stone-500">Fecha</dt><dd class="text-stone-900"><x-fecha :valor="$reporte->created_at" /></dd></div>
+                    </dl>
+                </section>
+
+                @if ($reporte->estaPendiente())
+                    <section class="tarjeta border-amber-200 p-6">
+                        <h2 class="font-semibold text-stone-900">Decisión</h2>
+                        <p class="mt-1 text-sm text-stone-500">
+                            La decisión cierra también los demás reportes pendientes sobre este contenido.
+                            @if ($esResena) Retirar una reseña recalcula el promedio de la ficha. @endif
+                        </p>
+                        <div class="mt-5 grid gap-2">
+                            <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" data-confirmar="¿Retirar este contenido? Dejará de ser visible para todos.">
+                                @csrf
+                                <input type="hidden" name="decision" value="{{ \App\Enums\DecisionReporte::Retirado->value }}">
+                                <button class="btn-peligro w-full" @disabled($contenido?->trashed())><x-icono nombre="papelera" class="size-4" /> Retirar contenido</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}">
+                                @csrf
+                                <input type="hidden" name="decision" value="{{ \App\Enums\DecisionReporte::Conservado->value }}">
+                                <button class="btn-secundario w-full"><x-icono nombre="check" class="size-4" /> Conservar contenido</button>
+                            </form>
+                        </div>
+                    </section>
+                @else
+                    <section class="tarjeta p-6">
+                        <h2 class="font-semibold text-stone-900">Resolución</h2>
+                        <dl class="mt-4 space-y-3 text-sm">
+                            <div><dt class="text-xs text-stone-500">Decisión</dt><dd class="font-medium text-stone-900">{{ $reporte->decision->etiqueta() }}</dd></div>
+                            <div><dt class="text-xs text-stone-500">Resuelto por</dt><dd class="text-stone-900">{{ $reporte->resolutor?->name ?? '—' }}</dd></div>
+                            <div><dt class="text-xs text-stone-500">Fecha</dt><dd class="text-stone-900"><x-fecha :valor="$reporte->resuelto_en" /></dd></div>
+                        </dl>
+                    </section>
+                @endif
+            </aside>
+        </div>
+    </div>
+@endsection

@@ -1,0 +1,4 @@
+Verificación RNF-05 — 2026-12-08 20:27
+Chromium headless (Playwright), anchos 375 px y 1366 px.
+Vistas públicas, de estudiante y de administración: 46 revisadas, 0 con desplazamiento horizontal
+(document.documentElement.scrollWidth <= clientWidth).

@@ -1,0 +1,385 @@
+% =====================================================================
+%  Informe técnico del proyecto final — Máximo 10 páginas (incl. portada)
+%  Usa la plantilla ESPE sin modificar su preámbulo.
+% =====================================================================
+
+% Columna flexible alineada a la izquierda (igual que en la ERS)
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+% =====================================================================
+\section{Introducción y arquitectura distribuida}
+% =====================================================================
+
+La \textbf{Plataforma de Reseñas y Apoyo Académico Estudiantil} permite a los estudiantes
+universitarios buscar profesores y materias, publicar reseñas calificadas (de forma pública o
+anónima), comentar, reaccionar con emojis, guardar favoritos y compartir material de estudio en
+PDF, JPG o PNG, mientras un administrador mantiene el catálogo y modera reportes. El sistema
+implementa los 17 requisitos funcionales y los 8 requisitos no funcionales definidos en la
+Especificación de Requisitos de Software (ERS v1.1, IEEE Std 830-1998) entregada junto a este
+informe.
+
+De acuerdo con los fundamentos del curso, un sistema distribuido está formado por componentes
+autónomos que cooperan por red para presentarse como un sistema coherente (van Steen y
+Tanenbaum, 2017) y exige diseñar explícitamente para la \textit{concurrencia} y la
+\textit{falla parcial} (Waldo et al., 1994). Para aplicar estos principios, la solución se
+orquesta mediante Docker Compose sobre una red privada con resolución DNS interna, separando
+responsabilidades en cuatro nodos en ejecución continua y un servicio auxiliar de compilación
+(Figura~\ref{fig:despliegue} y Tabla~\ref{tab:nodos}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{diagramas/despliegue.pdf}
+  \caption{Arquitectura de despliegue en contenedores Docker y canales de comunicación.}
+  \label{fig:despliegue}
+\end{figure}
+
+\textbf{Gestión del estado en el servidor.} Como se analizó en el bloque de \textit{Estado en
+un servidor}, todo dato guardado en memoria del proceso se pierde al reiniciar y dificulta el
+escalado horizontal. En esta plataforma el nodo \texttt{app} es \textit{sin estado}
+(\textit{stateless}) para la autenticación y los datos de dominio: el estado persistente reside
+exclusivamente en \texttt{db} (PostgreSQL 17) y en el almacenamiento privado de adjuntos
+(\texttt{storage/app/private}), mientras la identidad autenticada viaja firmada en el cliente
+mediante JWT. La sesión de Laravel se limita a la protección CSRF y mensajes \textit{flash} de
+la interfaz web, sin almacenar identidad de usuario. Esto permite ejecutar varios procesos
+concurrentes en \texttt{app} (\texttt{PHP\_CLI\_SERVER\_WORKERS}) y verificar la salud de
+cada componente desde la ruta de diagnóstico \texttt{/estado}.
+
+\begin{table}[H]
+  \centering\small\setstretch{1.1}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{|L{2.0cm}|L{3.1cm}|Y|L{1.8cm}|}
+    \hline
+    \textbf{Nodo} & \textbf{Tecnología} & \textbf{Responsabilidad principal} & \textbf{Puerto} \\ \hline
+    \texttt{db} & PostgreSQL 17 & Persistencia relacional, restricciones de integridad y transacciones ACID. & Interno (5432) \\ \hline
+    \texttt{app} & Laravel 13 (PHP 8.4) & Interfaz web Blade y API JSON (\texttt{/api}) con múltiples procesos (\texttt{{-}{-}no-reload}). & 8000 \\ \hline
+    \texttt{reverb} & Laravel Reverb & Servidor WebSocket (protocolo Pusher) para difusión en tiempo real. & 8080 \\ \hline
+    \texttt{scheduler} & \texttt{schedule:work} & Tareas periódicas: purga horaria de tokens JWT revocados ya vencidos. & --- \\ \hline
+    \texttt{assets} & Node 22 / Vite & Compila Tailwind CSS y JavaScript en \texttt{public/build} y finaliza. & --- \\ \hline
+  \end{tabularx}
+  \caption{Nodos del sistema distribuido definidos en \texttt{docker-compose.yml}.}
+  \label{tab:nodos}
+\end{table}
+
+% =====================================================================
+\section{Autenticación y autorización con JSON Web Tokens (JWT)}
+% =====================================================================
+
+Para unificar el acceso desde el navegador y desde clientes de la API JSON sin mantener
+sesiones en el servidor, la autenticación se implementó con JSON Web Tokens firmados con
+HMAC-SHA256 (\texttt{HS256}) según RFC 7519, usando la biblioteca \texttt{firebase/php-jwt} y
+una clave secreta generada con el comando propio \texttt{php artisan jwt:secreto}
+(\texttt{config/jwt.php}).
+
+\textbf{Estructura del token y privacidad.} Al iniciar sesión o registrarse,
+\texttt{JwtService::emitir} genera un token con una vigencia configurable de 120 minutos
+(\texttt{JWT\_TTL}) y los reclamos (\textit{claims}) \texttt{iss} (emisor), \texttt{sub}
+(identificador del usuario), \texttt{nombre}, \texttt{rol}, \texttt{iat}, \texttt{nbf},
+\texttt{exp} y un identificador único \texttt{jti} (UUID v4). Debido a que un JWT está firmado
+pero \textit{no cifrado} (su carga útil es Base64URL legible), se excluye deliberadamente el
+correo electrónico y cualquier dato sensible (RNF-04). Asimismo, en
+\texttt{JwtService::decodificar} se configura una tolerancia de reloj (\texttt{leeway}) de
+30 segundos para absorber pequeñas desviaciones temporales entre nodos, ya que un sistema
+distribuido carece de reloj global.
+
+\textbf{Doble guard sin sesión.} En \texttt{AppServiceProvider::boot} se registran dos guards
+personalizados (\texttt{Auth::viaRequest}) que delegan la verificación en el mismo método
+\texttt{JwtService::autenticar}:
+\begin{itemize}[nosep]
+  \item \textbf{Guard \texttt{web} (\texttt{jwt-cookie}):} extrae el token de la cookie
+        \texttt{jwt}, marcada como \texttt{HttpOnly} y \texttt{SameSite=Lax} (excluida de
+        \texttt{EncryptCookies} en \texttt{bootstrap/app.php} porque ya viaja firmada). El
+        código JavaScript del navegador no puede leerla, mitigando robo de credenciales ante XSS.
+  \item \textbf{Guard \texttt{api} (\texttt{jwt-bearer}):} lee la cabecera
+        \texttt{Authorization: Bearer <token>} en todas las rutas bajo \texttt{/api}, devolviendo
+        HTTP 401 en JSON ante tokens ausentes, vencidos, alterados o revocados.
+\end{itemize}
+
+\textbf{Revocación, cambio de contraseña y control de rol.} Un reto clásico de JWT es el cierre
+de sesión antes de la expiración. Se resolvió con un enfoque híbrido mínimo:
+\begin{enumerate}[nosep]
+  \item \textit{Cierre de sesión (\texttt{logout}):} \texttt{JwtService::revocar} registra el
+        \texttt{jti} y su fecha \texttt{exp} en la tabla \texttt{tokens\_revocados}. Antes de
+        aceptar cualquier token, se verifica que su \texttt{jti} no figure en dicha tabla. Para
+        evitar que crezca indefinidamente, el nodo \texttt{scheduler} ejecuta cada hora el
+        comando \texttt{tokens:purgar}, que elimina solo las revocaciones ya expiradas.
+  \item \textit{Cambio de contraseña:} \texttt{PerfilService} actualiza el campo
+        \texttt{tokens\_validos\_desde} en la cuenta; todo token cuyo \texttt{iat} sea
+        anterior a esa marca queda invalidado al instante sin registrar cada \texttt{jti}.
+  \item \textit{Autorización basada en la base de datos:} aunque el token incluye \texttt{rol},
+        el usuario autenticado se resuelve desde \texttt{users} y el middleware
+        \texttt{SoloAdministrador} (\texttt{admin}) comprueba el rol vigente en la base de
+        datos, impidiendo que un privilegio revocado persista hasta el vencimiento del token.
+\end{enumerate}
+
+Adicionalmente, las contraseñas se almacenan con hash \texttt{bcrypt} (RNF-03) y las rutas de
+registro y acceso aplican limitación de tasa (\texttt{throttle:10,1} y \texttt{throttle:5,1})
+para frenar ataques de fuerza bruta.
+
+% =====================================================================
+\section{Capa de servicios, principios SOLID y excepciones propias}
+% =====================================================================
+
+Siguiendo la arquitectura de referencia del curso, el proyecto separa estrictamente la capa de
+transporte (controladores HTTP), la capa de dominio (servicios) y la capa de persistencia
+(modelos Eloquent y PostgreSQL). Ningún controlador ejecuta reglas de negocio ni abre
+transacciones directamente.
+
+\textbf{Principios SOLID aplicados.} El diseño prioriza el \textit{Principio de Responsabilidad
+Única} (SRP) y la \textit{Inversión de Dependencias} (DIP) mediante inyección por constructor y
+por método. Los controladores web (\texttt{app/Http/Controllers/}) y de la API
+(\texttt{app/Http/Controllers/Api/}) son delgados: validan el formato de entrada mediante
+\textit{Form Requests}, invocan al servicio inyectado y devuelven una redirección Blade o un
+\textit{API Resource} JSON (que omite siempre el correo electrónico y protege el anonimato).
+
+Esta separación evita duplicar reglas entre canales: \texttt{ResenaService::publicar} atiende
+tanto al formulario web como a \texttt{POST /api/resenas}, y \texttt{ResenaService::ocultar} es
+reutilizado tanto cuando un autor borra su reseña como cuando \texttt{ModeracionService} la
+retira al resolver un reporte. La Tabla~\ref{tab:servicios} resume los 14 servicios de
+\texttt{app/Services/}.
+
+\begin{table}[H]
+  \centering\small\setstretch{1.1}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{|L{3.3cm}|L{5.6cm}|Y|}
+    \hline
+    \textbf{Módulo} & \textbf{Servicios} & \textbf{Responsabilidad} \\ \hline
+    Acceso y cuenta & \texttt{JwtService}, \texttt{AutenticacionService}, \texttt{PerfilService} & Emisión/revocación JWT, registro, login, perfil y cambio de contraseña. \\ \hline
+    Catálogo y búsqueda & \texttt{CatalogoService}, \texttt{ConsultaService} & Alta/edición/desactivación sin duplicados; búsquedas sin tildes e historial. \\ \hline
+    Publicaciones & \texttt{ResenaService}, \texttt{RecursoService}, \texttt{ArchivoService} & Reseñas, recálculo atómico de promedio, recursos y validación/guardado de archivos. \\ \hline
+    Interacción & \texttt{ComentarioService}, \texttt{ReaccionService}, \texttt{FavoritoService} & Comentarios, reacciones únicas por usuario/reseña y favoritos. \\ \hline
+    Moderación y soporte & \texttt{ReporteService}, \texttt{ModeracionService}, \texttt{DifusionService} & Reportes, resolución concurrente, retiro de contenido y difusión WebSocket tolerante a fallos. \\ \hline
+  \end{tabularx}
+  \caption{Organización de la capa de servicios (\texttt{app/Services/}).}
+  \label{tab:servicios}
+\end{table}
+
+\textbf{Jerarquía de excepciones propias.} Tal como recomienda Martin (2008) y el material del
+curso, los servicios comunican violaciones de reglas de negocio lanzando excepciones semánticas
+en lugar de devolver códigos ambiguos (\texttt{false}, \texttt{-1} o \texttt{null}). Toda la
+jerarquía hereda de \texttt{PlataformaException extends RuntimeException}, que define el método
+\texttt{estadoHttp()} con valor por defecto 422 y 14 subclases específicas:
+\begin{itemize}[nosep]
+  \item \textbf{HTTP 401:} \texttt{CredencialesInvalidasException}, \texttt{TokenInvalidoException}.
+  \item \textbf{HTTP 403:} \texttt{AccionNoPermitidaException} (edición ajena o rol sin permiso).
+  \item \textbf{HTTP 404:} \texttt{ContenidoNoDisponibleException} (reseña o comentario ya eliminado).
+  \item \textbf{HTTP 409:} \texttt{ReporteYaResueltoException} (conflicto de moderación concurrente).
+  \item {\raggedright\textbf{HTTP 422:} {\small\texttt{ArchivoInvalidoException}, \texttt{CalificacionInvalidaException}, \texttt{ContrasenaIncorrectaException}, \texttt{CorreoDuplicadoException}, \texttt{NombreDuplicadoException}, \texttt{RecursoSinArchivoException}, \texttt{RegistroInactivoException}, \texttt{ReporteDuplicadoException} y \texttt{TextoVacioException}.}\par}
+\end{itemize}
+
+De este modo, cada punto de entrada captura únicamente \texttt{PlataformaException}: los
+controladores web responden con \texttt{back()->with('error', \$e->getMessage())} y los de API
+con JSON y el código devuelto por \texttt{\$e->estadoHttp()}, manteniendo el flujo principal
+limpio y libre de detalles internos.
+
+% =====================================================================
+\section{Transacciones ACID, concurrencia e integridad de datos}
+% =====================================================================
+
+En un entorno con múltiples usuarios actuando simultáneamente sobre los mismos profesores,
+materias y reportes, operar sin control de concurrencia produce actualizaciones perdidas,
+promedios desincronizados o dobles resoluciones (Gray, 1981; Haerder y Reuter, 1983; Kleppmann,
+2017). La plataforma garantiza las cuatro propiedades ACID combinando transacciones explícitas,
+bloqueo pesimista e invariantes declarativas en PostgreSQL 17.
+
+\textbf{Atomicidad y aislamiento mediante bloqueo pesimista.} Todas las escrituras críticas se
+ejecutan dentro de \texttt{DB::transaction()} con bloqueo exclusivo de fila
+(\texttt{SELECT ... FOR UPDATE} mediante \texttt{lockForUpdate()}) y \textit{relectura} de la
+entidad ya bloqueada, pues su estado pudo cambiar mientras esperaba el turno:
+\begin{itemize}[nosep]
+  \item \textit{Reseñas y promedio (\texttt{ResenaService}):} al publicar, editar u ocultar una
+        reseña, se bloquea primero la fila del profesor o materia (\texttt{bloquearObjetivo}),
+        se verifica que siga activo, se modifica la reseña y se llama a
+        \texttt{recalcularPromedio()} dentro de la misma transacción. Así, la reseña y el
+        promedio cambian juntos o no cambia ninguno (atomicidad y consistencia).
+  \item \textit{Reacciones (\texttt{ReaccionService}):} dos clics simultáneos del mismo usuario
+        sobre una reseña se serializan bloqueando la fila de la reseña; además existe un índice
+        único \texttt{(resena\_id, user\_id)} que impide duplicados incluso ante carreras.
+  \item \textit{Moderación concurrente (\texttt{ModeracionService::resolver}):} dos
+        administradores revisando reportes del mismo contenido se colocan en fila al bloquear
+        primero el contenido y luego releer el reporte con \texttt{lockForUpdate()}. El primero
+        retira la reseña, recalcula el promedio y cierra todos los reportes pendientes sobre
+        ella; el segundo encuentra el reporte ya resuelto y recibe
+        \texttt{ReporteYaResueltoException} (HTTP 409).
+\end{itemize}
+
+\textbf{Prevención de interbloqueos (\textit{deadlocks}).} Para evitar esperas circulares entre
+transacciones concurrentes (por ejemplo, un autor editando una reseña mientras un administrador
+resuelve un reporte sobre ella), toda la aplicación respeta un \textbf{orden global fijo de
+bloqueo}: \texttt{profesor/materia $\rightarrow$ reseña $\rightarrow$ comentario $\rightarrow$
+reportes}. Cuando \texttt{ModeracionService} invoca a \texttt{ResenaService::ocultar} dentro de
+una transacción abierta, Laravel crea automáticamente un \textit{savepoint} sin liberar el
+bloqueo.
+
+\textbf{Consistencia en la base de datos y durabilidad.} Como advierte Kleppmann (2017), la
+consistencia depende tanto de la aplicación como de las invariantes que la base de datos hace
+cumplir incluso fuera del código PHP. Las migraciones definen restricciones \texttt{CHECK}
+(\texttt{resenas\_un\_objetivo} asegurando que una reseña pertenezca a un profesor \textit{o} a
+una materia pero nunca a ambos, \texttt{resenas\_calificacion\_1\_a\_5},
+\texttt{resenas\_texto\_no\_vacio}, \texttt{reacciones\_tipo\_valido},
+\texttt{archivos\_tamano\_maximo <= 10485760}), claves foráneas con \texttt{restrictOnDelete} o
+\texttt{cascadeOnDelete}, índices únicos (\texttt{users.email}, \texttt{users.name},
+\texttt{reacciones}, \texttt{favoritos}, nombres de catálogo insensibles a mayúsculas) y
+borrado lógico (\texttt{softDeletes}) para preservar la auditoría de moderación. Como
+verificación adicional, el comando \texttt{php artisan resenas:recalcular} audita bajo bloqueo
+que ningún promedio difiera del cálculo sobre las reseñas activas.
+
+\textbf{Compensación para almacenamiento no transaccional.} El sistema de archivos no participa
+en el \textit{rollback} de PostgreSQL. Por ello, \texttt{ArchivoService} valida en tres capas
+antes de abrir la transacción: (1) extensión permitida (\texttt{pdf}, \texttt{jpg},
+\texttt{jpeg}, \texttt{png}) y tamaño $\le$ 10~MB, (2) tipo MIME declarado y (3) inspección de
+bytes reales mediante \texttt{finfo(FILEINFO\_MIME\_TYPE)} (números mágicos, RNF-06). Los
+archivos se guardan con nombre aleatorio de 40 caracteres en disco privado
+(\texttt{storage/app/private}) \textit{antes} del bloqueo para minimizar el tiempo de
+retención en \texttt{db}; si la transacción falla, el bloque \texttt{catch} ejecuta la
+\textbf{compensación} eliminando del disco los archivos recién escritos.
+
+% =====================================================================
+\section{Tiempo real (WebSockets) y registro de eventos (logs)}
+% =====================================================================
+
+\textbf{Difusión en tiempo real y falla parcial.} Las fichas de profesores y materias se
+suscriben desde el navegador (Laravel Echo + \texttt{pusher-js}) al canal público
+\texttt{profesor.\{id\}} o \texttt{materia.\{id\}} servido por el nodo \texttt{reverb}
+(puerto 8080). El backend emite cinco eventos inmediatos (\texttt{ShouldBroadcastNow}):
+\texttt{ResenaPublicada}, \texttt{CalificacionActualizada}, \texttt{ComentarioPublicado},
+\texttt{ReaccionesActualizadas} y \texttt{RecursoPublicado}.
+
+Se respetan tres reglas críticas del curso: (1) los eventos se difunden \textbf{siempre después}
+del \texttt{commit} de la transacción, para no notificar cambios que luego pudieran revertirse;
+(2) ningún evento transporta datos privados y en una reseña anónima el campo \texttt{autor} se
+emite literalmente como «Estudiante anónimo»; y (3) toda difusión pasa por
+\texttt{DifusionService::difundir}, que envuelve \texttt{event(\$evento)} en un bloque
+\texttt{try/catch}. Si el nodo \texttt{reverb} cae (falla parcial), la reseña o reacción ya
+quedó duradera en \texttt{db}, la petición responde con normalidad y el incidente queda
+anotado como advertencia sin interrumpir el servicio.
+
+\textbf{Registro estructurado de eventos (logs).} Siguiendo el material de \textit{Logs} y las
+recomendaciones de OWASP, \texttt{config/logging.php} define tres canales diarios dedicados con
+rotación automática de 30 días y nivel mínimo \texttt{info}:
+\begin{itemize}[nosep]
+  \item \texttt{autenticacion} (\texttt{storage/logs/autenticacion.log}): registros, inicios y
+        cierres de sesión, intentos fallidos, cambios de contraseña y tokens con firma alterada.
+  \item \texttt{publicaciones} (\texttt{storage/logs/publicaciones.log}): publicación, edición y
+        eliminación de reseñas, rechazos por falta de autoría o registro inactivo y fallas
+        parciales de WebSocket.
+  \item \texttt{moderacion} (\texttt{storage/logs/moderacion.log}): resolución de reportes,
+        retiro de reseñas o comentarios e intentos no autorizados.
+\end{itemize}
+Cada entrada usa un mensaje fijo acompañado de un arreglo de contexto (\texttt{usuario},
+\texttt{resena}, \texttt{ip}, \texttt{decision}), lo que facilita búsquedas y auditorías. Los
+rechazos se registran justo antes de lanzar la excepción (dentro de la transacción), los éxitos
+después del \texttt{commit}, y nunca se registran contraseñas, encabezados
+\texttt{Authorization} ni valores de tokens JWT.
+
+% =====================================================================
+\section{Diseño de interfaz y verificación del sistema}
+% =====================================================================
+
+\textbf{Diseño centrado en la usabilidad.} Las vistas Blade, estilizadas con Tailwind CSS,
+priorizan legibilidad y navegación directa (RNF-01, RNF-05): encabezados coherentes con
+buscador global insensible a mayúsculas y tildes (escapando comodines SQL \texttt{\%} y
+\texttt{\_}), fichas de profesor y materia con calificación promedio a un decimal, distribución
+visual de estrellas, pestaña dedicada de recursos de estudio, indicador «en vivo» del estado
+del WebSocket, contadores de caracteres, zona de carga de adjuntos y confirmación en acciones
+destructivas.
+
+\textbf{Pruebas de integración automatizadas.} Se ejecutó una batería de \textbf{43 pruebas de
+integración (223 verificaciones)} en PHPUnit contra una base PostgreSQL real
+(\texttt{plataforma\_pruebas}) en 1,74 segundos, con 100\,\% de éxito (Tabla~\ref{tab:pruebas}).
+
+\begin{table}[H]
+  \centering\small\setstretch{1.1}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{|L{4.2cm}|L{1.4cm}|Y|}
+    \hline
+    \textbf{Suite de pruebas} & \textbf{Casos} & \textbf{Comportamientos verificados} \\ \hline
+    \texttt{AutenticacionJwtTest} & 9 & Registro, hash \texttt{bcrypt}, cookie \texttt{HttpOnly}, Bearer API, firma alterada, expiración, revocación en logout, cambio de contraseña y purga. \\ \hline
+    \texttt{CatalogoTest} & 6 & Búsqueda sin tildes/mayúsculas, escape de \texttt{LIKE}, ficha con promedio a 1 decimal y ausencia de correos en API pública. \\ \hline
+    \texttt{ResenasTest} & 8 & Recálculo atómico de promedio, edición/eliminación solo por autor, profesor inactivo, anonimato en HTML/API/evento, falla parcial de Reverb y ordenamiento. \\ \hline
+    \texttt{InteraccionesTest} & 7 & Una reacción por reseña, respuesta JSON para \texttt{fetch}, comentarios en vivo, favoritos sin duplicados, reportes propios/duplicados e historial. \\ \hline
+    \texttt{ArchivosTest} & 6 & Almacenamiento privado PDF/PNG, rechazo por extensión, tamaño $>$10~MB, contenido falsificado (\texttt{finfo}), compensación ante fallo y bloqueo tras borrado. \\ \hline
+    \texttt{ModeracionTest} & 7 & Restricción de rol leída desde BD, retiro de reseña con cierre de reportes, rechazo de doble resolución (409), catálogo sin duplicados y desactivación. \\ \hline
+    \textbf{Total} & \textbf{43} & \textbf{43 aprobadas (223 aserciones) en 1,74 s — PostgreSQL 17.} \\ \hline
+  \end{tabularx}
+  \caption{Resumen de la batería de pruebas de integración (\texttt{php artisan test}).}
+  \label{tab:pruebas}
+\end{table}
+
+\textbf{Prueba de carga (RNF-02), adaptabilidad (RNF-05) y tiempo real.} El guion
+\texttt{scripts/prueba-carga.php} simuló 20 usuarios concurrentes lanzando 1\,000 peticiones
+continuas sobre catálogo, búsquedas, fichas y API JSON (Tabla~\ref{tab:carga}). El 100\,\% de
+las respuestas completó en menos de 0,54~s (muy por debajo del límite de 3~s exigido en al menos
+el 95\,\% de los casos), sin errores HTTP ni de red.
+
+\begin{table}[H]
+  \centering\small\setstretch{1.1}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{|Y|L{1.1cm}|L{1.8cm}|L{1.8cm}|L{1.8cm}|}
+    \hline
+    \textbf{Ruta evaluada (muestra representativa)} & \textbf{n} & \textbf{p50 (s)} & \textbf{p95 (s)} & \textbf{Máx (s)} \\ \hline
+    \texttt{/profesores/\{id\}} & 211 & 0,329 & 0,444 & 0,534 \\ \hline
+    \texttt{/profesores/\{id\}} (con filtros) & 208 & 0,316 & 0,423 & 0,498 \\ \hline
+    \texttt{/materias/\{id\}} & 208 & 0,323 & 0,422 & 0,451 \\ \hline
+    \texttt{/api/profesores/\{id\}/resenas} & 213 & 0,301 & 0,407 & 0,507 \\ \hline
+    Resto de rutas (\texttt{/}, \texttt{/buscar}, listados y API) & 160 & 0,285 & 0,394 & 0,480 \\ \hline
+    \textbf{Total global (63,0 req/s · 0 errores · 100\,\% $\le$ 3 s)} & \textbf{1000} & \textbf{0,314} & \textbf{0,422} & \textbf{0,534} \\ \hline
+  \end{tabularx}
+  \caption{Resultados de la prueba de carga RNF-02 (20 usuarios concurrentes).}
+  \label{tab:carga}
+\end{table}
+
+Asimismo, la verificación automatizada con Chromium headless (Playwright) sobre 46 vistas en
+anchos de 375~px (móvil) y 1366~px (escritorio) registró cero casos de desplazamiento
+horizontal; las pruebas de extremo a extremo confirmaron la actualización instantánea de
+reseñas, promedios y reacciones vía Reverb, y \texttt{php artisan resenas:recalcular} confirmó
+cero desviaciones en los promedios almacenados.
+
+% =====================================================================
+\section{Conclusiones}
+% =====================================================================
+
+La Plataforma de Reseñas y Apoyo Académico Estudiantil integra en un producto funcional y
+verificado los conceptos centrales de Aplicaciones Distribuidas. Separar el sistema en cuatro
+nodos Docker con autenticación sin estado basada en JWT (\texttt{jwt-cookie} y
+\texttt{jwt-bearer}) permite atender web y API desde una misma capa de 14 servicios sin
+duplicar reglas de negocio. El uso sistemático de excepciones propias (\texttt{PlataformaException}),
+transacciones ACID con bloqueo pesimista en orden global fijo, compensación para el disco
+privado, canales de logs estructurados y difusión tolerante a falla parcial sobre Reverb
+garantiza integridad y resiliencia bajo concurrencia, como lo respaldan las 43 pruebas
+aprobadas en PostgreSQL y el percentil 95 de 0,422~s frente a 20 usuarios concurrentes.
+
+% =====================================================================
+\section*{Referencias}
+% =====================================================================
+\addcontentsline{toc}{section}{Referencias}
+
+\begingroup
+\small\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.15cm}
+
+Gray, J. (1981). The transaction concept: Virtues and limitations. \textit{Proceedings of the
+7th International Conference on Very Large Data Bases (VLDB)}, 144--154.
+
+Haerder, T., y Reuter, A. (1983). Principles of transaction-oriented database recovery.
+\textit{ACM Computing Surveys}, 15(4), 287--317.
+
+IEEE Computer Society. (1998). \textit{IEEE Recommended Practice for Software Requirements
+Specifications} (IEEE Std 830-1998).
+
+Jones, M., Bradley, J., y Sakimura, N. (2015). \textit{JSON Web Token (JWT)} (RFC 7519).
+Internet Engineering Task Force (IETF).
+
+Kleppmann, M. (2017). \textit{Designing data-intensive applications}. O'Reilly Media.
+
+Martin, R. C. (2008). \textit{Clean code: A handbook of agile software craftsmanship}. Prentice
+Hall.
+
+OWASP Foundation. (s.\,f.). \textit{Logging cheat sheet}. OWASP Cheat Sheet Series.
+
+van Steen, M., y Tanenbaum, A. S. (2017). \textit{Distributed systems} (3.\textsuperscript{a} ed.).
+Maarten van Steen.
+
+Waldo, J., Wyant, G., Wollrath, A., y Kendall, S. (1994). \textit{A note on distributed
+computing} (Technical Report SMLI TR-94-29). Sun Microsystems Laboratories.
+\endgroup

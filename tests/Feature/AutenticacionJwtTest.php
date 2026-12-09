@@ -1,0 +1,153 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\TokenRevocado;
+use App\Models\User;
+use App\Services\JwtService;
+use Firebase\JWT\JWT;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class AutenticacionJwtTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_el_registro_crea_un_estudiante_y_entrega_el_jwt_en_cookie_httponly(): void
+    {
+        $respuesta = $this->post('/registro', [
+            'name' => 'nueva.estudiante',
+            'email' => 'Nueva@Apoyo.test',
+            'password' => 'secreta123',
+            'password_confirmation' => 'secreta123',
+        ]);
+
+        $respuesta->assertRedirect(route('inicio'));
+        $cookie = $respuesta->getCookie('jwt', decrypt: false);
+        $this->assertNotNull($cookie);
+        $this->assertTrue($cookie->isHttpOnly());
+        $this->assertSame('lax', $cookie->getSameSite());
+
+        $usuario = User::where('email', 'nueva@apoyo.test')->firstOrFail();
+        $this->assertSame('estudiante', $usuario->rol->value);
+
+        // RNF-03: la contraseña se guarda como hash (bcrypt), nunca en texto plano.
+        $this->assertNotSame('secreta123', $usuario->getAuthPassword());
+        $this->assertTrue(Hash::check('secreta123', $usuario->getAuthPassword()));
+
+        // El payload solo está firmado (no cifrado): no debe llevar el correo.
+        $claims = app(JwtService::class)->decodificar($cookie->getValue());
+        $this->assertSame((string) $usuario->id, $claims->sub);
+        $this->assertSame('estudiante', $claims->rol);
+        $this->assertObjectNotHasProperty('email', $claims);
+        $this->assertStringNotContainsString('nueva@apoyo.test', base64_decode(explode('.', $cookie->getValue())[1]));
+    }
+
+    public function test_credenciales_invalidas_no_entregan_token(): void
+    {
+        User::factory()->create(['email' => 'ana@apoyo.test']);
+
+        $this->post('/login', ['email' => 'ana@apoyo.test', 'password' => 'incorrecta'])
+            ->assertSessionHas('error')
+            ->assertCookieMissing('jwt');
+
+        $this->postJson('/api/auth/login', ['email' => 'ana@apoyo.test', 'password' => 'incorrecta'])
+            ->assertUnauthorized()
+            ->assertJsonMissingPath('token');
+    }
+
+    public function test_la_api_emite_un_bearer_que_identifica_al_usuario(): void
+    {
+        $usuario = User::factory()->create(['email' => 'ana@apoyo.test']);
+
+        $token = $this->postJson('/api/auth/login', ['email' => 'ana@apoyo.test', 'password' => 'password'])
+            ->assertOk()
+            ->assertJsonPath('tipo', 'Bearer')
+            ->assertJsonPath('expira_en_segundos', 120 * 60)
+            ->json('token');
+
+        $this->withToken($token)->getJson('/api/auth/yo')
+            ->assertOk()
+            ->assertJsonPath('data.id', $usuario->id);
+    }
+
+    public function test_sin_token_o_con_firma_alterada_no_hay_acceso(): void
+    {
+        $usuario = User::factory()->create();
+
+        $this->getJson('/api/auth/yo')->assertUnauthorized();
+        $this->get('/perfil')->assertRedirect(route('login'));
+
+        // Mismo payload, firmado con otra clave.
+        $falso = JWT::encode([
+            'iss' => config('jwt.emisor'), 'sub' => (string) $usuario->id, 'rol' => 'administrador',
+            'iat' => time(), 'nbf' => time(), 'exp' => time() + 600, 'jti' => 'x',
+        ], 'otra-clave-cualquiera-de-al-menos-32-bytes', 'HS256');
+
+        $this->withToken($falso)->getJson('/api/auth/yo')->assertUnauthorized();
+        $this->withUnencryptedCookie('jwt', $falso)->get('/perfil')->assertRedirect(route('login'));
+    }
+
+    public function test_un_token_expirado_es_rechazado(): void
+    {
+        $usuario = User::factory()->create();
+        $this->travel(-3)->hours();
+        $token = app(JwtService::class)->emitir($usuario);
+        $this->travelBack();
+
+        $this->withToken($token)->getJson('/api/auth/yo')->assertUnauthorized();
+    }
+
+    public function test_el_logout_revoca_el_jti_y_el_token_deja_de_servir(): void
+    {
+        $usuario = User::factory()->create();
+        $token = app(JwtService::class)->emitir($usuario);
+
+        $this->withToken($token)->postJson('/api/auth/logout')->assertOk();
+
+        $this->assertSame(1, TokenRevocado::count());
+        $this->withToken($token)->getJson('/api/auth/yo')->assertUnauthorized();
+    }
+
+    public function test_el_logout_web_borra_la_cookie_y_revoca_el_token(): void
+    {
+        $usuario = User::factory()->create();
+        $token = app(JwtService::class)->emitir($usuario);
+
+        $this->withUnencryptedCookie('jwt', $token)->post('/logout')->assertRedirect(route('inicio'));
+
+        $this->assertDatabaseCount('tokens_revocados', 1);
+        $this->withUnencryptedCookie('jwt', $token)->get('/perfil')->assertRedirect(route('login'));
+    }
+
+    public function test_cambiar_la_contrasena_invalida_los_tokens_anteriores(): void
+    {
+        $usuario = User::factory()->create();
+        $this->travel(-10)->minutes();
+        $tokenViejo = app(JwtService::class)->emitir($usuario);
+        $this->travelBack();
+
+        $respuesta = $this->withUnencryptedCookie('jwt', $tokenViejo)->put('/perfil/contrasena', [
+            'actual' => 'password',
+            'password' => 'nuevaClave123',
+            'password_confirmation' => 'nuevaClave123',
+        ])->assertSessionHas('exito');
+
+        $tokenNuevo = $respuesta->getCookie('jwt', decrypt: false)->getValue();
+
+        $this->withToken($tokenViejo)->getJson('/api/auth/yo')->assertUnauthorized();
+        $this->withToken($tokenNuevo)->getJson('/api/auth/yo')->assertOk();
+    }
+
+    public function test_el_scheduler_purga_solo_las_revocaciones_vencidas(): void
+    {
+        $usuario = User::factory()->create();
+        TokenRevocado::create(['jti' => fake()->uuid(), 'user_id' => $usuario->id, 'expira_en' => now()->subHour()]);
+        TokenRevocado::create(['jti' => fake()->uuid(), 'user_id' => $usuario->id, 'expira_en' => now()->addHour()]);
+
+        $this->artisan('tokens:purgar')->assertSuccessful();
+
+        $this->assertSame(1, TokenRevocado::count());
+    }
+}

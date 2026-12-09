@@ -1,0 +1,40 @@
+@startuml cu-interacciones-recursos
+!include estilo.iuml
+left to right direction
+
+actor "Visitante" as V
+actor "Estudiante" as E
+actor "Servidor\nWebSocket" as WS <<sistema>>
+E -up-|> V
+
+rectangle "Interacciones y recursos" {
+  usecase "CU-17\nComentar reseña" as CU17
+  usecase "CU-18\nEliminar comentario\npropio" as CU18
+  usecase "CU-19\nReaccionar con emoji\n(cambiar o retirar)" as CU19
+  usecase "CU-20\nAdjuntar archivos" as CU20
+  usecase "CU-21\nValidar archivo" as CU21
+  usecase "CU-22\nAbrir o descargar\narchivo" as CU22
+  usecase "CU-23\nPublicar recurso\nacadémico" as CU23
+  usecase "CU-24\nConsultar recursos\nde una materia" as CU24
+  usecase "CU-25\nEliminar recurso\npropio" as CU25
+  usecase "CU-26\nGuardar o quitar\nfavorito" as CU26
+  usecase "CU-27\nConsultar favoritos" as CU27
+  usecase "CU-28\nReportar reseña\no comentario" as CU28
+}
+
+V --> CU22
+V --> CU24
+E --> CU17
+E --> CU18
+E --> CU19
+E --> CU23
+E --> CU25
+E --> CU26
+E --> CU27
+E --> CU28
+CU23 ..> CU20 : <<include>>
+CU20 ..> CU21 : <<include>>
+CU17 --> WS
+CU19 --> WS
+CU23 --> WS
+@enduml

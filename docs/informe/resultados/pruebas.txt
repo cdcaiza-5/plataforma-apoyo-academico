@@ -1,0 +1,59 @@
+
+   PASS  Tests\Feature\ArchivosTest
+  ✓ un recurso con pdf y png validos se guarda en el disco privado       0.34s  
+  ✓ rechaza extensiones no permitidas                                    0.02s  
+  ✓ rechaza archivos de mas de 10 mb                                     0.03s  
+  ✓ detecta contenido falsificado aunque la extension sea valida         0.02s  
+  ✓ si la transaccion falla se borran los archivos ya guardados          0.02s  
+  ✓ los adjuntos de una resena eliminada ya no se sirven                 0.04s  
+
+   PASS  Tests\Feature\AutenticacionJwtTest
+  ✓ el registro crea un estudiante y entrega el jwt en cookie httponly   0.03s  
+  ✓ credenciales invalidas no entregan token                             0.02s  
+  ✓ la api emite un bearer que identifica al usuario                     0.02s  
+  ✓ sin token o con firma alterada no hay acceso                         0.02s  
+  ✓ un token expirado es rechazado                                       0.02s  
+  ✓ el logout revoca el jti y el token deja de servir                    0.02s  
+  ✓ el logout web borra la cookie y revoca el token                      0.02s  
+  ✓ cambiar la contrasena invalida los tokens anteriores                 0.03s  
+  ✓ el scheduler purga solo las revocaciones vencidas                    0.02s  
+
+   PASS  Tests\Feature\CatalogoTest
+  ✓ la busqueda por nombre ignora mayusculas y tildes                    0.03s  
+  ✓ una busqueda sin resultados muestra un aviso                         0.02s  
+  ✓ los comodines de like se buscan literalmente                         0.03s  
+  ✓ la ficha muestra solo sus resenas y el promedio con un decimal       0.04s  
+  ✓ sin resenas se muestra sin calificaciones                            0.03s  
+  ✓ la api publica no expone correos de los usuarios                     0.04s  
+
+   PASS  Tests\Feature\InteraccionesTest
+  ✓ cada estudiante tiene como maximo una reaccion por resena            0.04s  
+  ✓ la reaccion desde el navegador responde json para fetch              0.03s  
+  ✓ comentar difunde el comentario y solo el autor lo elimina            0.03s  
+  ✓ no se puede comentar ni reaccionar en una resena eliminada           0.02s  
+  ✓ favoritos se alternan y no se duplican                               0.04s  
+  ✓ reportes propios o duplicados son rechazados                         0.03s  
+  ✓ el historial solo muestra lo propio                                  0.03s  
+
+   PASS  Tests\Feature\ModeracionTest
+  ✓ un estudiante no accede a la administracion                          0.04s  
+  ✓ el rol se lee de la base y no solo del token                         0.02s  
+  ✓ retirar una resena reportada recalcula y cierra todos sus reportes   0.05s  
+  ✓ un reporte no se resuelve dos veces                                  0.03s  
+  ✓ retirar un comentario lo oculta de la ficha                          0.06s  
+  ✓ el catalogo no admite nombres duplicados sin importar mayusculas     0.03s  
+  ✓ desactivar un profesor conserva sus resenas y bloquea las nuevas     0.05s  
+
+   PASS  Tests\Feature\ResenasTest
+  ✓ publicar recalcula el promedio y difunde eventos                     0.03s  
+  ✓ editar y eliminar mantienen el promedio consistente                  0.04s  
+  ✓ solo el autor puede editar o eliminar su resena                      0.02s  
+  ✓ no se puede resenar un profesor inactivo                             0.02s  
+  ✓ valida calificacion y longitud del texto                             0.02s  
+  ✓ una resena anonima no revela al autor en ninguna salida              0.04s  
+  ✓ la falla del nodo de websockets no impide publicar                   0.07s  
+  ✓ el orden de las resenas se puede elegir                              0.08s  
+
+  Tests:    43 passed (223 assertions)
+  Duration: 1.74s
+

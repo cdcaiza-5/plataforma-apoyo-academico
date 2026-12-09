@@ -1,0 +1,74 @@
+@extends('layouts.app')
+
+@section('titulo', $materia->nombre)
+
+@section('contenido')
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <nav class="mb-4 text-sm text-stone-500" aria-label="Ruta">
+            <a href="{{ route('materias.index') }}" class="hover:text-stone-800">Materias</a>
+            <span class="mx-1.5">/</span>
+            <span class="text-stone-800">{{ $materia->nombre }}</span>
+        </nav>
+
+        @include('partials.cabecera-ficha', ['elemento' => $materia])
+
+        {{-- Pestañas --}}
+        <div class="mt-10 flex gap-1 border-b border-stone-200" role="tablist">
+            @foreach (['resenas' => ['Reseñas', $materia->total_resenas, 'estrella'], 'recursos' => ['Recursos de estudio', $materia->recursos_count, 'carpeta']] as $clave => [$etiqueta, $cantidad, $icono])
+                <a href="{{ route('materias.show', [$materia, 'pestana' => $clave]) }}" role="tab" aria-selected="{{ $pestana === $clave ? 'true' : 'false' }}"
+                    @class([
+                        '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition',
+                        'border-marca-600 text-marca-800' => $pestana === $clave,
+                        'border-transparent text-stone-500 hover:text-stone-800' => $pestana !== $clave,
+                    ])>
+                    <x-icono :nombre="$icono" class="size-4" /> {{ $etiqueta }}
+                    <span class="insignia bg-stone-100 text-stone-600">{{ $cantidad }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        <section class="mt-6">
+            @if ($pestana === 'resenas')
+                @if ($resenas->total() > 1)
+                    <div class="mb-5 flex justify-end">
+                        @include('partials.orden', ['orden' => $orden, 'extra' => ['pestana' => 'resenas']])
+                    </div>
+                @endif
+
+                <div class="space-y-4">
+                    @include('partials.novedades')
+
+                    @forelse ($resenas as $resena)
+                        @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas])
+                    @empty
+                        <x-vacio icono="estrella" titulo="Esta materia todavía no tiene reseñas">
+                            @if ($materia->activo)
+                                <a href="{{ route('resenas.create', ['materia' => $materia->id]) }}" class="enlace">Escribe la primera reseña</a>.
+                            @endif
+                        </x-vacio>
+                    @endforelse
+                </div>
+
+                {{ $resenas->links('partials.paginacion') }}
+            @else
+                <div class="space-y-4">
+                    @include('partials.novedades')
+
+                    @forelse ($recursos as $recurso)
+                        @include('partials.recurso', ['recurso' => $recurso, 'favoritos' => $recursosFavoritos])
+                    @empty
+                        <x-vacio icono="carpeta" titulo="Aún no hay recursos para esta materia">
+                            @if ($materia->activo)
+                                Comparte apuntes, guías o ejercicios en PDF o imagen. <a href="{{ route('recursos.create', ['materia' => $materia->id]) }}" class="enlace">Compartir un recurso</a>.
+                            @endif
+                        </x-vacio>
+                    @endforelse
+                </div>
+
+                {{ $recursos->links('partials.paginacion') }}
+            @endif
+        </section>
+    </div>
+
+    @include('partials.tiempo-real', ['canal' => $materia->canal()])
+@endsection

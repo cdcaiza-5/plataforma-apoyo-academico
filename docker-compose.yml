@@ -1,0 +1,72 @@
+name: plataforma-apoyo-academico
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: plataforma
+      POSTGRES_USER: plataforma
+      POSTGRES_PASSWORD: secret
+    # The postgres image declares /var/lib/postgresql/data as a VOLUME, so every
+    # container recreate would otherwise start from an empty anonymous volume.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Crea la base de pruebas (phpunit) la primera vez que arranca db.
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+
+  app:
+    build: .
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      # This user has no passwd entry, so HOME is "/" and tools try to write
+      # there: Composer's cache, psysh's ~/.config/psysh, etc.
+      HOME: /tmp
+      COMPOSER_HOME: /tmp/composer
+    volumes:
+      - .:/var/www/html
+    # --no-reload permite varios procesos (PHP_CLI_SERVER_WORKERS en .env):
+    # el servidor de desarrollo atiende peticiones concurrentes (RNF-02).
+    command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  reverb:
+    build: .
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+    volumes:
+      - .:/var/www/html
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080 --debug
+    ports:
+      - "8080:8080"
+    depends_on:
+      - app
+
+  scheduler:
+    build: .
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+    volumes:
+      - .:/var/www/html
+    command: php artisan schedule:work
+    depends_on:
+      - db
+      - reverb
+
+  # Compila Tailwind/JS con Vite una vez y termina (public/build).
+  assets:
+    image: node:22-slim
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install --no-audit --no-fund && npm run build"
+
+volumes:
+  pgdata:

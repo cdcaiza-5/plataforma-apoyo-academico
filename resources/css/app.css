@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Verde institucional: color de marca de la plataforma */
+    --color-marca-50: #eefbf3;
+    --color-marca-100: #d6f5e1;
+    --color-marca-200: #b0e9c7;
+    --color-marca-300: #7cd6a6;
+    --color-marca-400: #46bb80;
+    --color-marca-500: #23a064;
+    --color-marca-600: #158150;
+    --color-marca-700: #126742;
+    --color-marca-800: #125237;
+    --color-marca-900: #10442f;
+    --color-marca-950: #07261a;
+
+    --shadow-suave: 0 1px 2px 0 rgb(28 25 23 / 0.04), 0 1px 3px 0 rgb(28 25 23 / 0.06);
+    --shadow-elevada: 0 10px 30px -12px rgb(28 25 23 / 0.25);
+
+    --animate-aparecer: aparecer 0.25s ease-out;
+
+    @keyframes aparecer {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-padding-top: 5rem;
+    }
+
+    summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+/* Base de todos los botones; es @utility para poder usarla con @apply. */
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-500 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@layer components {
+    .tarjeta {
+        @apply rounded-2xl border border-stone-200/80 bg-white shadow-suave;
+    }
+
+    .btn-primario {
+        @apply btn bg-marca-700 text-white shadow-suave hover:bg-marca-800;
+    }
+
+    .btn-secundario {
+        @apply btn border border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-50;
+    }
+
+    .btn-fantasma {
+        @apply btn px-3 text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+    }
+
+    .btn-peligro {
+        @apply btn bg-rose-600 text-white hover:bg-rose-700;
+    }
+
+    .btn-chico {
+        @apply rounded-lg px-2.5 py-1.5 text-xs;
+    }
+
+    .etiqueta {
+        @apply mb-1.5 block text-sm font-semibold text-stone-800;
+    }
+
+    .campo {
+        @apply block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-suave transition
+            placeholder:text-stone-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-500/15 focus:outline-none;
+    }
+
+    .campo-error {
+        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15;
+    }
+
+    .ayuda {
+        @apply mt-1.5 text-xs text-stone-500;
+    }
+
+    .error {
+        @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-600;
+    }
+
+    .insignia {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    .enlace {
+        @apply font-semibold text-marca-700 underline-offset-4 hover:underline;
+    }
+
+    .titulo-seccion {
+        @apply text-lg font-semibold tracking-tight text-stone-900;
+    }
+
+    /* Selector de estrellas sin JavaScript: el DOM va de 5 a 1 y se invierte con flex-row-reverse,
+       así "input:checked ~ label" pinta la estrella elegida y las anteriores. */
+    .selector-estrellas {
+        @apply inline-flex flex-row-reverse justify-end gap-1;
+    }
+
+    .selector-estrellas input {
+        @apply sr-only;
+    }
+
+    .selector-estrellas label {
+        @apply cursor-pointer rounded-lg p-0.5 text-stone-300 transition hover:scale-110;
+    }
+
+    .selector-estrellas input:checked ~ label,
+    .selector-estrellas label:hover,
+    .selector-estrellas label:hover ~ label {
+        @apply text-amber-400;
+    }
+
+    .selector-estrellas input:focus-visible + label {
+        @apply outline-2 outline-offset-2 outline-marca-500;
+    }
+}

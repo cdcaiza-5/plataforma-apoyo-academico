@@ -1,0 +1,93 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\ArchivoController;
+use App\Http\Controllers\AutenticacionController;
+use App\Http\Controllers\ComentarioController;
+use App\Http\Controllers\FavoritoController;
+use App\Http\Controllers\InicioController;
+use App\Http\Controllers\MateriaController;
+use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\ProfesorController;
+use App\Http\Controllers\ReaccionController;
+use App\Http\Controllers\RecursoController;
+use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\ResenaController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Rutas públicas: visitantes consultan el catálogo, reseñas y recursos.
+*/
+Route::get('/', [InicioController::class, 'index'])->name('inicio');
+Route::get('/buscar', [InicioController::class, 'buscar'])->name('buscar');
+Route::get('/estado', [InicioController::class, 'estado'])->name('estado');
+
+Route::get('/profesores', [ProfesorController::class, 'index'])->name('profesores.index');
+Route::get('/profesores/{profesor}', [ProfesorController::class, 'show'])->name('profesores.show');
+Route::get('/materias', [MateriaController::class, 'index'])->name('materias.index');
+Route::get('/materias/{materia}', [MateriaController::class, 'show'])->name('materias.show');
+Route::get('/recursos/{recurso}', [RecursoController::class, 'show'])->name('recursos.show');
+Route::get('/archivos/{archivo}', [ArchivoController::class, 'ver'])->name('archivos.ver');
+Route::get('/archivos/{archivo}/descargar', [ArchivoController::class, 'descargar'])->name('archivos.descargar');
+
+/*
+| Solo sin sesión.
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('/registro', [AutenticacionController::class, 'mostrarRegistro'])->name('registro');
+    Route::post('/registro', [AutenticacionController::class, 'registrar'])->middleware('throttle:10,1');
+    Route::get('/login', [AutenticacionController::class, 'mostrarLogin'])->name('login');
+    Route::post('/login', [AutenticacionController::class, 'iniciarSesion'])->middleware('throttle:5,1');
+});
+
+/*
+| Estudiantes y administradores autenticados (JWT en la cookie).
+*/
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AutenticacionController::class, 'cerrarSesion'])->name('logout');
+
+    Route::get('/resenas/crear', [ResenaController::class, 'create'])->name('resenas.create');
+    Route::post('/resenas', [ResenaController::class, 'store'])->name('resenas.store');
+    Route::get('/resenas/{resena}/editar', [ResenaController::class, 'edit'])->name('resenas.edit');
+    Route::put('/resenas/{resena}', [ResenaController::class, 'update'])->name('resenas.update');
+    Route::delete('/resenas/{resena}', [ResenaController::class, 'destroy'])->name('resenas.destroy');
+
+    Route::post('/resenas/{resena}/comentarios', [ComentarioController::class, 'store'])->name('comentarios.store');
+    Route::delete('/comentarios/{comentario}', [ComentarioController::class, 'destroy'])->name('comentarios.destroy');
+    Route::post('/resenas/{resena}/reaccion', [ReaccionController::class, 'store'])->name('reacciones.store');
+
+    Route::post('/favoritos', [FavoritoController::class, 'alternar'])->name('favoritos.alternar');
+    Route::delete('/favoritos/{favorito}', [FavoritoController::class, 'destroy'])->name('favoritos.destroy');
+    Route::post('/reportes', [ReporteController::class, 'store'])->name('reportes.store');
+
+    Route::get('/recursos/crear', [RecursoController::class, 'create'])->name('recursos.create');
+    Route::post('/recursos', [RecursoController::class, 'store'])->name('recursos.store');
+    Route::delete('/recursos/{recurso}', [RecursoController::class, 'destroy'])->name('recursos.destroy');
+
+    Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil');
+    Route::put('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
+    Route::put('/perfil/contrasena', [PerfilController::class, 'cambiarContrasena'])->name('perfil.contrasena');
+    Route::get('/perfil/historial', [PerfilController::class, 'historial'])->name('perfil.historial');
+    Route::get('/perfil/favoritos', [PerfilController::class, 'favoritos'])->name('perfil.favoritos');
+});
+
+/*
+| Administración: el middleware "admin" verifica el rol en el servidor.
+*/
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [Admin\PanelController::class, 'index'])->name('panel');
+
+    Route::resource('profesores', Admin\ProfesorController::class)
+        ->parameters(['profesores' => 'profesor'])->except(['show', 'destroy']);
+    Route::patch('/profesores/{profesor}/estado', [Admin\ProfesorController::class, 'cambiarEstado'])->name('profesores.estado');
+
+    Route::resource('materias', Admin\MateriaController::class)->except(['show', 'destroy']);
+    Route::patch('/materias/{materia}/estado', [Admin\MateriaController::class, 'cambiarEstado'])->name('materias.estado');
+
+    Route::get('/reportes', [Admin\ReporteController::class, 'index'])->name('reportes.index');
+    Route::get('/reportes/{reporte}', [Admin\ReporteController::class, 'show'])->name('reportes.show');
+    Route::post('/reportes/{reporte}/resolver', [Admin\ReporteController::class, 'resolver'])->name('reportes.resolver');
+
+    Route::delete('/resenas/{resena}', [Admin\ModeracionController::class, 'retirarResena'])->name('resenas.retirar');
+    Route::delete('/comentarios/{comentario}', [Admin\ModeracionController::class, 'retirarComentario'])->name('comentarios.retirar');
+});

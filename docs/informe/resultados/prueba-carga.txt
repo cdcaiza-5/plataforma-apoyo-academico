@@ -1,0 +1,22 @@
+Prueba de carga RNF-02 — 2026-12-09 01:23
+Destino: http://localhost:8010 · 20 usuarios concurrentes · 1000 peticiones
+
+Ruta                                    n  p50 (s)  p95 (s)  max (s)
+/                                      15    0.270    0.408    0.408
+/api/materias                          20    0.285    0.386    0.480
+/api/profesores                        20    0.292    0.351    0.366
+/api/profesores/{id}/resenas          213    0.301    0.407    0.507
+/buscar (con filtros)                  49    0.294    0.394    0.462
+/materias                              14    0.281    0.410    0.410
+/materias/{id}                        208    0.323    0.422    0.451
+/materias/{id} (con filtros)           21    0.304    0.376    0.391
+/profesores                            21    0.280    0.347    0.354
+/profesores/{id}                      211    0.329    0.444    0.534
+/profesores/{id} (con filtros)        208    0.316    0.423    0.498
+----------------------------------------------------------------------
+TOTAL                                1000    0.314    0.422    0.534
+
+Errores (HTTP ≥ 400 o red): 0
+Rendimiento: 63.0 peticiones/s en 15.9 s
+Respuestas ≤ 3 s: 100.0 % (requisito: ≥ 95 %)
+Resultado: CUMPLE RNF-02

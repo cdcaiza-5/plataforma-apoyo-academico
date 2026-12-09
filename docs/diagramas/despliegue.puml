@@ -1,0 +1,32 @@
+@startuml despliegue
+!include estilo.iuml
+left to right direction
+skinparam node {
+  BorderColor #1A7354
+  BackgroundColor #EEF7F2
+  FontStyle bold
+}
+skinparam database {
+  BorderColor #1A7354
+  BackgroundColor #EEF7F2
+}
+
+node "Navegador\n(Chrome / Firefox)" as NAV
+node "Cliente de la API\n(curl, app móvil)" as CLI
+
+node "Docker Compose" {
+  node "app\nphp artisan serve :8000\nLaravel 13 · PHP 8.4" as APP
+  node "reverb\nWebSocket :8080" as REV
+  node "scheduler\nschedule:work" as SCH
+  database "db\nPostgreSQL 17" as DB
+  folder "Disco privado\nstorage/app/private" as DISCO
+}
+
+NAV --> APP : HTTP · cookie jwt (HttpOnly)
+CLI --> APP : HTTP JSON · Authorization: Bearer
+NAV <.. REV : WebSocket (pusher)\ncanales profesor.{id} / materia.{id}
+APP --> DB : SQL · transacciones
+APP --> REV : difusión de eventos (HTTP)
+APP --> DISCO : archivos adjuntos
+SCH --> DB : purga de tokens revocados
+@enduml

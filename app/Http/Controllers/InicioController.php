@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Materia;
+use App\Models\Profesor;
+use App\Models\Resena;
+use App\Services\ConsultaService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+class InicioController extends Controller
+{
+    public function index(ConsultaService $consultas)
+    {
+        return view('inicio', [
+            'mejoresProfesores' => Profesor::activos()->where('total_resenas', '>', 0)
+                ->orderByDesc('promedio')->orderByDesc('total_resenas')->limit(4)->get(),
+            'mejoresMaterias' => Materia::activos()->where('total_resenas', '>', 0)
+                ->orderByDesc('promedio')->orderByDesc('total_resenas')->limit(4)->get(),
+            'recientes' => Resena::with(['autor:id,name', 'profesor:id,nombre', 'materia:id,nombre'])
+                ->latest()->limit(6)->get(),
+            'totales' => $consultas->totales(),
+        ]);
+    }
+
+    /**
+     * Búsqueda por nombre en ambos catálogos (RF-04).
+     */
+    public function buscar(Request $request)
+    {
+        $q = trim((string) $request->query('q'));
+
+        return view('buscar', [
+            'q' => $q,
+            'profesores' => $q === '' ? collect() : Profesor::buscar($q)->orderByDesc('activo')->orderBy('nombre')->limit(24)->get(),
+            'materias' => $q === '' ? collect() : Materia::buscar($q)->orderByDesc('activo')->orderBy('nombre')->limit(24)->get(),
+        ]);
+    }
+
+    /**
+     * Qué nodo atiende y si la base de datos responde (como la ruta / de la referencia).
+     */
+    public function estado()
+    {
+        $nodo = gethostname();
+
+        try {
+            // Enviamos una consulta al nodo db, por la red
+            $version = DB::scalar('select version()');
+            $estadoDb = 'Funcionando: '.$version;
+        } catch (Throwable $e) {
+            // db no responde: no rompemos la página, solo informamos
+            $estadoDb = 'Caído: '.$e->getMessage();
+        }
+
+        return response("Servidor web (app): funcionando en el nodo {$nodo}\nBase de datos (db): {$estadoDb}\n")
+            ->header('Content-Type', 'text/plain; charset=utf-8');
+    }
+}

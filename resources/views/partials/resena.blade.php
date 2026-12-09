@@ -1,0 +1,82 @@
+{{-- Tarjeta de reseña. Requiere: $resena; opcional: $favoritas (ids), $mostrarObjetivo (bool) --}}
+@php
+    $usuario = auth()->user();
+    $esAutor = $resena->esDe($usuario);
+    $esFavorita = in_array($resena->id, $favoritas ?? [], true);
+    $objetivo = $resena->objetivo();
+@endphp
+
+<article id="resena-{{ $resena->id }}" class="tarjeta scroll-mt-24 p-5 transition sm:p-6">
+    <header class="flex items-start gap-3">
+        <x-avatar :nombre="$resena->nombreAutorPublico()" :anonimo="$resena->anonima" />
+        <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                <span class="font-semibold text-stone-900">{{ $resena->nombreAutorPublico() }}</span>
+                @if ($esAutor)
+                    <span class="insignia bg-marca-50 text-marca-800">Tú{{ $resena->anonima ? ' · visible como anónima' : '' }}</span>
+                @endif
+            </p>
+            <p class="mt-0.5 text-xs text-stone-500">
+                <x-fecha :valor="$resena->created_at" />
+                @if ($resena->fueEditada())
+                    · <span title="Editada {{ $resena->updated_at->diffForHumans() }}">editada</span>
+                @endif
+                @if (($mostrarObjetivo ?? false) && $objetivo)
+                    · sobre <a href="{{ $objetivo->urlFicha() }}" class="enlace">{{ $objetivo->nombre }}</a>
+                @endif
+            </p>
+        </div>
+        <x-estrellas :valor="$resena->calificacion" />
+    </header>
+
+    <p class="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-stone-700">{{ $resena->texto }}</p>
+
+    @includeWhen($resena->relationLoaded('archivos') && $resena->archivos->isNotEmpty(), 'partials.archivos-adjuntos', ['archivos' => $resena->archivos])
+
+    <footer class="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
+        @include('partials.reacciones', ['resena' => $resena])
+
+        <div class="ml-auto flex items-center gap-0.5">
+            @auth
+                <form method="POST" action="{{ route('favoritos.alternar') }}" data-favorito>
+                    @csrf
+                    <input type="hidden" name="tipo" value="resena">
+                    <input type="hidden" name="id" value="{{ $resena->id }}">
+                    <button type="submit" class="group/fav btn-fantasma btn-chico data-[guardado=true]:text-marca-700"
+                        data-guardado="{{ $esFavorita ? 'true' : 'false' }}" aria-pressed="{{ $esFavorita ? 'true' : 'false' }}" title="Guardar en favoritos">
+                        <x-icono nombre="marcador" class="size-4 group-data-[guardado=true]/fav:fill-current" />
+                        <span data-texto class="hidden sm:inline">{{ $esFavorita ? 'Guardado' : 'Guardar' }}</span>
+                    </button>
+                </form>
+
+                @if ($esAutor)
+                    <a href="{{ route('resenas.edit', $resena) }}" class="btn-fantasma btn-chico" title="Editar">
+                        <x-icono nombre="lapiz" class="size-4" /><span class="sr-only">Editar</span>
+                    </a>
+                    <form method="POST" action="{{ route('resenas.destroy', $resena) }}" data-confirmar="¿Eliminar tu reseña? Dejará de mostrarse y saldrá del promedio.">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn-fantasma btn-chico hover:bg-rose-50 hover:text-rose-700" title="Eliminar">
+                            <x-icono nombre="papelera" class="size-4" /><span class="sr-only">Eliminar</span>
+                        </button>
+                    </form>
+                @else
+                    @include('partials.reportar', ['tipo' => 'resena', 'id' => $resena->id])
+                    @if ($usuario->esAdministrador())
+                        <form method="POST" action="{{ route('admin.resenas.retirar', $resena) }}" data-confirmar="¿Retirar esta reseña por moderación?">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn-fantasma btn-chico text-rose-700 hover:bg-rose-50" title="Retirar (moderación)">
+                                <x-icono nombre="escudo" class="size-4" /><span class="hidden sm:inline">Retirar</span>
+                            </button>
+                        </form>
+                    @endif
+                @endif
+            @endauth
+        </div>
+    </footer>
+
+    @if ($resena->relationLoaded('comentarios'))
+        @include('partials.comentarios', ['resena' => $resena])
+    @endif
+</article>

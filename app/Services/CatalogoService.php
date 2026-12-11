@@ -4,13 +4,13 @@ namespace App\Services;
 
 use App\Exceptions\AccionNoPermitidaException;
 use App\Exceptions\NombreDuplicadoException;
+use App\Exceptions\PrerrequisitoInvalidoException;
 use App\Models\Materia;
 use App\Models\Profesor;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Administración de profesores y materias (RF-12).
@@ -80,10 +80,7 @@ class CatalogoService
         }
         $operador = $prerrequisitos ? '<' : '>';
         if ($materia->semestre === null || Materia::whereKey($ids)->where('semestre', $operador, $materia->semestre)->count() !== count($ids)) {
-            $campo = $prerrequisitos ? 'prerrequisitos' : 'habilita';
-            $periodo = $prerrequisitos ? 'anteriores' : 'posteriores';
-
-            throw ValidationException::withMessages([$campo => "Selecciona materias de semestres $periodo."]);
+            throw new PrerrequisitoInvalidoException(posteriores: ! $prerrequisitos);
         }
     }
 

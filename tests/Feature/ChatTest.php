@@ -33,8 +33,10 @@ class ChatTest extends TestCase
         $this->comoUsuario($lector)->get(route('resenas.show', $resena))->assertOk()->assertSee($resena->texto);
         $this->comoUsuario(User::factory()->create())->get($chat)->assertNotFound();
         $this->post($chat, ['texto' => 'Intento ajeno'])->assertNotFound();
-        $this->comoUsuario($lector)->postJson($chat, ['gif' => $this->pdfValido('falso.gif')])
-            ->assertJsonValidationErrors('gif');
+        $this->comoUsuario($lector)->post($chat, ['texto' => 'Mira esto', 'gif' => $this->pdfValido('falso.gif')])
+            ->assertSessionHasErrors(['gif' => 'El archivo «falso.gif» fue rechazado: no es un GIF válido'])
+            ->assertSessionHasInput('texto', 'Mira esto');
+        $this->assertDatabaseCount('mensajes', 0);
 
         $gif = UploadedFile::fake()->createWithContent('saludo.gif', base64_decode(
             'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
@@ -49,8 +51,49 @@ class ChatTest extends TestCase
     public function test_no_se_puede_iniciar_chat_desde_una_resena_anonima(): void
     {
         $resena = Resena::factory()->create(['anonima' => true]);
-        $this->comoUsuario(User::factory()->create())
-            ->post(route('chat.publicacion', ['resena', $resena->id]))->assertNotFound();
+        $lector = User::factory()->create();
+
+        // Responde igual que si la reseña no existiera: no confirma nada sobre su autor.
+        foreach ([$resena->id, $resena->id + 1000] as $id) {
+            $this->comoUsuario($lector)->post(route('chat.publicacion', ['resena', $id]))
+                ->assertRedirect()->assertSessionHas('error', 'La publicación ya no está disponible');
+        }
+        $this->assertDatabaseCount('conversaciones', 0);
+    }
+
+    public function test_la_mensajeria_registra_eventos_sin_guardar_el_contenido(): void
+    {
+        $log = $this->capturarLog('mensajeria');
+        $autor = User::factory()->create();
+        $lector = User::factory()->create();
+        $intruso = User::factory()->create();
+
+        $chat = $this->comoUsuario($lector)->post(route('chat.directo', $autor))->headers->get('Location');
+        $this->comoUsuario($lector)->post(route('chat.directo', $autor))->assertRedirect($chat);
+        $this->comoUsuario($lector)->post($chat, ['texto' => 'Texto privado que no va al log'])->assertRedirect($chat);
+        $this->comoUsuario($lector)->post($chat, ['gif' => $this->pdfValido('nombre-privado.gif')]);
+        $this->comoUsuario($intruso)->get($chat)->assertNotFound();
+        $this->comoUsuario($intruso)->post($chat, ['texto' => 'Intento ajeno'])->assertNotFound();
+
+        $registros = collect($log->getRecords());
+        $this->assertSame(1, $registros->where('message', 'Conversación iniciada')->count());
+        $this->assertTrue($log->hasInfoThatContains('Mensaje enviado'));
+        $this->assertTrue($log->hasWarningThatContains('GIF rechazado'));
+        $this->assertSame(['leer', 'escribir'], $registros->where('message', 'Acceso a conversación ajena rechazado')
+            ->map(fn ($r) => $r->context['accion'])->values()->all());
+
+        $texto = $this->textoDelLog($log);
+        $this->assertStringNotContainsString('Texto privado', $texto);
+        $this->assertStringNotContainsString('nombre-privado', $texto);
+        $this->assertStringNotContainsString('Intento ajeno', $texto);
+    }
+
+    public function test_no_se_puede_conversar_consigo_mismo(): void
+    {
+        $usuario = User::factory()->create();
+        $this->comoUsuario($usuario)->post(route('chat.directo', $usuario))
+            ->assertRedirect()->assertSessionHas('error', 'No puedes iniciar una conversación contigo mismo');
+        $this->assertDatabaseCount('conversaciones', 0);
     }
 
     public function test_el_chat_conserva_su_historial_si_se_elimina_el_recurso(): void

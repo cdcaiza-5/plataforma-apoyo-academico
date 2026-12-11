@@ -7,6 +7,7 @@ use App\Events\ResenaPublicada;
 use App\Exceptions\AccionNoPermitidaException;
 use App\Exceptions\CalificacionInvalidaException;
 use App\Exceptions\ContenidoNoDisponibleException;
+use App\Exceptions\DocenteNoAsignadoException;
 use App\Exceptions\RegistroInactivoException;
 use App\Exceptions\TextoVacioException;
 use App\Models\Materia;
@@ -16,7 +17,6 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -70,7 +70,13 @@ class ResenaService
                     $profesor = Profesor::lockForUpdate()->find($profesorId);
                     if (! ($objetivo instanceof Materia) || ! $profesor?->activo ||
                         ! $objetivo->profesores()->whereKey($profesorId)->exists()) {
-                        throw ValidationException::withMessages(['profesor_id' => 'Selecciona un profesor activo asignado a esta materia.']);
+                        Log::channel('publicaciones')->warning('Reseña rechazada: docente no asignado', [
+                            'usuario' => $autor->id,
+                            $tipo => $objetivo->id,
+                            'profesor' => $profesorId,
+                        ]);
+
+                        throw new DocenteNoAsignadoException();
                     }
                 }
 

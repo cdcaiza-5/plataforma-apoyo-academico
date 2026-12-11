@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\PlataformaException;
+use App\Exceptions\PrerrequisitoInvalidoException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MateriaRequest;
 use App\Models\Materia;
@@ -36,6 +37,8 @@ class MateriaController extends Controller
     {
         try {
             $materia = $servicio->guardarMateria($request->user(), null, $request->datos(), $request->validated('profesores', []), $request->validated('prerrequisitos', []), $request->validated('habilita', []));
+        } catch (PrerrequisitoInvalidoException $e) {
+            return back()->withInput()->withErrors([$e->posteriores ? 'habilita' : 'prerrequisitos' => $e->getMessage()]);
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
@@ -59,6 +62,8 @@ class MateriaController extends Controller
             $servicio->guardarMateria($request->user(), $materia, $request->datos(), $request->validated('profesores', []),
                 $request->validated('prerrequisitos', $request->has('plan_enviado') ? [] : null),
                 $request->validated('habilita', $request->has('plan_enviado') ? [] : null));
+        } catch (PrerrequisitoInvalidoException $e) {
+            return back()->withInput()->withErrors([$e->posteriores ? 'habilita' : 'prerrequisitos' => $e->getMessage()]);
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

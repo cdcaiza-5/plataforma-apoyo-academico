@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\CodigoInvalidoException;
 use App\Exceptions\PlataformaException;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegistroRequest;
@@ -20,7 +21,12 @@ class AutenticacionController extends Controller
 
     public function registrar(RegistroRequest $request, RegistroService $servicio)
     {
-        $id = $servicio->solicitar($request->validated('name'), $request->validated('email'), $request->validated('password'));
+        try {
+            $id = $servicio->solicitar($request->validated('name'), $request->validated('email'), $request->validated('password'));
+        } catch (PlataformaException $e) {
+            return back()->withInput($request->except('password', 'password_confirmation'))
+                ->withErrors(['email' => $e->getMessage()]);
+        }
         $request->session()->put('registro_pendiente', $id);
 
         return redirect()->route('registro.codigo')
@@ -44,7 +50,11 @@ class AutenticacionController extends Controller
         $datos = $request->validate(['codigo' => ['required', 'string', 'regex:/^[0-9]{6}$/']]);
         try {
             $usuario = $servicio->confirmar($id, $datos['codigo']);
+        } catch (CodigoInvalidoException $e) {
+            // Se queda en la pantalla del código: puede corregir un error de tipeo.
+            return back()->withErrors(['codigo' => $e->getMessage()]);
         } catch (PlataformaException $e) {
+            // Otro dato dejó de ser válido (p. ej. el correo ya se registró): se empieza de nuevo.
             $request->session()->forget('registro_pendiente');
 
             return redirect()->route('registro')->with('error', $e->getMessage());

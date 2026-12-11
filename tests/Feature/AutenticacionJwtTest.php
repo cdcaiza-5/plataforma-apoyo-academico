@@ -91,6 +91,50 @@ class AutenticacionJwtTest extends TestCase
         $this->postJson('/api/auth/registro/codigo', $confirmacion)->assertUnprocessable();
     }
 
+    public function test_los_intentos_de_codigo_quedan_en_el_log_sin_el_codigo_ni_el_correo(): void
+    {
+        Mail::fake();
+        $log = $this->capturarLog('autenticacion');
+        $this->post('/registro', [
+            'name' => 'con.log',
+            'email' => 'con.log@apoyo.test',
+            'password' => 'secreta123',
+            'password_confirmation' => 'secreta123',
+        ]);
+        $codigo = Mail::sent(\App\Mail\CodigoRegistro::class)->sole()->codigo;
+        $incorrecto = $codigo === '111111' ? '222222' : '111111';
+
+        $this->post('/registro/codigo', ['codigo' => $incorrecto])->assertSessionHasErrors('codigo');
+        $this->post('/registro/codigo', ['codigo' => $codigo])->assertRedirect(route('inicio'));
+
+        $rechazo = collect($log->getRecords())->firstWhere('message', 'Código de registro rechazado');
+        $this->assertSame(['motivo' => 'incorrecto', 'intentos' => 1], array_intersect_key($rechazo->context, ['motivo' => 0, 'intentos' => 0]));
+        $this->assertTrue($log->hasInfoThatContains('Código de registro enviado'));
+        $this->assertTrue($log->hasInfoThatContains('Cuenta registrada'));
+        $texto = $this->textoDelLog($log);
+        foreach ([$codigo, $incorrecto, 'con.log@apoyo.test', 'secreta123'] as $dato) {
+            $this->assertStringNotContainsString($dato, $texto);
+        }
+    }
+
+    public function test_si_el_correo_no_sale_no_queda_un_registro_pendiente(): void
+    {
+        Mail::shouldReceive('to')->andThrow(new \Symfony\Component\Mailer\Exception\TransportException('Servidor de correo caído'));
+        $datos = [
+            'name' => 'sin.correo',
+            'email' => 'sin.correo@apoyo.test',
+            'password' => 'secreta123',
+            'password_confirmation' => 'secreta123',
+        ];
+
+        $this->post('/registro', $datos)
+            ->assertSessionHasErrors(['email' => 'No pudimos enviar el código. Intenta de nuevo más tarde'])
+            ->assertSessionMissing('registro_pendiente');
+        $this->postJson('/api/auth/registro', $datos)
+            ->assertStatus(503)->assertJsonPath('message', 'No pudimos enviar el código. Intenta de nuevo más tarde');
+        $this->assertDatabaseCount('registros_pendientes', 0);
+    }
+
     public function test_la_api_emite_un_bearer_que_identifica_al_usuario(): void
     {
         $usuario = User::factory()->create(['email' => 'ana@apoyo.test']);

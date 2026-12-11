@@ -60,4 +60,26 @@ abstract class TestCase extends BaseTestCase
         return \Illuminate\Http\UploadedFile::fake()->createWithContent($nombre, base64_decode(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
     }
+
+    /**
+     * Redirige un canal de log a memoria para revisar qué se escribió (y qué no).
+     */
+    protected function capturarLog(string $canal): \Monolog\Handler\TestHandler
+    {
+        $memoria = new \Monolog\Handler\TestHandler();
+        config(["logging.channels.$canal" => ['driver' => 'monolog', 'handler' => \Monolog\Handler\NullHandler::class]]);
+        \Illuminate\Support\Facades\Log::channel($canal)->getLogger()->setHandlers([$memoria]);
+
+        return $memoria;
+    }
+
+    /**
+     * Mensajes y contexto de todo lo registrado, como texto, para buscar datos que no deben aparecer.
+     */
+    protected function textoDelLog(\Monolog\Handler\TestHandler $memoria): string
+    {
+        return collect($memoria->getRecords())
+            ->map(fn ($r) => $r->message.' '.json_encode($r->context, JSON_UNESCAPED_UNICODE))
+            ->implode("\n");
+    }
 }

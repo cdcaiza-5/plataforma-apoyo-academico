@@ -83,8 +83,12 @@ class MallaSoftwareTest extends TestCase
             'texto' => 'Una reseña de la materia con el docente asignado.',
         ];
 
-        $this->comoUsuario($autor)->postJson(route('resenas.store'), [...$datos, 'profesor_id' => $otro->id])
-            ->assertJsonValidationErrors('profesor_id');
+        $mensaje = 'Selecciona un profesor activo asignado a esta materia';
+        $this->comoUsuario($autor)->post(route('resenas.store'), [...$datos, 'profesor_id' => $otro->id])
+            ->assertSessionHasErrors(['profesor_id' => $mensaje]);
+        $this->conBearer($autor)->postJson('/api/resenas', [...$datos, 'profesor_id' => $otro->id])
+            ->assertUnprocessable()->assertJsonPath('message', $mensaje);
+        $this->assertDatabaseCount('resenas', 0);
         $this->comoUsuario($autor)->post(route('resenas.store'), $datos)->assertRedirect();
         $resena = Resena::firstOrFail();
         $this->assertSame(5.0, $docente->fresh()->promedio);

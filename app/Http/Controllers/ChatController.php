@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\ArchivoInvalidoException;
+use App\Exceptions\PlataformaException;
 use App\Models\Conversacion;
 use App\Models\Mensaje;
 use App\Models\User;
@@ -30,18 +32,30 @@ class ChatController extends Controller
 
     public function directo(Request $request, User $destinatario, ChatService $servicio)
     {
-        return redirect()->route('chat.show', $servicio->abrir($request->user(), $destinatario->id));
+        try {
+            $chat = $servicio->abrir($request->user(), $destinatario->id);
+        } catch (PlataformaException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('chat.show', $chat);
     }
 
     public function publicacion(Request $request, string $tipo, int $publicacion, ChatService $servicio)
     {
-        return redirect()->route('chat.show', $servicio->desdePublicacion($request->user(), $tipo, $publicacion));
+        try {
+            $chat = $servicio->desdePublicacion($request->user(), $tipo, $publicacion);
+        } catch (PlataformaException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('chat.show', $chat);
     }
 
-    public function show(Request $request, Conversacion $chat)
+    public function show(Request $request, Conversacion $chat, ChatService $servicio)
     {
         $usuario = $request->user();
-        abort_unless($chat->incluye($usuario), 404);
+        $this->exigirParticipante($servicio, $chat, $request, 'leer');
 
         $otraPersona = $chat->interlocutor($usuario);
         $mensajes = $chat->mensajes()->orderByDesc('id')->simplePaginate(30);
@@ -52,20 +66,27 @@ class ChatController extends Controller
 
     public function enviar(Request $request, Conversacion $chat, ChatService $servicio)
     {
-        abort_unless($chat->incluye($request->user()), 404);
+        $this->exigirParticipante($servicio, $chat, $request, 'escribir');
         $datos = $request->validate([
             'texto' => ['required_without:gif', 'nullable', 'string', 'max:2000'],
             'gif' => ['nullable', 'file', 'max:10240'],
         ]);
 
-        $servicio->enviar($chat, $request->user(), $datos['texto'] ?? null, $datos['gif'] ?? null);
+        try {
+            $servicio->enviar($chat, $request->user(), $datos['texto'] ?? null, $datos['gif'] ?? null);
+        } catch (ArchivoInvalidoException $e) {
+            return back()->withInput()->withErrors(['gif' => $e->getMessage()]);
+        } catch (PlataformaException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('chat.show', $chat);
     }
 
-    public function gif(Request $request, Conversacion $chat, Mensaje $mensaje)
+    public function gif(Request $request, Conversacion $chat, Mensaje $mensaje, ChatService $servicio)
     {
-        abort_unless($chat->incluye($request->user()) && $mensaje->conversacion_id === $chat->id && $mensaje->gif, 404);
+        $this->exigirParticipante($servicio, $chat, $request, 'ver GIF');
+        abort_unless($mensaje->conversacion_id === $chat->id && $mensaje->gif, 404);
         $disco = Storage::disk(ArchivoService::DISCO);
         abort_unless($disco->exists($mensaje->gif), 404);
 
@@ -74,5 +95,17 @@ class ChatController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /**
+     * La regla vive en el servicio (que además deja el intento en el log); aquí solo se traduce a 404.
+     */
+    private function exigirParticipante(ChatService $servicio, Conversacion $chat, Request $request, string $accion): void
+    {
+        try {
+            $servicio->exigirParticipante($chat, $request->user(), $accion);
+        } catch (PlataformaException $e) {
+            abort($e->estadoHttp());
+        }
     }
 }

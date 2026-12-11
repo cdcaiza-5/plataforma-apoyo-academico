@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\DocenteNoAsignadoException;
 use App\Exceptions\PlataformaException;
 use App\Http\Requests\ActualizarResenaRequest;
 use App\Http\Requests\ResenaRequest;
@@ -51,6 +52,8 @@ class ResenaController extends Controller
                 $request->file('archivos', []),
                 $request->integer('profesor_id') ?: null,
             );
+        } catch (DocenteNoAsignadoException $e) {
+            return back()->withInput()->withErrors(['profesor_id' => $e->getMessage()]);
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

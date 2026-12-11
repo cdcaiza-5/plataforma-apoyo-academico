@@ -20,7 +20,11 @@ class AutenticacionController extends Controller
 {
     public function registrar(RegistroRequest $request, RegistroService $servicio)
     {
-        $id = $servicio->solicitar($request->validated('name'), $request->validated('email'), $request->validated('password'));
+        try {
+            $id = $servicio->solicitar($request->validated('name'), $request->validated('email'), $request->validated('password'));
+        } catch (PlataformaException $e) {
+            return response()->json(['message' => $e->getMessage()], $e->estadoHttp());
+        }
 
         return response()->json(['registro_id' => $id, 'expira_en_segundos' => 600], 202);
     }

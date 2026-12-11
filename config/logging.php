@@ -158,6 +158,14 @@ return [
             'days' => 30,
         ],
 
+        // Solo identificadores: nunca el texto de los mensajes.
+        'mensajeria' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mensajeria.log'),
+            'level' => 'info',
+            'days' => 30,
+        ],
+
     ],
 
 ];

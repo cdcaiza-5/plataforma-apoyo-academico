@@ -32,8 +32,9 @@ services:
     # --no-reload permite varios procesos (PHP_CLI_SERVER_WORKERS en .env):
     # el servidor de desarrollo atiende peticiones concurrentes (RNF-02).
     command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    # Si el 8000 del host está ocupado, pon APP_PORT (y APP_URL) en .env.
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
     depends_on:
       - db
 

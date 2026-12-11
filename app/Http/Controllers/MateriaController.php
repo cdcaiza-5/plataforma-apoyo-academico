@@ -22,15 +22,21 @@ class MateriaController extends Controller
     private function catalogo(Request $request, bool $porSemestre)
     {
         $q = trim($request->string('q')->toString());
+        $semestre = $request->integer('semestre');
+        $semestre = $semestre >= 1 && $semestre <= 8 ? $semestre : null;
         $consulta = Materia::query()->withCount('recursos');
         if ($q !== '') {
             $patron = '%'.addcslashes($q, '\\%_').'%';
             $consulta->where(fn ($filtro) => $filtro->buscar($q)->orWhereRaw('codigo ILIKE ?', [$patron]));
         }
+        if ($semestre !== null) {
+            $consulta->where('semestre', $semestre);
+        }
         $consulta->orderBy('nombre');
 
         return view('materias.index', [
             'q' => $q,
+            'semestreSeleccionado' => $semestre,
             'porSemestre' => $porSemestre,
             'materias' => $porSemestre ? $consulta->get() : $consulta->paginate(12)->withQueryString(),
         ]);

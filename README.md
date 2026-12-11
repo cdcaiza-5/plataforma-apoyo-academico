@@ -14,10 +14,11 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 ### Catálogo y publicaciones
 
 - Búsqueda de profesores y materias por nombre. Las fichas muestran promedios de calificaciones y reseñas ordenables.
-- Catálogo de Software con búsqueda por nombre o código, vista por semestre y acceso al PDF de la malla ESPE.
+- Catálogo de Software con panel lateral para combinar la búsqueda por nombre o código y el filtro de semestre. El filtro se conserva al cambiar de vista.
 - Las fichas muestran qué materias se deben aprobar primero y cuáles habilita cada asignatura. Una reseña de materia puede incluir al profesor y aparecer también en su ficha.
 - Cada materia del catálogo inicial tiene al menos dos docentes activos. Los nombres y áreas de Computación provienen del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Las asociaciones marcadas como referencia son para el catálogo de demostración.
 - Las reseñas se identifican como **Solo profesor**, **Solo materia** o **Profesor en una materia**.
+- La base de demostración incluye los tres tipos con docentes y materias del catálogo actual. Los ejemplos llevan la etiqueta **Reseña de demostración**.
 - Reseñas identificadas o anónimas, comentarios y reacciones.
 - Recursos académicos y adjuntos PDF, JPG y PNG de hasta 10 MB por archivo.
 
@@ -90,7 +91,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\desplegar.ps1
 
 El script prepara `.env` si falta, instala dependencias, compila la interfaz, aplica migraciones y
 levanta la plataforma. En una base local vacía carga los datos de demostración. Puedes repetir el
-comando para actualizar el proyecto con los datos existentes.
+comando para actualizar el proyecto con los datos existentes. Reutiliza las dependencias de Composer
+si sus archivos de configuración no cambiaron y usa Node local cuando es compatible.
 
 Consulta la [guía de despliegue en PDF](docs/despliegue-en-un-comando.pdf) para ver qué hace cada paso.
 
@@ -118,6 +120,10 @@ docker compose exec app php artisan migrate --force
 Si la base es nueva, puedes cargar los datos con `docker compose exec app php artisan db:seed`. Usa `docker compose ps` para comprobar los servicios y `docker compose logs --tail=50 app db reverb scheduler mailpit` para revisar el arranque.
 
 Para incorporar la malla en una instalación con datos previos, ejecuta `docker compose exec app php artisan db:seed --class=MallaSoftwareSeeder` después de migrar.
+
+Para agregar las reseñas nuevas a una base de demostración que ya está en uso, ejecuta
+`docker compose exec app php artisan db:seed --class=ResenasSeeder`. Puedes repetirlo sin duplicar
+ejemplos y conserva las reseñas existentes.
 
 Si el puerto 8000 está ocupado, cambia `APP_URL` a `http://localhost:8010` en `.env` y crea este `compose.override.yml`:
 

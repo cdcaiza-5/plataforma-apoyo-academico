@@ -19,6 +19,7 @@ class ResenaResource extends JsonResource
                 'nombre' => $this->objetivo()?->nombre,
             ],
             'profesor_id' => $this->profesor_id,
+            'es_demostracion' => $this->clave_demo !== null,
             // Anónima: ni nombre ni id del autor (RF-14, RNF-04).
             'autor' => $this->nombreAutorPublico(),
             'anonima' => $this->anonima,

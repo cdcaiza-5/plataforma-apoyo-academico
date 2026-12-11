@@ -29,10 +29,10 @@ class DatabaseSeeder extends Seeder
             $this->call([
                 UsuariosSeeder::class,
                 CatalogoSeeder::class,
-                ResenasSeeder::class,
                 RecursosSeeder::class,
-                ModeracionSeeder::class,
                 MallaSoftwareSeeder::class,
+                ResenasSeeder::class,
+                ModeracionSeeder::class,
             ]);
         });
 

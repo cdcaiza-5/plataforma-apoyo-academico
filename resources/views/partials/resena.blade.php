@@ -32,6 +32,9 @@
 
     <p class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-600 sm:ml-10">
         <span class="insignia border-stone-200 bg-stone-50 text-stone-800">{{ $ambito }}</span>
+        @if ($resena->clave_demo)
+            <span class="insignia border-stone-200 text-stone-600">Reseña de demostración</span>
+        @endif
         @if ($conDocente)
             <a class="enlace" href="{{ $resena->profesor->urlFicha() }}">{{ $resena->profesor->nombre }}</a>
             <span>en</span>

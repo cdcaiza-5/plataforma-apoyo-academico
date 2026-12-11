@@ -14,6 +14,19 @@ class MallaSoftwareTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_el_panel_lateral_combina_nombre_y_semestre(): void
+    {
+        Materia::factory()->create(['nombre' => 'Taller Web Inicial', 'semestre' => 4]);
+        Materia::factory()->create(['nombre' => 'Taller Web Superior', 'semestre' => 5]);
+        Materia::factory()->create(['nombre' => 'Análisis Numérico', 'semestre' => 4]);
+
+        foreach (['materias.index', 'materias.semestres'] as $ruta) {
+            $this->get(route($ruta, ['q' => 'Web', 'semestre' => 4]))
+                ->assertOk()->assertSee('Filtrar materias')->assertSee('Taller Web Inicial')
+                ->assertDontSee('Taller Web Superior')->assertDontSee('Análisis Numérico');
+        }
+    }
+
     public function test_malla_publica_importa_los_ocho_semestres_y_preserva_las_fichas(): void
     {
         $existente = Materia::factory()->create(['codigo' => 'SOFT-3104', 'nombre' => 'Aplicaciones Distribuidas']);

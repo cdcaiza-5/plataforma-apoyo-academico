@@ -7,7 +7,6 @@ use App\Enums\EstadoReporte;
 use App\Enums\MotivoReporte;
 use App\Models\Comentario;
 use App\Models\Favorito;
-use App\Models\Profesor;
 use App\Models\Recurso;
 use App\Models\Reporte;
 use App\Models\Resena;
@@ -32,42 +31,33 @@ class ModeracionSeeder extends Seeder
         Recurso::where('user_id', '!=', $demo->id)->oldest('id')->limit(2)->get()
             ->each(fn ($r) => Favorito::create(['user_id' => $demo->id, 'recurso_id' => $r->id, 'created_at' => now()->subDays(3), 'updated_at' => now()->subDays(3)]));
 
-        $cardenas = Profesor::where('nombre', 'Ing. Fernando Cárdenas')->firstOrFail();
-        $salazar = Profesor::where('nombre', 'Dr. Mauricio Salazar')->firstOrFail();
+        $poo = Resena::where('clave_demo', 'poo-materia')->firstOrFail();
+        $web = Resena::where('clave_demo', 'web-campana')->firstOrFail();
 
-        // 1) Reseña ofensiva con dos reportes pendientes de estudiantes distintos.
-        $ofensiva = Resena::create([
-            'user_id' => $usuario('kevin_t')->id,
-            'profesor_id' => $cardenas->id,
-            'texto' => 'El peor profesor de la universidad, no sabe nada y encima se burla de los estudiantes. No pierdan su tiempo con este señor.',
-            'calificacion' => 1,
-            'anonima' => true,
-            'created_at' => now()->subDays(2),
-            'updated_at' => now()->subDays(2),
-        ]);
-        $this->reportar($ofensiva, null, $usuario('valeria_g'), MotivoReporte::Ofensivo, 'Es un ataque personal, no una opinión sobre la clase.', 30);
-        $this->reportar($ofensiva, null, $usuario('dani.p'), MotivoReporte::Ofensivo, null, 20);
+        // 1) Dos reportes pendientes sobre la misma publicación de demostración.
+        $this->reportar($poo, null, $usuario('valeria_g'), MotivoReporte::Otro, 'Sugiero comprobar a qué semestre se refiere.', 30);
+        $this->reportar($poo, null, $usuario('dani.p'), MotivoReporte::Otro, 'Me queda la duda de si describe el mismo curso.', 20);
 
-        // 2) Comentario con datos personales, pendiente.
-        $resenaSalazar = Resena::where('profesor_id', $salazar->id)->oldest('id')->firstOrFail();
+        // 2) Comentario de ejemplo enviado a revisión.
         $comentario = Comentario::create([
-            'resena_id' => $resenaSalazar->id,
+            'resena_id' => $web->id,
             'user_id' => $usuario('nico.b')->id,
-            'texto' => 'Si quieren los exámenes pasados escríbanle a mi compañero al 0991234567, él los vende.',
+            'texto' => '¿Alguien sabe dónde podemos conseguir apuntes para la próxima semana?',
             'created_at' => now()->subDay(),
             'updated_at' => now()->subDay(),
         ]);
-        $this->reportar(null, $comentario, $usuario('camila.v'), MotivoReporte::DatosPersonales, 'Publica un número de teléfono.', 8);
+        $this->reportar(null, $comentario, $usuario('camila.v'), MotivoReporte::Otro, 'Tal vez esta consulta debería ir en Recursos.', 8);
 
         // 3) Reseña con un reporte que no procede, pendiente.
-        $discutida = Resena::where('calificacion', '<=', 2)->where('id', '!=', $ofensiva->id)->oldest('id')->firstOrFail();
+        $discutida = Resena::where('clave_demo', 'calidad-materia')->firstOrFail();
         $this->reportar($discutida, null, $usuario($discutida->user_id === $usuario('joel.m')->id ? 'ana.lu' : 'joel.m'), MotivoReporte::Falso, 'No estoy de acuerdo con la calificación.', 4);
 
         // 4) Spam ya retirado por un administrador.
         $spam = Resena::create([
             'user_id' => $usuario('andres.f')->id,
-            'materia_id' => $resenaSalazar->profesor->materias()->value('materias.id'),
-            'texto' => 'Vendo resúmenes y deberes resueltos de todas las materias, precios por WhatsApp. ¡Aprovechen!',
+            'materia_id' => $web->materia_id,
+            'clave_demo' => 'moderacion-recurso-retirado',
+            'texto' => 'Ofrezco paquetes de resúmenes para varias materias. Pueden escribirme para más información.',
             'calificacion' => 5,
             'anonima' => false,
             'created_at' => now()->subDays(12),

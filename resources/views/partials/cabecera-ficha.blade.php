@@ -46,9 +46,14 @@
                 @php $relacionados = $esProfesor ? $elemento->materias : $elemento->profesores; @endphp
                 @if ($relacionados->isNotEmpty())
                     <p class="mt-4 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm">
-                        <span class="text-stone-500">{{ $esProfesor ? 'Dicta' : 'La dictan' }}</span>
+                        <span class="text-stone-500">{{ $esProfesor ? 'Materias asociadas' : 'Docentes asociados' }}</span>
                         @foreach ($relacionados as $relacionado)
-                            <a href="{{ $relacionado->urlFicha() }}" class="enlace">{{ $relacionado->nombre }}</a>
+                            <span>
+                                <a href="{{ $relacionado->urlFicha() }}" class="enlace">{{ $relacionado->nombre }}</a>
+                                @if ($relacionado->pivot->referencia)
+                                    <span class="text-xs text-stone-500">(referencia)</span>
+                                @endif
+                            </span>
                             @unless ($loop->last) <span class="text-stone-300" aria-hidden="true">·</span> @endunless
                         @endforeach
                     </p>

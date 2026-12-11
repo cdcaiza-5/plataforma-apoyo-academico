@@ -1,9 +1,11 @@
-{{-- Reseña. Requiere: $resena; opcional: $favoritas (ids), $mostrarObjetivo (bool) --}}
+{{-- Reseña. Requiere: $resena; opcional: $favoritas (ids). --}}
 @php
     $usuario = auth()->user();
     $esAutor = $resena->esDe($usuario);
     $esFavorita = in_array($resena->id, $favoritas ?? [], true);
     $objetivo = $resena->objetivo();
+    $conDocente = $resena->materia_id && $resena->profesor_id;
+    $ambito = $conDocente ? 'Profesor en una materia' : ($resena->materia_id ? 'Solo materia' : 'Solo profesor');
 @endphp
 
 <article id="resena-{{ $resena->id }}" class="scroll-mt-24 border-b border-stone-200 py-5 transition">
@@ -21,15 +23,23 @@
                 @if ($resena->fueEditada())
                     · <span title="Editada {{ $resena->updated_at->diffForHumans() }}">editada</span>
                 @endif
-                @if (($mostrarObjetivo ?? false) && $objetivo)
-                    · sobre <a href="{{ $objetivo->urlFicha() }}" class="enlace">{{ $objetivo->nombre }}</a>
-                @endif
             </p>
         </div>
         <x-estrellas :valor="$resena->calificacion" tamano="sm" />
     </header>
 
     <p class="mt-3 max-w-prose text-[15px] leading-relaxed whitespace-pre-line text-stone-700 sm:ml-10">{{ $resena->texto }}</p>
+
+    <p class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-600 sm:ml-10">
+        <span class="insignia border-stone-200 bg-stone-50 text-stone-800">{{ $ambito }}</span>
+        @if ($conDocente)
+            <a class="enlace" href="{{ $resena->profesor->urlFicha() }}">{{ $resena->profesor->nombre }}</a>
+            <span>en</span>
+            <a class="enlace" href="{{ $resena->materia->urlFicha() }}">{{ $resena->materia->nombre }}</a>
+        @else
+            <a class="enlace" href="{{ $objetivo->urlFicha() }}">{{ $objetivo->nombre }}</a>
+        @endif
+    </p>
 
     @if ($resena->relationLoaded('archivos') && $resena->archivos->isNotEmpty())
         <div class="sm:ml-10">

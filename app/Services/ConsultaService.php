@@ -20,14 +20,19 @@ class ConsultaService
     /**
      * Reseñas vigentes de un profesor o materia, con todo lo que muestra la tarjeta.
      */
-    public function resenas(Profesor|Materia $objetivo, OrdenResenas $orden, int $porPagina = 10): LengthAwarePaginator
+    public function resenas(Profesor|Materia $objetivo, OrdenResenas $orden, int $porPagina = 10, ?int $filtro = null): LengthAwarePaginator
     {
         $consulta = $objetivo->resenas()->with([
             'autor:id,name',
             'archivos',
             'reacciones:id,resena_id,user_id,tipo',
             'comentarios.autor:id,name',
+            'profesor:id,nombre',
+            'materia:id,nombre',
         ]);
+        if ($filtro !== null) {
+            $consulta->where($objetivo instanceof Profesor ? 'materia_id' : 'profesor_id', $filtro);
+        }
 
         return $orden->aplicar($consulta)->paginate($porPagina)->withQueryString();
     }

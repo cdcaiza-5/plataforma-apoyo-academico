@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Administración de profesores y materias (RF-12).
@@ -43,15 +44,25 @@ class CatalogoService
      * @param  array{nombre: string, codigo?: ?string, descripcion?: ?string}  $datos
      * @param  array<int, int>  $profesorIds
      */
-    public function guardarMateria(User $admin, ?Materia $materia, array $datos, array $profesorIds = []): Materia
+    public function guardarMateria(User $admin, ?Materia $materia, array $datos, array $profesorIds = [], ?array $requisitos = null, ?array $habilita = null): Materia
     {
         $this->exigirAdministrador($admin);
 
         $materia ??= new Materia();
         $this->exigirNombreUnico(Materia::class, 'una materia', $datos['nombre'], $materia->id);
 
-        $materia = $this->guardar($materia, $datos, 'una materia', function (Materia $m) use ($profesorIds) {
-            $m->profesores()->sync($profesorIds);
+        $materia = DB::transaction(function () use ($materia, $datos, $profesorIds, $requisitos, $habilita) {
+            DB::statement('LOCK TABLE materia_prerrequisito IN SHARE ROW EXCLUSIVE MODE');
+
+            return $this->guardar($materia, $datos, 'una materia', function (Materia $m) use ($profesorIds, $requisitos, $habilita) {
+                $anteriores = $requisitos ?? $m->prerrequisitos()->pluck('materias.id')->all();
+                $siguientes = $habilita ?? $m->habilita()->pluck('materias.id')->all();
+                $this->validarSecuencia($m, $anteriores, true);
+                $this->validarSecuencia($m, $siguientes, false);
+                $m->profesores()->sync($profesorIds);
+                $m->prerrequisitos()->sync($anteriores);
+                $m->habilita()->sync($siguientes);
+            });
         });
 
         Log::channel('moderacion')->info($materia->wasRecentlyCreated ? 'Materia registrada' : 'Materia actualizada', [
@@ -60,6 +71,20 @@ class CatalogoService
         ]);
 
         return $materia;
+    }
+
+    private function validarSecuencia(Materia $materia, array $ids, bool $prerrequisitos): void
+    {
+        if ($ids === []) {
+            return;
+        }
+        $operador = $prerrequisitos ? '<' : '>';
+        if ($materia->semestre === null || Materia::whereKey($ids)->where('semestre', $operador, $materia->semestre)->count() !== count($ids)) {
+            $campo = $prerrequisitos ? 'prerrequisitos' : 'habilita';
+            $periodo = $prerrequisitos ? 'anteriores' : 'posteriores';
+
+            throw ValidationException::withMessages([$campo => "Selecciona materias de semestres $periodo."]);
+        }
     }
 
     /**

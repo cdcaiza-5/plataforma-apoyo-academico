@@ -18,6 +18,7 @@ class Materia extends Model
         'nombre',
         'codigo',
         'descripcion',
+        'semestre',
     ];
 
     protected function casts(): array
@@ -26,16 +27,29 @@ class Materia extends Model
             'activo' => 'boolean',
             'promedio' => 'float',
             'total_resenas' => 'integer',
+            'semestre' => 'integer',
         ];
     }
 
     public function profesores(): BelongsToMany
     {
-        return $this->belongsToMany(Profesor::class, 'materia_profesor')->orderBy('nombre');
+        return $this->belongsToMany(Profesor::class, 'materia_profesor')->withPivot('referencia')->orderBy('nombre');
     }
 
     public function recursos(): HasMany
     {
         return $this->hasMany(Recurso::class);
+    }
+
+    public function prerrequisitos(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'materia_prerrequisito', 'materia_id', 'prerrequisito_id')
+            ->orderBy('semestre')->orderBy('nombre');
+    }
+
+    public function habilita(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'materia_prerrequisito', 'prerrequisito_id', 'materia_id')
+            ->orderBy('semestre')->orderBy('nombre');
     }
 }

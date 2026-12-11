@@ -9,7 +9,7 @@
             <x-icono nombre="flecha-izq" class="size-4" /> Volver a la ficha
         </a>
         <h1 class="mt-4 font-serif text-3xl font-semibold">Reseña sobre {{ $objetivo->nombre }}</h1>
-        @include('partials.resena', ['mostrarObjetivo' => false])
+        @include('partials.resena')
     </div>
     @include('partials.tiempo-real', ['canal' => $objetivo->canal()])
 @endsection

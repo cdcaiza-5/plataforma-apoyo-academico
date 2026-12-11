@@ -16,6 +16,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -42,6 +43,7 @@ class ResenaService
         int $calificacion,
         bool $anonima = false,
         array $adjuntos = [],
+        ?int $profesorId = null,
     ): Resena {
         $texto = trim($texto);
         $this->validarContenido($texto, $calificacion);
@@ -50,7 +52,7 @@ class ResenaService
         $guardados = $this->archivos->guardarTodos($adjuntos);
 
         try {
-            [$resena, $objetivo] = DB::transaction(function () use ($autor, $tipo, $objetivoId, $texto, $calificacion, $anonima, $guardados) {
+            [$resena, $objetivo, $profesor] = DB::transaction(function () use ($autor, $tipo, $objetivoId, $texto, $calificacion, $anonima, $guardados, $profesorId) {
                 // AISLAMIENTO: bloquea la fila del profesor/materia y la vuelve a leer ya bloqueada
                 $objetivo = $this->bloquearObjetivo($tipo, $objetivoId);
 
@@ -63,6 +65,15 @@ class ResenaService
                     throw new RegistroInactivoException($objetivo);
                 }
 
+                $profesor = null;
+                if ($profesorId !== null) {
+                    $profesor = Profesor::lockForUpdate()->find($profesorId);
+                    if (! ($objetivo instanceof Materia) || ! $profesor?->activo ||
+                        ! $objetivo->profesores()->whereKey($profesorId)->exists()) {
+                        throw ValidationException::withMessages(['profesor_id' => 'Selecciona un profesor activo asignado a esta materia.']);
+                    }
+                }
+
                 $resena = new Resena([
                     'texto' => $texto,
                     'calificacion' => $calificacion,
@@ -70,6 +81,9 @@ class ResenaService
                 ]);
                 $resena->autor()->associate($autor);
                 $resena->setAttribute($objetivo->tipo().'_id', $objetivo->id);
+                if ($profesor) {
+                    $resena->profesor()->associate($profesor);
+                }
                 $resena->save();
 
                 foreach ($guardados as $datos) {
@@ -79,7 +93,9 @@ class ResenaService
                 // CONSISTENCIA: la reseña y el promedio cambian juntos o no cambia ninguno
                 $objetivo->recalcularPromedio();
 
-                return [$resena, $objetivo];
+                $profesor?->recalcularPromedio();
+
+                return [$resena, $objetivo, $profesor];
             });                                                          // COMMIT (durabilidad)
         } catch (Throwable $e) {
             // COMPENSACIÓN: el rollback deshizo las filas, pero el disco no es transaccional
@@ -100,6 +116,10 @@ class ResenaService
 
         $this->difusion->difundir(new ResenaPublicada($objetivo->canal(), $resena->id, $resena->nombreAutorPublico(), $calificacion));
         $this->difundirPromedio($objetivo);
+        if ($profesor) {
+            $this->difusion->difundir(new ResenaPublicada($profesor->canal(), $resena->id, $resena->nombreAutorPublico(), $calificacion));
+            $this->difundirPromedio($profesor);
+        }
 
         return $resena;
     }
@@ -112,10 +132,11 @@ class ResenaService
         $this->validarContenido($texto, $calificacion);
 
         [$resena, $objetivo] = DB::transaction(function () use ($resena, $texto, $calificacion) {
-            [$objetivo, $resena] = $this->bloquear($resena);
+            [$objetivo, $resena, $profesor] = $this->bloquear($resena);
 
             $resena->update(['texto' => $texto, 'calificacion' => $calificacion]);
             $objetivo->recalcularPromedio();
+            $profesor?->recalcularPromedio();
 
             return [$resena, $objetivo];
         });
@@ -127,6 +148,7 @@ class ResenaService
         ]);
 
         $this->difundirPromedio($objetivo);
+        $this->difundirPromedioDocente($resena);
 
         return $resena;
     }
@@ -146,6 +168,7 @@ class ResenaService
         ]);
 
         $this->difundirPromedio($objetivo);
+        $this->difundirPromedioDocente($resena);
     }
 
     /**
@@ -156,13 +179,14 @@ class ResenaService
     public function ocultar(Resena $resena, bool $porModeracion): Profesor|Materia
     {
         return DB::transaction(function () use ($resena, $porModeracion) {
-            [$objetivo, $resena] = $this->bloquear($resena);
+            [$objetivo, $resena, $profesor] = $this->bloquear($resena);
 
             $resena->retirada_por_moderacion = $porModeracion;
             $resena->save();
             $resena->delete();
 
             $objetivo->recalcularPromedio();
+            $profesor?->recalcularPromedio();
 
             return $objetivo;
         });
@@ -171,11 +195,11 @@ class ResenaService
     /**
      * Bloquea, en el orden global, el profesor/materia y la reseña.
      *
-     * @return array{0: Profesor|Materia, 1: Resena}
+     * @return array{0: Profesor|Materia, 1: Resena, 2: ?Profesor}
      */
     public function bloquear(Resena $resena): array
     {
-        $objetivo = $this->bloquearObjetivo($resena->tipoObjetivo(), $resena->profesor_id ?? $resena->materia_id);
+        [$objetivo, $profesor] = $this->bloquearObjetivos($resena);
 
         // Se vuelve a leer ya bloqueada: pudo cambiar o eliminarse mientras se esperaba.
         $bloqueada = Resena::lockForUpdate()->find($resena->id);
@@ -184,7 +208,23 @@ class ResenaService
             throw new ContenidoNoDisponibleException('La reseña');
         }
 
-        return [$objetivo, $bloqueada];
+        return [$objetivo, $bloqueada, $profesor];
+    }
+
+    public function bloquearObjetivos(Resena $resena): array
+    {
+        $objetivo = $this->bloquearObjetivo($resena->tipoObjetivo(), $resena->materia_id ?? $resena->profesor_id);
+        $profesor = $resena->materia_id && $resena->profesor_id
+            ? $this->bloquearObjetivo(Profesor::TIPO, $resena->profesor_id) : null;
+
+        return [$objetivo, $profesor];
+    }
+
+    public function difundirPromedioDocente(Resena $resena): void
+    {
+        if ($resena->materia_id && $resena->profesor_id) {
+            $this->difundirPromedio(Profesor::findOrFail($resena->profesor_id));
+        }
     }
 
     public function bloquearObjetivo(string $tipo, int $id): Profesor|Materia

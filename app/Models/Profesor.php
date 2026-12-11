@@ -33,7 +33,7 @@ class Profesor extends Model
 
     public function materias(): BelongsToMany
     {
-        return $this->belongsToMany(Materia::class, 'materia_profesor')->orderBy('nombre');
+        return $this->belongsToMany(Materia::class, 'materia_profesor')->withPivot('referencia')->orderBy('nombre');
     }
 
     public function iniciales(): string

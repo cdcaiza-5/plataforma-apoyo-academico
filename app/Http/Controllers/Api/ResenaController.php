@@ -24,6 +24,7 @@ class ResenaController extends Controller
                 (int) $request->validated('calificacion'),
                 $request->boolean('anonima'),
                 $request->file('archivos', []),
+                $request->integer('profesor_id') ?: null,
             );
         } catch (PlataformaException $e) {
             return response()->json(['message' => $e->getMessage()], $e->estadoHttp());

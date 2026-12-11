@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
                 ResenasSeeder::class,
                 RecursosSeeder::class,
                 ModeracionSeeder::class,
+                MallaSoftwareSeeder::class,
             ]);
         });
 

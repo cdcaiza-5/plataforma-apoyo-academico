@@ -26,6 +26,7 @@ class MateriaController extends Controller
     {
         return view('admin.materias.form', [
             'materia' => new Materia(),
+            'opcionesMalla' => Materia::whereNotNull('semestre')->orderBy('semestre')->orderBy('nombre')->get(),
             'profesores' => Profesor::orderBy('nombre')->get(['id', 'nombre', 'activo']),
             'seleccionados' => old('profesores', []),
         ]);
@@ -34,7 +35,7 @@ class MateriaController extends Controller
     public function store(MateriaRequest $request, CatalogoService $servicio)
     {
         try {
-            $materia = $servicio->guardarMateria($request->user(), null, $request->datos(), $request->validated('profesores', []));
+            $materia = $servicio->guardarMateria($request->user(), null, $request->datos(), $request->validated('profesores', []), $request->validated('prerrequisitos', []), $request->validated('habilita', []));
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
@@ -46,6 +47,7 @@ class MateriaController extends Controller
     {
         return view('admin.materias.form', [
             'materia' => $materia,
+            'opcionesMalla' => Materia::whereKeyNot($materia->id)->whereNotNull('semestre')->orderBy('semestre')->orderBy('nombre')->get(),
             'profesores' => Profesor::orderBy('nombre')->get(['id', 'nombre', 'activo']),
             'seleccionados' => old('profesores', $materia->profesores()->pluck('profesores.id')->all()),
         ]);
@@ -54,7 +56,9 @@ class MateriaController extends Controller
     public function update(MateriaRequest $request, Materia $materia, CatalogoService $servicio)
     {
         try {
-            $servicio->guardarMateria($request->user(), $materia, $request->datos(), $request->validated('profesores', []));
+            $servicio->guardarMateria($request->user(), $materia, $request->datos(), $request->validated('profesores', []),
+                $request->validated('prerrequisitos', $request->has('plan_enviado') ? [] : null),
+                $request->validated('habilita', $request->has('plan_enviado') ? [] : null));
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

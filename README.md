@@ -14,6 +14,10 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 ### Catálogo y publicaciones
 
 - Búsqueda de profesores y materias por nombre. Las fichas muestran promedios de calificaciones y reseñas ordenables.
+- Catálogo de Software con búsqueda por nombre o código, vista por semestre y acceso al PDF de la malla ESPE.
+- Las fichas muestran qué materias se deben aprobar primero y cuáles habilita cada asignatura. Una reseña de materia puede incluir al profesor y aparecer también en su ficha.
+- Cada materia del catálogo inicial tiene al menos dos docentes activos. Los nombres y áreas de Computación provienen del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Las asociaciones marcadas como referencia son para el catálogo de demostración.
+- Las reseñas se identifican como **Solo profesor**, **Solo materia** o **Profesor en una materia**.
 - Reseñas identificadas o anónimas, comentarios y reacciones.
 - Recursos académicos y adjuntos PDF, JPG y PNG de hasta 10 MB por archivo.
 
@@ -76,7 +80,23 @@ En una base nueva, `docker compose exec app php artisan db:seed` carga las cuent
 
 ## Ejecución local
 
-### 1. Preparar el entorno
+### Arranque en un comando (Windows)
+
+Con Docker Desktop abierto, ejecuta desde la raíz del repositorio:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\desplegar.ps1
+```
+
+El script prepara `.env` si falta, instala dependencias, compila la interfaz, aplica migraciones y
+levanta la plataforma. En una base local vacía carga los datos de demostración. Puedes repetir el
+comando para actualizar el proyecto con los datos existentes.
+
+Consulta la [guía de despliegue en PDF](docs/despliegue-en-un-comando.pdf) para ver qué hace cada paso.
+
+### Arranque manual
+
+#### 1. Preparar el entorno
 
 Inicia Docker Desktop o Docker Engine con Compose. Desde la raíz del proyecto, crea `.env` con `Copy-Item .env.example .env` en PowerShell o con `cp .env.example .env` en Bash. Si ya existe, conserva sus claves.
 
@@ -88,7 +108,7 @@ docker compose run --rm --no-deps app php artisan jwt:secreto
 docker compose run --rm assets
 ```
 
-### 2. Levantar los servicios
+#### 2. Levantar los servicios
 
 ```bash
 docker compose up -d db app reverb scheduler mailpit
@@ -96,6 +116,8 @@ docker compose exec app php artisan migrate --force
 ```
 
 Si la base es nueva, puedes cargar los datos con `docker compose exec app php artisan db:seed`. Usa `docker compose ps` para comprobar los servicios y `docker compose logs --tail=50 app db reverb scheduler mailpit` para revisar el arranque.
+
+Para incorporar la malla en una instalación con datos previos, ejecuta `docker compose exec app php artisan db:seed --class=MallaSoftwareSeeder` después de migrar.
 
 Si el puerto 8000 está ocupado, cambia `APP_URL` a `http://localhost:8010` en `.env` y crea este `compose.override.yml`:
 
@@ -106,7 +128,7 @@ services:
       - "127.0.0.1:8010:8000"
 ```
 
-### 3. Probar el correo de registro
+#### 3. Probar el correo de registro
 
 Abre [Crear cuenta](http://localhost:8000/registro), escribe un correo de prueba y copia el código desde la [bandeja local](http://localhost:8025). Mailpit recibe el mensaje dentro de Docker. Para una instalación existente, verifica estas variables en `.env` y reinicia `app`:
 
@@ -129,6 +151,7 @@ El Compose local publica los puertos en la interfaz local y usa el servidor de d
 | Ruta | Operación |
 |---|---|
 | `/profesores`, `/materias`, `/buscar` | Consultar el catálogo |
+| `/materias/semestres`, `/malla-software` | Explorar el plan por semestre y abrir el PDF original |
 | `/registro`, `/registro/codigo`, `/login` | Solicitar código, confirmar registro e iniciar sesión |
 | `/mensajes` | Buscar personas y consultar conversaciones |
 | `/perfil`, `/perfil/historial`, `/perfil/favoritos` | Consultar información de la cuenta |

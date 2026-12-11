@@ -26,6 +26,8 @@ Route::get('/estado', [InicioController::class, 'estado'])->name('estado');
 Route::get('/profesores', [ProfesorController::class, 'index'])->name('profesores.index');
 Route::get('/profesores/{profesor}', [ProfesorController::class, 'show'])->name('profesores.show');
 Route::get('/materias', [MateriaController::class, 'index'])->name('materias.index');
+Route::get('/materias/semestres', [MateriaController::class, 'semestres'])->name('materias.semestres');
+Route::view('/malla-software', 'materias.malla')->name('materias.malla');
 Route::get('/materias/{materia}', [MateriaController::class, 'show'])->name('materias.show');
 Route::get('/recursos/{recurso}', [RecursoController::class, 'show'])->name('recursos.show');
 Route::get('/resenas/{resena}', [ResenaController::class, 'show'])->whereNumber('resena')->name('resenas.show');

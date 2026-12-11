@@ -74,12 +74,12 @@ class Resena extends Model
      */
     public function objetivo(): Profesor|Materia|null
     {
-        return $this->profesor_id ? $this->profesor : $this->materia;
+        return $this->materia_id ? $this->materia : $this->profesor;
     }
 
     public function tipoObjetivo(): string
     {
-        return $this->profesor_id ? Profesor::TIPO : Materia::TIPO;
+        return $this->materia_id ? Materia::TIPO : Profesor::TIPO;
     }
 
     /**

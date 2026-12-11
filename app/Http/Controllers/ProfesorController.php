@@ -24,11 +24,16 @@ class ProfesorController extends Controller
     {
         $orden = OrdenResenas::desde($request->query('orden'));
         $profesor->load('materias:id,nombre,codigo');
+        $materiaFiltro = $request->integer('materia') ?: null;
+        $materiasResenadas = \App\Models\Materia::whereHas('resenas', fn ($q) => $q->where('profesor_id', $profesor->id))
+            ->orderBy('nombre')->get(['id', 'nombre']);
 
         return view('profesores.show', [
             'profesor' => $profesor,
             'orden' => $orden,
-            'resenas' => $consultas->resenas($profesor, $orden),
+            'materiaFiltro' => $materiaFiltro,
+            'materiasResenadas' => $materiasResenadas,
+            'resenas' => $consultas->resenas($profesor, $orden, filtro: $materiaFiltro),
             'distribucion' => $consultas->distribucion($profesor),
             'favoritas' => $consultas->idsFavoritos($request->user(), 'resena'),
         ]);

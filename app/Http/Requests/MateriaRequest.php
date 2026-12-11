@@ -27,6 +27,11 @@ class MateriaRequest extends FormRequest
             'descripcion' => ['nullable', 'string', 'max:2000'],
             'profesores' => ['nullable', 'array'],
             'profesores.*' => ['integer', 'exists:profesores,id'],
+            'semestre' => ['required_with:plan_enviado', 'nullable', 'integer', 'between:1,8'],
+            'prerrequisitos' => ['sometimes', 'array'],
+            'prerrequisitos.*' => ['integer', 'distinct', 'exists:materias,id'],
+            'habilita' => ['sometimes', 'array'],
+            'habilita.*' => ['integer', 'distinct', 'exists:materias,id'],
         ];
     }
 
@@ -35,6 +40,6 @@ class MateriaRequest extends FormRequest
      */
     public function datos(): array
     {
-        return $this->only(['nombre', 'codigo', 'descripcion']);
+        return $this->safe()->only(['nombre', 'codigo', 'descripcion', 'semestre']);
     }
 }

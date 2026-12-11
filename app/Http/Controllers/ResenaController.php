@@ -32,7 +32,8 @@ class ResenaController extends Controller
 
         return view('resenas.create', [
             'profesores' => Profesor::activos()->orderBy('nombre')->get(['id', 'nombre', 'departamento']),
-            'materias' => Materia::activos()->orderBy('nombre')->get(['id', 'nombre', 'codigo']),
+            'materias' => Materia::activos()->with(['profesores' => fn ($q) => $q->where('profesores.activo', true)])
+                ->orderBy('nombre')->get(['id', 'nombre', 'codigo']),
             'preseleccion' => old('objetivo', $preseleccion),
         ]);
     }
@@ -48,6 +49,7 @@ class ResenaController extends Controller
                 (int) $request->validated('calificacion'),
                 $request->boolean('anonima'),
                 $request->file('archivos', []),
+                $request->integer('profesor_id') ?: null,
             );
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());

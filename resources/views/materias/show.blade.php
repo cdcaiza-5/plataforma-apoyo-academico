@@ -13,6 +13,10 @@
         @include('partials.cabecera-ficha', ['elemento' => $materia])
 
         {{-- Pestañas --}}
+        @if ($materia->semestre)
+            <p class="mt-4 text-sm text-stone-600">Semestre {{ $materia->semestre }} · <a class="enlace" href="{{ route('materias.malla') }}">Malla de Software</a></p>
+            @include('partials.malla-materia')
+        @endif
         <div class="mt-6 flex gap-1 border-b border-stone-200" role="tablist">
             @foreach (['resenas' => ['Reseñas', $materia->total_resenas, 'estrella'], 'recursos' => ['Recursos de estudio', $materia->recursos_count, 'carpeta']] as $clave => [$etiqueta, $cantidad, $icono])
                 <a href="{{ route('materias.show', [$materia, 'pestana' => $clave]) }}" role="tab" aria-selected="{{ $pestana === $clave ? 'true' : 'false' }}"
@@ -29,9 +33,27 @@
 
         <section class="pt-6">
             @if ($pestana === 'resenas')
+                @if ($materia->activo && $resenas->total() > 0)
+                    <a href="{{ route('resenas.create', ['materia' => $materia->id, 'docente' => $docente]) }}" class="btn-primario mb-4">Reseñar esta materia</a>
+                @endif
+                @if ($materia->profesores->isNotEmpty())
+                    <form method="GET" class="mb-4 flex flex-wrap items-end gap-2">
+                        <input type="hidden" name="orden" value="{{ $orden->value }}">
+                        <label class="min-w-0">
+                            <span class="etiqueta">Filtrar reseñas por profesor</span>
+                            <select class="campo" name="profesor">
+                                <option value="">Todos los profesores</option>
+                                @foreach ($materia->profesores as $profesor)
+                                    <option value="{{ $profesor->id }}" @selected($docente === $profesor->id)>{{ $profesor->nombre }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <button class="btn-secundario">Filtrar</button>
+                    </form>
+                @endif
                 @if ($resenas->total() > 1)
                     <div class="mb-4 flex justify-end">
-                        @include('partials.orden', ['orden' => $orden, 'extra' => ['pestana' => 'resenas']])
+                        @include('partials.orden', ['orden' => $orden, 'extra' => ['pestana' => 'resenas', 'profesor' => $docente]])
                     </div>
                 @endif
 
@@ -41,9 +63,9 @@
                     @forelse ($resenas as $resena)
                         @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas])
                     @empty
-                        <x-vacio icono="estrella" titulo="Esta materia todavía no tiene reseñas" class="mt-6">
+                        <x-vacio icono="estrella" :titulo="$docente ? 'Aún no hay reseñas con este profesor' : 'Esta materia todavía no tiene reseñas'" class="mt-6">
                             @if ($materia->activo)
-                                <a href="{{ route('resenas.create', ['materia' => $materia->id]) }}" class="enlace">Escribe la primera reseña</a>.
+                                <a href="{{ route('resenas.create', ['materia' => $materia->id, 'docente' => $docente]) }}" class="enlace">Escribe la primera reseña</a>.
                             @endif
                         </x-vacio>
                     @endforelse

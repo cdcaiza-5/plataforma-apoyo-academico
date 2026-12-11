@@ -11,17 +11,17 @@
             @csrf
 
             <div>
-                <label for="objetivo" class="etiqueta">¿Sobre quién o qué es tu reseña?</label>
+                <label for="objetivo" class="etiqueta">¿Qué quieres reseñar?</label>
                 <select id="objetivo" name="objetivo" required @class(['campo', 'campo-error' => $errors->has('tipo') || $errors->has('objetivo_id')])>
                     <option value="" disabled @selected(! $preseleccion)>Selecciona un profesor o una materia…</option>
-                    <optgroup label="Profesores">
+                    <optgroup label="Solo profesor">
                         @foreach ($profesores as $profesor)
                             <option value="profesor-{{ $profesor->id }}" @selected($preseleccion === 'profesor-'.$profesor->id)>
                                 {{ $profesor->nombre }}{{ $profesor->departamento ? ' — '.$profesor->departamento : '' }}
                             </option>
                         @endforeach
                     </optgroup>
-                    <optgroup label="Materias">
+                    <optgroup label="Materia con o sin profesor">
                         @foreach ($materias as $materia)
                             <option value="materia-{{ $materia->id }}" @selected($preseleccion === 'materia-'.$materia->id)>
                                 {{ $materia->nombre }}{{ $materia->codigo ? ' ('.$materia->codigo.')' : '' }}
@@ -29,9 +29,24 @@
                         @endforeach
                     </optgroup>
                 </select>
-                <p class="ayuda">Solo aparecen los registros activos. ¿No encuentras a alguien? Pídelo a un administrador.</p>
+                <p class="ayuda">Selecciona un profesor para reseñarlo en general. Si eliges una materia, puedes reseñarla sola o indicar quién la dictó.</p>
                 <x-error campo="tipo" />
                 <x-error campo="objetivo_id" />
+            </div>
+
+            <div data-selector-docente>
+                <label for="profesor_id" class="etiqueta">¿Quién dictó la materia?</label>
+                <select id="profesor_id" name="profesor_id" class="campo">
+                    <option value="">Reseñar solo la materia</option>
+                    @foreach ($materias->filter(fn ($materia) => $materia->profesores->isNotEmpty()) as $materia)
+                        <optgroup label="{{ $materia->nombre }}" data-objetivo="materia-{{ $materia->id }}">
+                            @foreach ($materia->profesores as $profesor)
+                                <option value="{{ $profesor->id }}" @selected($preseleccion === 'materia-'.$materia->id && (int) old('profesor_id', request('docente')) === $profesor->id)>{{ $profesor->nombre }}</option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+                <x-error campo="profesor_id" />
             </div>
 
             @include('partials.selector-estrellas')
@@ -69,3 +84,22 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const objetivo = document.getElementById('objetivo');
+            const docente = document.getElementById('profesor_id');
+            const grupos = [...docente.querySelectorAll('optgroup')];
+            function actualizar() {
+                grupos.forEach(grupo => {
+                    grupo.hidden = grupo.disabled = grupo.dataset.objetivo !== objetivo.value;
+                });
+                if (docente.selectedOptions[0]?.parentElement.disabled) docente.selectedIndex = 0;
+                docente.closest('[data-selector-docente]').hidden = !grupos.some(grupo => !grupo.disabled);
+            }
+            objetivo.addEventListener('change', actualizar);
+            actualizar();
+        })();
+    </script>
+@endpush

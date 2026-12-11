@@ -1,0 +1,495 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/PageMode /UseNone
+/Pages 2 0 R
+/Type /Catalog
+>>
+endobj
+2 0 obj
+<<
+/Count 1
+/Kids [ 3 0 R ]
+/Type /Pages
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 4791
+>>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.862745 0.847059 0.792157 RG
+n
+48 44 m
+547.2756 44 l
+S
+BT
+/F1 8 Tf
+9.6 TL
+ET
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 48 29 Tm
+(APLICACIONES DISTRIBUIDAS  \057  DESPLIEGUE LOCAL) Tj
+T*
+ET
+BT
+1 0 0 1 542.8276 29 Tm
+(1) Tj
+T*
+ET
+q
+1 0 0 1 54 721.8898 cm
+q
+BT
+1 0 0 1 0 37 Tm
+35 TL
+/F2 33 Tf
+0.141176 0.152941 0.117647 rg
+(C\363mo funciona el despliegue) Tj
+T*
+(en un comando) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 696.8898 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 4.5 Tm
+/F3 10.5 Tf
+15 TL
+(Plataforma de Apoyo Acad\351mico Estudiantil) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 688.8898 cm
+Q
+q
+1 0 0 1 54 643.8898 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 34.5 Tm
+/F1 10.5 Tf
+15 TL
+(Antes se ejecutaban a mano la configuraci\363n\054 la instalaci\363n\054 la compilaci\363n\054 las migraciones y el) Tj
+T*
+(arranque\056 El script de PowerShell re\372ne esas operaciones y las ejecuta en el orden en que los servicios) Tj
+T*
+(las necesitan\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 608.8898 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 5 Tm
+/F3 14 Tf
+19 TL
+(Ejecutar desde la ra\355z del proyecto) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 558.8898 cm
+q
+0.968627 0.956863 0.921569 rg
+n
+0 44 499.2756 -44 re
+f*
+0 0 0 rg
+BT
+/F1 10 Tf
+12 TL
+ET
+q
+1 0 0 1 10 7 cm
+q
+BT
+1 0 0 1 0 20.8 Tm
+15 TL
+/F4 9.2 Tf
+0.086275 0.333333 0.235294 rg
+(powershell \055NoProfile \055ExecutionPolicy Bypass \055File \056\134scripts\134desplegar\056ps1) Tj
+T*
+() Tj
+T*
+ET
+Q
+Q
+q
+1 J
+1 j
+Q
+Q
+Q
+q
+1 0 0 1 54 554.8898 cm
+Q
+q
+1 0 0 1 54 539.8898 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 4.5 Tm
+/F1 10.5 Tf
+15 TL
+(Escribe el comando en una sola l\355nea con Docker Desktop abierto\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 504.8898 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 5 Tm
+/F3 14 Tf
+19 TL
+(Qu\351 hace el script) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 248.8898 cm
+q
+0.968627 0.956863 0.921569 rg
+n
+0 250 499.2756 -250 re
+f*
+0 0 0 rg
+BT
+/F1 10 Tf
+12 TL
+ET
+q
+1 0 0 1 10 228 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 4.5 Tm
+/F3 10.5 Tf
+15 TL
+(Configuraci\363n) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 127 213 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 19.5 Tm
+/F1 10.5 Tf
+15 TL
+(Crea \056env desde \056env\056example cuando falta y genera claves locales\056) Tj
+T*
+(Conserva las claves ya configuradas\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 10 184 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 4.5 Tm
+/F3 10.5 Tf
+15 TL
+(Dependencias) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 127 154 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 34.5 Tm
+/F1 10.5 Tf
+15 TL
+(Construye las im\341genes PHP\056 Composer instala las versiones del archivo de) Tj
+T*
+(bloqueo\056 El script reutiliza esa instalaci\363n si Composer sigue en la misma) Tj
+T*
+(versi\363n de dependencias\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 10 125 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 4.5 Tm
+/F3 10.5 Tf
+15 TL
+(Interfaz) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 127 110 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 19.5 Tm
+/F1 10.5 Tf
+15 TL
+(Vite compila CSS y JavaScript\056 El script usa un Node compatible si est\341) Tj
+T*
+(instalado o ejecuta el servicio assets de Docker\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 10 81 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 4.5 Tm
+/F3 10.5 Tf
+15 TL
+(Base de datos) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 127 51 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 34.5 Tm
+/F1 10.5 Tf
+15 TL
+(Espera a PostgreSQL y aplica las migraciones pendientes\056 Si la base local y) Tj
+T*
+(el cat\341logo est\341n vac\355os\054 carga cuentas\054 publicaciones de demostraci\363n y la) Tj
+T*
+(malla\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 10 22 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 4.5 Tm
+/F3 10.5 Tf
+15 TL
+(Arranque) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 127 7 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 19.5 Tm
+/F1 10.5 Tf
+15 TL
+(Levanta Laravel\054 Reverb y Scheduler con PostgreSQL y Mailpit\056 Termina al) Tj
+T*
+(comprobar en \057estado que Laravel puede conectarse a PostgreSQL\056) Tj
+T*
+ET
+Q
+Q
+q
+1 J
+1 j
+0.862745 0.847059 0.792157 RG
+0.4 w
+n
+0 206 m
+499.2756 206 l
+S
+n
+0 147 m
+499.2756 147 l
+S
+n
+0 103 m
+499.2756 103 l
+S
+n
+0 44 m
+499.2756 44 l
+S
+Q
+Q
+Q
+q
+1 0 0 1 54 213.8898 cm
+q
+0.086275 0.333333 0.235294 rg
+BT
+1 0 0 1 0 5 Tm
+/F3 14 Tf
+19 TL
+(Volver a ejecutarlo) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 162.8898 cm
+q
+0.141176 0.152941 0.117647 rg
+BT
+1 0 0 1 0 34.5 Tm
+/F1 10.5 Tf
+15 TL
+(Puedes usar el mismo comando despu\351s de una actualizaci\363n\056 PostgreSQL conserva sus datos en el) Tj
+T*
+(volumen pgdata\056 Si un paso falla\054 el script se detiene en ese punto\056 La primera ejecuci\363n puede tardar) Tj
+T*
+(mientras descarga im\341genes y dependencias\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 54 155.8898 cm
+Q
+q
+1 0 0 1 54 125.8898 cm
+q
+BT
+1 0 0 1 0 19.5 Tm
+15 TL
+/F1 10.5 Tf
+0.141176 0.152941 0.117647 rg
+(Plataforma local http\072\057\057localhost\0728000) Tj
+T*
+(Bandeja de correo http\072\057\057localhost\0728025) Tj
+T*
+ET
+Q
+Q
+
+endstream
+endobj
+5 0 obj
+<<
+/F1 6 0 R
+/F2 7 0 R
+/F3 8 0 R
+/F4 9 0 R
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Times-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F3
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/BaseFont /Courier
+/Encoding /WinAnsiEncoding
+/Name /F4
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+10 0 obj
+<<
+/Author (Plataforma de Apoyo Acad\351mico)
+/CreationDate (D\07220261211141644\05505\04700\047)
+/Creator (\050unspecified\051)
+/Keywords ()
+/ModDate (D\07220261211141644\05505\04700\047)
+/Producer (ReportLab PDF Library \055 \050opensource\051)
+/Subject (\050unspecified\051)
+/Title (Despliegue en un comando)
+/Trapped /False
+>>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000083 00000 n 
+0000000142 00000 n 
+0000000341 00000 n 
+0000005184 00000 n 
+0000005245 00000 n 
+0000005352 00000 n 
+0000005460 00000 n 
+0000005572 00000 n 
+0000005677 00000 n 
+trailer
+<<
+/Size 11
+/Root 1 0 R
+/Info 10 0 R
+/ID [ <09ced55e1870d254ee76b67512ed566f> <09ced55e1870d254ee76b67512ed566f> ]
+>>
+startxref
+6024
+%%EOF

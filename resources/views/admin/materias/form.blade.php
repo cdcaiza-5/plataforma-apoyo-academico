@@ -37,6 +37,34 @@
                 </div>
             </div>
 
+            <div>
+                <label for="semestre" class="etiqueta">Semestre</label>
+                <select id="semestre" name="semestre" class="campo" required>
+                    <option value="">Selecciona un semestre</option>
+                    @foreach (range(1, 8) as $periodo)
+                        <option value="{{ $periodo }}" @selected((int) old('semestre', $materia->semestre) === $periodo)>Semestre {{ $periodo }}</option>
+                    @endforeach
+                </select>
+                <x-error campo="semestre" />
+            </div>
+            <input type="hidden" name="plan_enviado" value="1">
+            @foreach (['prerrequisitos' => 'Debe aprobar antes', 'habilita' => 'Materias que habilita'] as $campo => $titulo)
+                @php $elegidas = array_map('intval', (array) (old('plan_enviado') ? old($campo, []) : ($editando ? $materia->{$campo}()->pluck('materias.id')->all() : []))); @endphp
+                <fieldset>
+                    <legend class="etiqueta">{{ $titulo }}</legend>
+                    <div class="grid max-h-48 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
+                        @foreach ($opcionesMalla as $opcion)
+                            <label class="flex items-start gap-2 text-sm">
+                                <input type="checkbox" name="{{ $campo }}[]" value="{{ $opcion->id }}" class="mt-1 accent-marca-700" @checked(in_array($opcion->id, $elegidas, true))>
+                                <span>{{ $opcion->semestre }} · {{ $opcion->nombre }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <x-error :campo="$campo" />
+                    <x-error :campo="$campo.'.*'" />
+                </fieldset>
+            @endforeach
+
             <fieldset>
                 <legend class="etiqueta">Profesores que la dictan</legend>
                 @if ($profesores->isEmpty())

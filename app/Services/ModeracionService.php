@@ -34,8 +34,9 @@ class ModeracionService
         $this->exigirAdministrador($admin);
 
         $objetivoAfectado = null;
+        $resenaAfectada = null;
 
-        $cerrados = DB::transaction(function () use ($admin, $reporte, $decision, &$objetivoAfectado) {
+        $cerrados = DB::transaction(function () use ($admin, $reporte, $decision, &$objetivoAfectado, &$resenaAfectada) {
             // 1. Bloquear el contenido (en el orden global) antes que los reportes:
             //    dos administradores sobre el mismo contenido quedan en fila.
             $contenido = $this->bloquearContenido($reporte);
@@ -54,6 +55,7 @@ class ModeracionService
 
             if ($decision === DecisionReporte::Retirado && ! $contenido->trashed()) {
                 $objetivoAfectado = $this->ocultar($contenido);
+                $resenaAfectada = $contenido instanceof Resena ? $contenido : null;
             }
 
             return $this->cerrarReportes($contenido, $admin, $decision);
@@ -68,6 +70,9 @@ class ModeracionService
 
         if ($objetivoAfectado !== null) {
             $this->resenas->difundirPromedio($objetivoAfectado);
+        }
+        if ($resenaAfectada) {
+            $this->resenas->difundirPromedioDocente($resenaAfectada);
         }
 
         return $cerrados;
@@ -94,6 +99,7 @@ class ModeracionService
         ]);
 
         $this->resenas->difundirPromedio($objetivo);
+        $this->resenas->difundirPromedioDocente($resena);
     }
 
     public function retirarComentario(User $admin, Comentario $comentario): void
@@ -122,7 +128,7 @@ class ModeracionService
     {
         if ($reporte->resena_id) {
             $resena = Resena::withTrashed()->findOrFail($reporte->resena_id);
-            $this->resenas->bloquearObjetivo($resena->tipoObjetivo(), $resena->profesor_id ?? $resena->materia_id);
+            $this->resenas->bloquearObjetivos($resena);
 
             return Resena::withTrashed()->lockForUpdate()->findOrFail($resena->id);
         }

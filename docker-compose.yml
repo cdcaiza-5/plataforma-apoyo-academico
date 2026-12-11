@@ -13,6 +13,11 @@ services:
       - pgdata:/var/lib/postgresql/data
       # Crea la base de pruebas (phpunit) la primera vez que arranca db.
       - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "plataforma", "-d", "plataforma"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
   app:
     build: .
@@ -71,7 +76,9 @@ services:
     working_dir: /app
     volumes:
       - .:/app
-    command: sh -c "npm install --no-audit --no-fund && npm run build"
+    tmpfs:
+      - /app/node_modules:uid=${UID:-1000},gid=${GID:-1000},mode=0755
+    command: sh -c "npm ci --no-audit --no-fund && npm run build"
 
 volumes:
   pgdata:

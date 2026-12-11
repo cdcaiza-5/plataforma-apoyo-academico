@@ -14,6 +14,8 @@
                 @class(['border-b-2 py-2 text-sm font-medium transition', 'border-marca-600 text-stone-900' => request()->routeIs('profesores.*'), 'border-transparent text-stone-500 hover:text-stone-800' => ! request()->routeIs('profesores.*')])>Profesores</a>
             <a href="{{ route('materias.index') }}"
                 @class(['border-b-2 py-2 text-sm font-medium transition', 'border-marca-600 text-stone-900' => request()->routeIs('materias.*'), 'border-transparent text-stone-500 hover:text-stone-800' => ! request()->routeIs('materias.*')])>Materias</a>
+            <a href="{{ route('materias.malla') }}"
+                @class(['border-b-2 py-2 text-sm font-medium transition', 'border-marca-600 text-stone-900' => request()->routeIs('materias.malla'), 'border-transparent text-stone-500 hover:text-stone-800' => ! request()->routeIs('materias.malla')])>Malla</a>
         </nav>
 
         <form action="{{ route('buscar') }}" method="GET" class="ml-auto hidden w-full max-w-70 lg:block" role="search">
@@ -93,6 +95,7 @@
         <nav class="mb-3 grid" aria-label="Móvil">
             <a href="{{ route('profesores.index') }}" class="border-b border-stone-200 py-2 text-sm font-medium text-stone-800 hover:text-marca-700 hover:no-underline">Profesores</a>
             <a href="{{ route('materias.index') }}" class="border-b border-stone-200 py-2 text-sm font-medium text-stone-800 hover:text-marca-700 hover:no-underline">Materias</a>
+            <a href="{{ route('materias.malla') }}" class="border-b border-stone-200 py-2 text-sm font-medium text-stone-800 hover:text-marca-700 hover:no-underline">Malla de Software</a>
         </nav>
         <div class="flex flex-wrap items-center gap-2">
             @auth

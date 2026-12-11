@@ -9,18 +9,17 @@
    con estos tonos para que todas las vistas hereden la paleta sin renombrar clases.
    --------------------------------------------------------------------------- */
 @theme {
-    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Source Serif 4', 'Noto Serif', Georgia, 'Times New Roman', serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'DejaVu Sans Mono', Menlo, monospace;
 
     /* Papel y tinta */
-    --color-stone-50: #f6f5f0;
-    --color-stone-100: #efede6;
+    --color-stone-50: #f8f6ef;
+    --color-stone-100: #f0ede4;
     --color-stone-200: #dcd9cf;
     --color-stone-300: #b8b4a7;
     --color-stone-400: #a3a093;
-    --color-stone-500: #5f5c55;
+    --color-stone-500: #57534c;
     --color-stone-600: #4a4842;
     --color-stone-700: #3a3833;
     --color-stone-800: #28261f;
@@ -28,9 +27,9 @@
     --color-stone-950: #141311;
 
     /* Verde institucional: color de marca de la plataforma */
-    --color-marca-50: #eefbf3;
-    --color-marca-100: #d6f5e1;
-    --color-marca-200: #b0e9c7;
+    --color-marca-50: #edf6ef;
+    --color-marca-100: #e0efe3;
+    --color-marca-200: #bad9c3;
     --color-marca-300: #7cd6a6;
     --color-marca-400: #46bb80;
     --color-marca-500: #23a064;
@@ -59,6 +58,20 @@
             opacity: 1;
             transform: translateY(0);
         }
+    }
+}
+
+.emoji-del-dispositivo {
+    font-family: emoji, system-ui;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    .animate-aparecer {
+        animation: none;
     }
 }
 

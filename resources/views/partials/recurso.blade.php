@@ -38,4 +38,10 @@
     @endif
 
     @include('partials.archivos-adjuntos', ['archivos' => $recurso->archivos])
+
+    @if ($usuario && ! $recurso->esDe($usuario))
+        <div class="mt-3">
+            @include('partials.iniciar-chat', ['tipo' => 'recurso', 'id' => $recurso->id])
+        </div>
+    @endif
 </article>

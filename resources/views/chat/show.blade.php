@@ -1,0 +1,89 @@
+@extends('layouts.app')
+
+@section('titulo', 'Conversación con '.$otraPersona->name)
+
+@section('contenido')
+    <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <a href="{{ route('chat.index') }}" class="enlace inline-flex items-center gap-2">
+            <x-icono nombre="flecha-izq" class="size-4" /> Mensajes
+        </a>
+        <div class="tarjeta mt-4 overflow-hidden">
+            <header class="flex items-center gap-3 border-b border-stone-200 p-4 sm:px-6">
+                <x-avatar :nombre="$otraPersona->name" />
+                <h1 class="min-w-0 font-serif text-2xl font-semibold wrap-anywhere">{{ $otraPersona->name }}</h1>
+            </header>
+
+            @if ($chat->origen !== 'directo')
+                <aside class="border-b border-stone-200 bg-stone-50 px-4 py-3 text-sm sm:px-6" aria-label="Publicación de origen">
+                    <p class="font-semibold text-stone-800">Publicación de origen</p>
+                    @if ($chat->resena && ! $chat->resena->anonima)
+                        @php $objetivo = $chat->resena->objetivo(); @endphp
+                        <a class="enlace" href="{{ route('resenas.show', $chat->resena) }}">Reseña sobre {{ $objetivo->nombre }}</a>
+                        <p class="mt-1 wrap-anywhere text-stone-700">{{ \Illuminate\Support\Str::limit($chat->resena->texto, 200) }}</p>
+                    @elseif ($chat->recurso)
+                        <a class="enlace wrap-anywhere" href="{{ route('recursos.show', $chat->recurso) }}">{{ $chat->recurso->titulo }}</a>
+                    @else
+                        <p class="text-stone-600">La publicación ya no está disponible.</p>
+                    @endif
+                </aside>
+            @endif
+
+            <section class="p-4 sm:p-6" data-chat-historial aria-label="Historial de mensajes">
+                @if ($mensajes->hasPages())
+                    <nav class="mb-4 flex flex-wrap gap-2" aria-label="Páginas de mensajes">
+                        @if ($mensajes->nextPageUrl())
+                            <a class="btn-secundario btn-chico" href="{{ $mensajes->nextPageUrl() }}">Más antiguos</a>
+                        @endif
+                        @if ($mensajes->previousPageUrl())
+                            <a class="btn-secundario btn-chico" href="{{ $mensajes->previousPageUrl() }}">Más recientes</a>
+                        @endif
+                    </nav>
+                @endif
+                <ol class="grid gap-3" aria-live="polite">
+                    @forelse ($mensajes->getCollection()->reverse() as $mensaje)
+                        @php $propio = $mensaje->autor_id === $usuario->id; @endphp
+                        <li data-mensaje="{{ $mensaje->id }}" @class([
+                            'w-fit max-w-[92%] rounded-xl border px-4 py-2.5 sm:max-w-[80%]',
+                            'ml-auto border-marca-200 bg-marca-50' => $propio,
+                            'border-stone-200 bg-stone-50' => ! $propio,
+                        ])>
+                            <p class="text-xs font-semibold wrap-anywhere text-stone-600">
+                                {{ $propio ? 'Tú' : $otraPersona->name }} · <x-fecha :valor="$mensaje->created_at" />
+                            </p>
+                            @if ($mensaje->texto !== null)
+                                <p class="mt-1 whitespace-pre-wrap wrap-anywhere text-stone-900">{{ $mensaje->texto }}</p>
+                            @endif
+                            @if ($mensaje->gif)
+                                <details class="mt-2">
+                                    <summary class="btn-secundario btn-chico">Ver GIF animado</summary>
+                                    <img src="{{ route('chat.gif', [$chat, $mensaje]) }}" alt="GIF compartido" loading="lazy" class="mt-2 max-h-60 max-w-full rounded object-contain">
+                                </details>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="text-sm text-stone-600">Envía el primer mensaje.</li>
+                    @endforelse
+                </ol>
+            </section>
+
+            <form action="{{ route('chat.enviar', $chat) }}" method="POST" enctype="multipart/form-data" class="grid gap-3 border-t border-stone-200 p-4 sm:p-6">
+                @csrf
+                <label for="texto" class="font-semibold">Mensaje</label>
+                <textarea name="texto" id="texto" rows="3" maxlength="2000" class="campo">{{ old('texto') }}</textarea>
+                <x-error campo="texto" />
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <label class="block min-w-0 max-w-full text-sm text-stone-700">
+                        Adjuntar GIF (hasta 10 MB)
+                        <input type="file" name="gif" accept=".gif,image/gif" class="mt-1 block max-w-full text-sm file:mr-2 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:font-semibold">
+                    </label>
+                    <button class="btn-primario">Enviar</button>
+                </div>
+                <x-error campo="gif" />
+            </form>
+        </div>
+    </div>
+@endsection
+
+@if ($mensajes->currentPage() === 1)
+    @include('chat.tiempo-real')
+@endif

@@ -1,12 +1,12 @@
 @php $usuario = auth()->user(); @endphp
 
 <header class="sticky top-0 z-30 border-b border-stone-200 bg-white">
-    <div class="mx-auto flex h-15 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <a href="{{ route('inicio') }}" class="flex shrink-0 items-center gap-3" aria-label="Inicio">
+    <div class="mx-auto flex h-15 max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
+        <a href="{{ route('inicio') }}" class="flex min-w-0 items-center gap-2" aria-label="Apoyo Académico, inicio">
             <span class="inline-flex size-7.5 items-center justify-center rounded bg-marca-700 text-white">
                 <x-icono nombre="birrete" class="size-4.5" />
             </span>
-            <span class="font-serif text-lg leading-tight font-semibold tracking-tight text-stone-900">Apoyo Académico</span>
+            <span class="font-serif text-base leading-tight font-semibold tracking-tight text-stone-900 sm:text-lg">Apoyo Académico</span>
         </a>
 
         <nav class="hidden items-center gap-5 md:flex" aria-label="Principal">
@@ -25,8 +25,12 @@
             </label>
         </form>
 
-        <div class="ml-auto flex items-center gap-3 lg:ml-0">
+        <div class="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             @auth
+                <a href="{{ route('chat.index') }}" class="btn-secundario px-2.5" aria-label="Mensajes" @if (request()->routeIs('chat.*')) aria-current="true" @endif>
+                    <x-icono nombre="comentario" class="size-4" />
+                    <span class="hidden xl:inline">Mensajes</span>
+                </a>
                 <a href="{{ route('resenas.create') }}" class="btn-primario hidden sm:inline-flex">
                     <x-icono nombre="estrella" class="size-4" /> Escribir reseña
                 </a>

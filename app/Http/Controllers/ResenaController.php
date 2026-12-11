@@ -8,11 +8,20 @@ use App\Http\Requests\ResenaRequest;
 use App\Models\Materia;
 use App\Models\Profesor;
 use App\Models\Resena;
+use App\Services\ConsultaService;
 use App\Services\ResenaService;
 use Illuminate\Http\Request;
 
 class ResenaController extends Controller
 {
+    public function show(Request $request, Resena $resena, ConsultaService $consultas)
+    {
+        $resena->load(['autor:id,name', 'archivos', 'reacciones', 'comentarios.autor:id,name']);
+        $favoritas = $consultas->idsFavoritos($request->user(), 'resena');
+
+        return view('resenas.show', compact('resena', 'favoritas'));
+    }
+
     public function create(Request $request)
     {
         $preseleccion = match (true) {

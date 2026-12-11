@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['web', 'auth']])
     ->withMiddleware(function (Middleware $middleware): void {
         // El JWT ya viene firmado: se guarda tal cual en la cookie (sin cifrar con APP_KEY).
         $middleware->encryptCookies(except: ['jwt']);

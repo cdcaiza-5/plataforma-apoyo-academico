@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\ArchivoController;
 use App\Http\Controllers\AutenticacionController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ComentarioController;
 use App\Http\Controllers\FavoritoController;
 use App\Http\Controllers\InicioController;
@@ -27,6 +28,7 @@ Route::get('/profesores/{profesor}', [ProfesorController::class, 'show'])->name(
 Route::get('/materias', [MateriaController::class, 'index'])->name('materias.index');
 Route::get('/materias/{materia}', [MateriaController::class, 'show'])->name('materias.show');
 Route::get('/recursos/{recurso}', [RecursoController::class, 'show'])->name('recursos.show');
+Route::get('/resenas/{resena}', [ResenaController::class, 'show'])->whereNumber('resena')->name('resenas.show');
 Route::get('/archivos/{archivo}', [ArchivoController::class, 'ver'])->name('archivos.ver');
 Route::get('/archivos/{archivo}/descargar', [ArchivoController::class, 'descargar'])->name('archivos.descargar');
 
@@ -45,6 +47,17 @@ Route::middleware('guest')->group(function () {
 */
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AutenticacionController::class, 'cerrarSesion'])->name('logout');
+
+    Route::prefix('mensajes')->name('chat.')->group(function () {
+        Route::get('/', [ChatController::class, 'index'])->name('index');
+        Route::post('/personas/{destinatario}', [ChatController::class, 'directo'])->middleware('throttle:30,1')->name('directo');
+        Route::post('/publicaciones/{tipo}/{publicacion}', [ChatController::class, 'publicacion'])
+            ->whereIn('tipo', ['resena', 'recurso'])->whereNumber('publicacion')
+            ->middleware('throttle:30,1')->name('publicacion');
+        Route::get('/{chat}', [ChatController::class, 'show'])->whereNumber('chat')->name('show');
+        Route::post('/{chat}', [ChatController::class, 'enviar'])->whereNumber('chat')->middleware('throttle:60,1')->name('enviar');
+        Route::get('/{chat}/gif/{mensaje}', [ChatController::class, 'gif'])->whereNumber(['chat', 'mensaje'])->name('gif');
+    });
 
     Route::get('/resenas/crear', [ResenaController::class, 'create'])->name('resenas.create');
     Route::post('/resenas', [ResenaController::class, 'store'])->name('resenas.store');

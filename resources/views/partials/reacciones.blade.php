@@ -13,14 +13,14 @@
                 <input type="hidden" name="tipo" value="{{ $tipo->value }}">
                 <button type="submit" class="{{ $claseBoton }}" data-tipo="{{ $tipo->value }}"
                     aria-pressed="{{ $mia === $tipo ? 'true' : 'false' }}" title="{{ $tipo->etiqueta() }}">
-                    <span aria-hidden="true">{{ $tipo->emoji() }}</span>
+                    <span class="emoji-del-dispositivo" aria-hidden="true">{{ $tipo->emoji() }}</span>
                     <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
                     <span class="sr-only">{{ $tipo->etiqueta() }}</span>
                 </button>
             </form>
         @else
             <a href="{{ route('login') }}" class="{{ $claseBoton }}" data-tipo="{{ $tipo->value }}" title="Inicia sesión para reaccionar">
-                <span aria-hidden="true">{{ $tipo->emoji() }}</span>
+                <span class="emoji-del-dispositivo" aria-hidden="true">{{ $tipo->emoji() }}</span>
                 <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
                 <span class="sr-only">{{ $tipo->etiqueta() }}</span>
             </a>

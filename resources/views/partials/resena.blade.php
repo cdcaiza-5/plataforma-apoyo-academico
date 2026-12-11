@@ -40,8 +40,11 @@
     <footer class="mt-4 flex flex-wrap items-center justify-between gap-2 sm:ml-10">
         @include('partials.reacciones', ['resena' => $resena])
 
-        <div class="flex items-center gap-0.5">
+        <div class="flex flex-wrap items-center gap-1">
             @auth
+                @if (! $esAutor && ! $resena->anonima)
+                    @include('partials.iniciar-chat', ['tipo' => 'resena', 'id' => $resena->id])
+                @endif
                 <form method="POST" action="{{ route('favoritos.alternar') }}" data-favorito>
                     @csrf
                     <input type="hidden" name="tipo" value="resena">

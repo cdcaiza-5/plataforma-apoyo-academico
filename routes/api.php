@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('/auth/registro', [AutenticacionController::class, 'registrar'])->middleware('throttle:10,1');
+Route::post('/auth/registro/codigo', [AutenticacionController::class, 'confirmarRegistro'])->middleware('throttle:10,1');
 Route::post('/auth/login', [AutenticacionController::class, 'iniciarSesion'])->middleware('throttle:5,1');
 
 Route::get('/profesores', [CatalogoController::class, 'profesores']);

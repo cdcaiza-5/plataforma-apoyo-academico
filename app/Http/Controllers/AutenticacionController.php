@@ -7,6 +7,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegistroRequest;
 use App\Services\AutenticacionService;
 use App\Services\JwtService;
+use App\Services\RegistroService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -17,17 +18,43 @@ class AutenticacionController extends Controller
         return view('auth.registro');
     }
 
-    public function registrar(RegistroRequest $request, AutenticacionService $servicio)
+    public function registrar(RegistroRequest $request, RegistroService $servicio)
     {
-        try {
-            $servicio->registrar($request->validated('name'), $request->validated('email'), $request->validated('password'));
-            [$usuario, $token] = $servicio->iniciarSesion($request->validated('email'), $request->validated('password'), $request->ip());
-        } catch (PlataformaException $e) {
-            return back()->withInput($request->except('password', 'password_confirmation'))->with('error', $e->getMessage());
+        $id = $servicio->solicitar($request->validated('name'), $request->validated('email'), $request->validated('password'));
+        $request->session()->put('registro_pendiente', $id);
+
+        return redirect()->route('registro.codigo')
+            ->with('exito', 'Enviamos el código al correo que ingresaste.');
+    }
+
+    public function mostrarCodigo(Request $request)
+    {
+        return $request->session()->has('registro_pendiente')
+            ? view('auth.verificar-registro')
+            : redirect()->route('registro');
+    }
+
+    public function confirmarRegistro(Request $request, RegistroService $servicio, JwtService $jwt)
+    {
+        $id = $request->session()->get('registro_pendiente');
+        if ($id === null) {
+            return redirect()->route('registro');
         }
 
+        $datos = $request->validate(['codigo' => ['required', 'string', 'regex:/^[0-9]{6}$/']]);
+        try {
+            $usuario = $servicio->confirmar($id, $datos['codigo']);
+        } catch (PlataformaException $e) {
+            $request->session()->forget('registro_pendiente');
+
+            return redirect()->route('registro')->with('error', $e->getMessage());
+        }
+
+        $request->session()->forget('registro_pendiente');
+        $request->session()->regenerate();
+
         return redirect()->route('inicio')
-            ->withCookie($this->cookieJwt($request, $token))
+            ->withCookie($this->cookieJwt($request, $jwt->emitir($usuario)))
             ->with('exito', "¡Bienvenido, {$usuario->name}! Tu cuenta fue creada.");
     }
 

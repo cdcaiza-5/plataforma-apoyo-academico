@@ -9,6 +9,7 @@ use App\Http\Requests\RegistroRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Services\AutenticacionService;
 use App\Services\JwtService;
+use App\Services\RegistroService;
 use Illuminate\Http\Request;
 
 /**
@@ -17,16 +18,27 @@ use Illuminate\Http\Request;
  */
 class AutenticacionController extends Controller
 {
-    public function registrar(RegistroRequest $request, AutenticacionService $servicio, JwtService $jwt)
+    public function registrar(RegistroRequest $request, RegistroService $servicio)
     {
+        $id = $servicio->solicitar($request->validated('name'), $request->validated('email'), $request->validated('password'));
+
+        return response()->json(['registro_id' => $id, 'expira_en_segundos' => 600], 202);
+    }
+
+    public function confirmarRegistro(Request $request, RegistroService $servicio, JwtService $jwt)
+    {
+        $datos = $request->validate([
+            'registro_id' => ['required', 'uuid'],
+            'codigo' => ['required', 'string', 'regex:/^[0-9]{6}$/'],
+        ]);
+
         try {
-            $servicio->registrar($request->validated('name'), $request->validated('email'), $request->validated('password'));
-            [$usuario, $token] = $servicio->iniciarSesion($request->validated('email'), $request->validated('password'), $request->ip());
+            $usuario = $servicio->confirmar($datos['registro_id'], $datos['codigo']);
         } catch (PlataformaException $e) {
             return response()->json(['message' => $e->getMessage()], $e->estadoHttp());
         }
 
-        return $this->respuestaToken($usuario, $token, $jwt, 201);
+        return $this->respuestaToken($usuario, $jwt->emitir($usuario), $jwt, 201);
     }
 
     public function iniciarSesion(LoginRequest $request, AutenticacionService $servicio, JwtService $jwt)

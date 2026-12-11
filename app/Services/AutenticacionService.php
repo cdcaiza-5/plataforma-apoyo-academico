@@ -28,6 +28,7 @@ class AutenticacionService
             'password' => $password,
         ]);
         $usuario->rol = Rol::Estudiante;
+        $usuario->email_verified_at = now();
 
         try {
             DB::transaction(fn () => $usuario->save());

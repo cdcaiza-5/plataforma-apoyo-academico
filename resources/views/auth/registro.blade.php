@@ -36,7 +36,7 @@
                 </div>
             </div>
             <p class="ayuda -mt-2">Mínimo 8 caracteres, con al menos una letra y un número.</p>
-            <button class="btn-primario w-full py-2.5">Crear cuenta</button>
+            <button class="btn-primario w-full py-2.5">Enviar código de verificación</button>
         </form>
 
         <p class="mt-8 flex items-start gap-2 border-t border-stone-200 pt-5 text-sm text-stone-500">

@@ -8,6 +8,7 @@ use App\Services\JwtService;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AutenticacionJwtTest extends TestCase
@@ -16,6 +17,7 @@ class AutenticacionJwtTest extends TestCase
 
     public function test_el_registro_crea_un_estudiante_y_entrega_el_jwt_en_cookie_httponly(): void
     {
+        Mail::fake();
         $respuesta = $this->post('/registro', [
             'name' => 'nueva.estudiante',
             'email' => 'Nueva@Apoyo.test',
@@ -23,6 +25,12 @@ class AutenticacionJwtTest extends TestCase
             'password_confirmation' => 'secreta123',
         ]);
 
+        $respuesta->assertRedirect(route('registro.codigo'))->assertCookieMissing('jwt');
+        $this->assertDatabaseMissing('users', ['email' => 'nueva@apoyo.test']);
+        $correo = Mail::sent(\App\Mail\CodigoRegistro::class)->sole();
+        $this->assertTrue($correo->hasTo('nueva@apoyo.test'));
+        $this->post('/registro/codigo', ['codigo' => '000000'])->assertSessionHasErrors('codigo');
+        $respuesta = $this->post('/registro/codigo', ['codigo' => $correo->codigo]);
         $respuesta->assertRedirect(route('inicio'));
         $cookie = $respuesta->getCookie('jwt', decrypt: false);
         $this->assertNotNull($cookie);
@@ -42,6 +50,7 @@ class AutenticacionJwtTest extends TestCase
         $this->assertSame('estudiante', $claims->rol);
         $this->assertObjectNotHasProperty('email', $claims);
         $this->assertStringNotContainsString('nueva@apoyo.test', base64_decode(explode('.', $cookie->getValue())[1]));
+        $this->assertNotNull($usuario->email_verified_at);
     }
 
     public function test_credenciales_invalidas_no_entregan_token(): void
@@ -55,6 +64,31 @@ class AutenticacionJwtTest extends TestCase
         $this->postJson('/api/auth/login', ['email' => 'ana@apoyo.test', 'password' => 'incorrecta'])
             ->assertUnauthorized()
             ->assertJsonMissingPath('token');
+    }
+
+    public function test_la_api_rechaza_codigos_expirados_y_no_permite_reutilizarlos(): void
+    {
+        Mail::fake();
+        $datos = [
+            'name' => 'registro.api',
+            'email' => 'registro@apoyo.test',
+            'password' => 'secreta123',
+            'password_confirmation' => 'secreta123',
+        ];
+        $id = $this->postJson('/api/auth/registro', $datos)
+            ->assertAccepted()->assertJsonMissingPath('token')->json('registro_id');
+        $codigo = Mail::sent(\App\Mail\CodigoRegistro::class)->last()->codigo;
+
+        $this->travel(11)->minutes();
+        $this->postJson('/api/auth/registro/codigo', ['registro_id' => $id, 'codigo' => $codigo])
+            ->assertUnprocessable();
+        $this->assertDatabaseMissing('users', ['email' => $datos['email']]);
+
+        $id = $this->postJson('/api/auth/registro', $datos)->assertAccepted()->json('registro_id');
+        $codigo = Mail::sent(\App\Mail\CodigoRegistro::class)->last()->codigo;
+        $confirmacion = ['registro_id' => $id, 'codigo' => $codigo];
+        $this->postJson('/api/auth/registro/codigo', $confirmacion)->assertCreated()->assertJsonPath('tipo', 'Bearer');
+        $this->postJson('/api/auth/registro/codigo', $confirmacion)->assertUnprocessable();
     }
 
     public function test_la_api_emite_un_bearer_que_identifica_al_usuario(): void

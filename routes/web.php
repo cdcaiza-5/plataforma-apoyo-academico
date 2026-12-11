@@ -38,6 +38,8 @@ Route::get('/archivos/{archivo}/descargar', [ArchivoController::class, 'descarga
 Route::middleware('guest')->group(function () {
     Route::get('/registro', [AutenticacionController::class, 'mostrarRegistro'])->name('registro');
     Route::post('/registro', [AutenticacionController::class, 'registrar'])->middleware('throttle:10,1');
+    Route::get('/registro/codigo', [AutenticacionController::class, 'mostrarCodigo'])->name('registro.codigo');
+    Route::post('/registro/codigo', [AutenticacionController::class, 'confirmarRegistro'])->middleware('throttle:10,1');
     Route::get('/login', [AutenticacionController::class, 'mostrarLogin'])->name('login');
     Route::post('/login', [AutenticacionController::class, 'iniciarSesion'])->middleware('throttle:5,1');
 });

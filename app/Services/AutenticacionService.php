@@ -20,14 +20,14 @@ class AutenticacionService
      * Crea la cuenta de un estudiante (RF-01). La contraseña se guarda con
      * bcrypt gracias al cast "hashed" del modelo (RNF-03).
      */
-    public function registrar(string $nombre, string $email, string $password): User
+    public function registrar(string $nombre, string $email, string $password, Rol $rol = Rol::Estudiante): User
     {
         $usuario = new User([
             'name' => trim($nombre),
             'email' => mb_strtolower(trim($email)),
             'password' => $password,
         ]);
-        $usuario->rol = Rol::Estudiante;
+        $usuario->rol = $rol;
         $usuario->email_verified_at = now();
 
         try {
@@ -41,7 +41,7 @@ class AutenticacionService
                 : new NombreDuplicadoException('una cuenta', $usuario->name);
         }
 
-        Log::channel('autenticacion')->info('Cuenta registrada', ['usuario' => $usuario->id]);
+        Log::channel('autenticacion')->info('Cuenta registrada', ['usuario' => $usuario->id, 'rol' => $rol->value]);
 
         return $usuario;
     }

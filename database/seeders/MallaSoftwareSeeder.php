@@ -3,12 +3,28 @@
 namespace Database\Seeders;
 
 use App\Models\Materia;
-use App\Models\Profesor;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Datos base (también en producción): las 48 materias de la malla de Software
+ * con sus prerrequisitos, y los docentes del directorio. Si la base ya tenía las
+ * materias del catálogo anterior (códigos SOFT-/MATE-/FISI-), conserva sus fichas.
+ */
 class MallaSoftwareSeeder extends Seeder
 {
+    /** Descripción de las asignaturas que ya la tenían en el catálogo anterior. */
+    private const DESCRIPCIONES = [
+        'COMPA0G16' => 'Sistemas distribuidos, WebSockets, servicios, transacciones y despliegue en varios nodos.',
+        'COMPA0H02' => 'Modelo relacional, SQL, normalización, transacciones ACID e índices.',
+        'COMPA0J08' => 'Clases, herencia, polimorfismo, interfaces y principios SOLID.',
+        'COMPA0J09' => 'Listas, pilas, colas, árboles, grafos y análisis de complejidad.',
+        'COMPA0G10' => 'Elicitación, especificación IEEE 830, casos de uso y validación.',
+        'COMPA0I07' => 'Modelo TCP/IP, enrutamiento, servicios de red y seguridad básica.',
+        'EXCTA0501' => 'Estadística descriptiva, distribuciones y pruebas de hipótesis.',
+        'EXCTA0001' => 'Cinemática, dinámica y energía.',
+    ];
+
     public function run(): void
     {
         DB::transaction(function () {
@@ -94,6 +110,8 @@ class MallaSoftwareSeeder extends Seeder
                             $datos['descripcion'] = 'Requisito indicado por la malla: nivelación.';
                         } elseif (str_starts_with($codigo, 'PRAC-')) {
                             $datos['descripcion'] = 'Actividad curricular. El código es una referencia interna del catálogo.';
+                        } elseif (isset(self::DESCRIPCIONES[$codigo])) {
+                            $datos['descripcion'] = self::DESCRIPCIONES[$codigo];
                         }
                         $materia->forceFill($datos)->save();
                         $importadas[$codigo] = $requisitos;
@@ -104,21 +122,6 @@ class MallaSoftwareSeeder extends Seeder
 
             foreach ($importadas as $codigo => $requisitos) {
                 Materia::findOrFail($ids[$codigo])->prerrequisitos()->sync(array_map(fn ($id) => $ids[$id], $requisitos));
-            }
-
-            foreach ([
-                ['Ing. Mauricio Campaña', 'Software', ['COMPA0G07', 'COMPA0G09', 'COMPA0G15', 'COMPA0G21']],
-                ['Ing. Orlen Araujo', 'Software', ['COMPA0J09']],
-                ['Ing. David Villacís', 'Software', ['COMPA0J09']],
-                ['Ing. Edison Lascano', 'Software', ['COMPA0J08']],
-                ['Ing. Tatiana Gualotuña', 'Software', ['COMPA0J08']],
-                ['Ing. Jacobo Mera', 'Ciencias Exactas', ['EXCTA0301', 'EXCTA0303']],
-                ['Ing. Sergio Castillo', 'Ciencias Exactas', ['EXCTA0302', 'EXCTA0001']],
-            ] as [$nombre, $departamento, $codigos]) {
-                $profesor = Profesor::firstOrCreate(['nombre' => $nombre], ['departamento' => $departamento]);
-                if ($profesor->wasRecentlyCreated) {
-                    $profesor->materias()->attach(array_map(fn ($codigo) => $ids[$codigo], $codigos), ['referencia' => true]);
-                }
             }
         });
 

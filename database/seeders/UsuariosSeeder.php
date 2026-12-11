@@ -3,9 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Seeder;
 
-class UsuariosSeeder extends Seeder
+class UsuariosSeeder extends SeederDemostracion
 {
     public function run(): void
     {

@@ -11,13 +11,12 @@ use App\Models\Recurso;
 use App\Models\Reporte;
 use App\Models\Resena;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 
 /**
  * Favoritos del estudiante de demostración y reportes (pendientes y resueltos)
  * para que el panel de moderación tenga datos.
  */
-class ModeracionSeeder extends Seeder
+class ModeracionSeeder extends SeederDemostracion
 {
     public function run(): void
     {

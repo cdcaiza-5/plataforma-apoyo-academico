@@ -16,7 +16,9 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Datos de ejemplo (ficticios). Todas las cuentas usan la contraseña "password".
+     * Datos base (malla y docentes del directorio) en todos los entornos; encima,
+     * los de demostración, salvo con APP_ENV=production. En producción no hay
+     * cuentas: el administrador se crea con «php artisan admin:crear».
      */
     public function run(): void
     {
@@ -26,18 +28,19 @@ class DatabaseSeeder extends Seeder
         }
 
         Model::unguarded(function () {
-            $this->call([
-                UsuariosSeeder::class,
-                CatalogoSeeder::class,
-                RecursosSeeder::class,
-                MallaSoftwareSeeder::class,
-                ResenasSeeder::class,
-                ModeracionSeeder::class,
-            ]);
+            $this->call(MallaSoftwareSeeder::class);
+
+            if (! app()->isProduction()) {
+                $this->call(DemostracionSeeder::class);
+            }
         });
 
         // Los seeders insertan directo (sin ResenaService): se recalculan los promedios al final.
         Profesor::all()->each->recalcularPromedio();
         Materia::all()->each->recalcularPromedio();
+
+        if (app()->isProduction()) {
+            $this->command?->info('Datos base cargados, sin datos de demostración. Crea el administrador con: php artisan admin:crear');
+        }
     }
 }

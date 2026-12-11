@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Materia;
 use App\Models\Resena;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ResenasSeeder;
@@ -17,6 +18,7 @@ class ResenasDemostracionTest extends TestCase
     {
         Storage::fake('local');
         $this->seed(DatabaseSeeder::class);
+        $this->assertFalse(Materia::whereNotNull('semestre')->has('profesores', '<', 2)->exists());
         $ejemplos = Resena::whereNotNull('clave_demo');
         $cantidad = $ejemplos->count();
 

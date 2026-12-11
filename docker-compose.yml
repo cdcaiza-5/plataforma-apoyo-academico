@@ -77,7 +77,7 @@ services:
     volumes:
       - .:/app
     tmpfs:
-      - /app/node_modules:uid=${UID:-1000},gid=${GID:-1000},mode=0755
+      - /app/node_modules:uid=${UID:-1000},gid=${GID:-1000},mode=0755,exec
     command: sh -c "npm ci --no-audit --no-fund && npm run build"
 
 volumes:

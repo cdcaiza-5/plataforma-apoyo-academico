@@ -5,17 +5,17 @@ namespace Database\Seeders;
 use App\Models\Materia;
 use App\Models\Recurso;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 
-class RecursosSeeder extends Seeder
+class RecursosSeeder extends SeederDemostracion
 {
     public function run(): void
     {
         $usuario = fn (string $nombre) => User::where('name', $nombre)->value('id');
-        $materia = fn (string $nombre) => Materia::where('nombre', $nombre)->value('id');
+        // Materias de la malla, por código (las crea MallaSoftwareSeeder).
+        $materia = fn (string $codigo) => Materia::where('codigo', $codigo)->firstOrFail()->id;
 
         $recursos = [
-            ['Aplicaciones Distribuidas', 'estudiante', 'Resumen: transacciones ACID y bloqueos', 'Resumen de clase con ejemplos de DB::transaction, lockForUpdate y el orden de bloqueo para evitar interbloqueos.', 40, [
+            ['COMPA0G16', 'estudiante', 'Resumen: transacciones ACID y bloqueos', 'Resumen de clase con ejemplos de DB::transaction, lockForUpdate y el orden de bloqueo para evitar interbloqueos.', 40, [
                 ['pdf', 'resumen-acid.pdf', 'Transacciones ACID y bloqueos', [
                     'Atomicidad: todo o nada; si algo falla se hace rollback.',
                     'Consistencia: las restricciones (CHECK, UNIQUE, FK) siempre se cumplen.',
@@ -24,7 +24,7 @@ class RecursosSeeder extends Seeder
                     'Regla práctica: bloquear siempre en el mismo orden para evitar deadlocks.',
                 ]],
             ]],
-            ['Aplicaciones Distribuidas', 'mateo.r', 'Guía rápida de WebSockets con Reverb', 'Pasos para levantar Reverb en Docker y escuchar eventos con Laravel Echo.', 25, [
+            ['COMPA0G16', 'mateo.r', 'Guía rápida de WebSockets con Reverb', 'Pasos para levantar Reverb en Docker y escuchar eventos con Laravel Echo.', 25, [
                 ['pdf', 'guia-reverb.pdf', 'WebSockets con Laravel Reverb', [
                     '1. Configurar BROADCAST_CONNECTION=reverb en el archivo .env.',
                     '2. Levantar el nodo: php artisan reverb:start --host=0.0.0.0.',
@@ -38,7 +38,7 @@ class RecursosSeeder extends Seeder
                     [200, 150, 40, 8, [120, 113, 108]], [400, 150, 40, 8, [120, 113, 108]],
                 ]],
             ]],
-            ['Base de Datos', 'valeria_g', 'Ejercicios de normalización resueltos', 'Diez ejercicios de 1FN a 3FN con la solución paso a paso.', 70, [
+            ['COMPA0H02', 'valeria_g', 'Ejercicios de normalización resueltos', 'Diez ejercicios de 1FN a 3FN con la solución paso a paso.', 70, [
                 ['pdf', 'normalizacion-resuelta.pdf', 'Normalización: ejercicios resueltos', [
                     'Ejercicio 1: tabla de pedidos con grupos repetidos (1FN).',
                     'Ejercicio 2: dependencias parciales en clave compuesta (2FN).',
@@ -46,7 +46,7 @@ class RecursosSeeder extends Seeder
                     'Cada ejercicio incluye el diagrama entidad-relación final.',
                 ]],
             ]],
-            ['Cálculo Diferencial e Integral', 'sebas.c', 'Formulario de derivadas e integrales', 'Una hoja con las fórmulas que más se usan en los parciales.', 120, [
+            ['EXCTA0301', 'sebas.c', 'Formulario de derivadas e integrales', 'Una hoja con las fórmulas que más se usan en los parciales.', 120, [
                 ['pdf', 'formulario-calculo.pdf', 'Formulario de Cálculo', [
                     'Derivada de x^n: n·x^(n-1)        Integral de x^n: x^(n+1)/(n+1) + C',
                     'Derivada de sen x: cos x          Integral de cos x: sen x + C',
@@ -55,7 +55,7 @@ class RecursosSeeder extends Seeder
                     'Regla de la cadena: [f(g(x))]\' = f\'(g(x)) · g\'(x)',
                 ]],
             ]],
-            ['Ingeniería de Requisitos', 'camila.v', 'Plantilla de ERS (IEEE 830)', 'Estructura de secciones de la norma con una breve explicación de cada una.', 15, [
+            ['COMPA0G10', 'camila.v', 'Plantilla de ERS (IEEE 830)', 'Estructura de secciones de la norma con una breve explicación de cada una.', 15, [
                 ['pdf', 'estructura-ieee-830.pdf', 'Estructura de una ERS según IEEE 830', [
                     '1. Introducción: propósito, alcance, definiciones, referencias, visión general.',
                     '2. Descripción general: perspectiva, funciones, usuarios, restricciones.',
@@ -63,14 +63,14 @@ class RecursosSeeder extends Seeder
                     'Cada requisito debe ser verificable, no ambiguo y trazable.',
                 ]],
             ]],
-            ['Programación Orientada a Objetos', 'joel.m', 'Diagrama de clases del proyecto de ejemplo', 'Diagrama UML que usamos como referencia para el proyecto del primer parcial.', 95, [
+            ['COMPA0J08', 'joel.m', 'Diagrama de clases del proyecto de ejemplo', 'Diagrama UML que usamos como referencia para el proyecto del primer parcial.', 95, [
                 ['png', 'diagrama-clases.png', 560, 360, [
                     [0, 0, 560, 40, [26, 115, 84]],
                     [40, 80, 180, 110, [224, 242, 254]], [340, 80, 180, 110, [237, 233, 254]], [190, 240, 180, 90, [254, 243, 199]],
                     [220, 130, 120, 6, [120, 113, 108]], [276, 190, 6, 50, [120, 113, 108]],
                 ]],
             ]],
-            ['Estructuras de Datos', 'ana.lu', 'Apuntes de árboles AVL', 'Rotaciones simples y dobles con ejemplos dibujados.', 60, [
+            ['COMPA0J09', 'ana.lu', 'Apuntes de árboles AVL', 'Rotaciones simples y dobles con ejemplos dibujados.', 60, [
                 ['pdf', 'apuntes-avl.pdf', 'Árboles AVL', [
                     'Factor de equilibrio = altura(izq) - altura(der), debe estar en {-1, 0, 1}.',
                     'Rotación simple a la derecha: caso izquierda-izquierda.',
@@ -80,10 +80,10 @@ class RecursosSeeder extends Seeder
             ]],
         ];
 
-        foreach ($recursos as [$nombreMateria, $autor, $titulo, $descripcion, $diasAtras, $archivos]) {
+        foreach ($recursos as [$codigoMateria, $autor, $titulo, $descripcion, $diasAtras, $archivos]) {
             $creado = now()->subDays($diasAtras)->subMinutes(37 * $diasAtras);
             $recurso = Recurso::create([
-                'materia_id' => $materia($nombreMateria),
+                'materia_id' => $materia($codigoMateria),
                 'user_id' => $usuario($autor),
                 'titulo' => $titulo,
                 'descripcion' => $descripcion,

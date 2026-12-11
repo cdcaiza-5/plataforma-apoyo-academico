@@ -6,10 +6,9 @@ use App\Models\Materia;
 use App\Models\Profesor;
 use App\Models\Resena;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class ResenasSeeder extends Seeder
+class ResenasSeeder extends SeederDemostracion
 {
     public function run(): void
     {

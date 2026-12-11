@@ -35,7 +35,9 @@ class MallaSoftwareTest extends TestCase
 
         $this->assertSame('COMPA0G16', $existente->fresh()->codigo);
         $this->assertSame(48, Materia::whereNotNull('semestre')->count());
-        $this->assertFalse(Materia::whereNotNull('semestre')->has('profesores', '<', 2)->exists());
+        // Datos base: docentes del directorio, sin asignaciones inventadas.
+        $this->assertDatabaseCount('profesores', 104);
+        $this->assertDatabaseCount('materia_profesor', 0);
         $this->assertDatabaseHas('profesores', ['nombre' => 'Freddy Mauricio Tapia León']);
         $web = Materia::where('codigo', 'COMPA0G07')->firstOrFail();
         $this->get(route('materias.show', $web))

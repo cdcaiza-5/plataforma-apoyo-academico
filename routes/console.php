@@ -1,12 +1,18 @@
 <?php
 
+use App\Enums\Rol;
+use App\Exceptions\PlataformaException;
+use App\Http\Requests\RegistroRequest;
 use App\Models\Materia;
 use App\Models\Profesor;
+use App\Models\User;
+use App\Services\AutenticacionService;
 use App\Services\JwtService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Validator;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -34,6 +40,48 @@ Artisan::command('jwt:secreto {--force : Reemplaza la clave actual (cierra todas
     file_put_contents($ruta, $contenido);
     $this->info('JWT_SECRET generado en .env');
 })->purpose('Genera la clave para firmar los JWT');
+
+/*
+| Cuenta de administración. En producción no se cargan las cuentas de demostración
+| (todas con contraseña conocida): el administrador se crea aquí, con los mismos
+| requisitos de nombre, correo y contraseña que el registro web.
+*/
+Artisan::command('admin:crear {--si-falta : No hace nada si ya existe un administrador}', function (AutenticacionService $autenticacion) {
+    if ($this->option('si-falta') && User::where('rol', Rol::Administrador)->exists()) {
+        $this->info('Ya existe un administrador; no se crea otro.');
+
+        return 0;
+    }
+
+    $datos = [
+        'name' => trim((string) $this->ask('Nombre de usuario')),
+        'email' => mb_strtolower(trim((string) $this->ask('Correo'))),
+        'password' => (string) $this->secret('Contraseña (mínimo 8 caracteres, con letras y números)'),
+        'password_confirmation' => (string) $this->secret('Repite la contraseña'),
+    ];
+
+    $reglas = new RegistroRequest();
+    $validacion = Validator::make($datos, $reglas->rules(), $reglas->messages());
+    if ($validacion->fails()) {
+        foreach ($validacion->errors()->all() as $error) {
+            $this->error($error);
+        }
+
+        return 1;
+    }
+
+    try {
+        $admin = $autenticacion->registrar($datos['name'], $datos['email'], $datos['password'], Rol::Administrador);
+    } catch (PlataformaException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+
+    $this->info("Administrador «{$admin->name}» creado. Inicia sesión con su correo en /login.");
+
+    return 0;
+})->purpose('Crea una cuenta de administración (para instalaciones sin datos de demostración)');
 
 /*
 | La revocación de un JWT solo importa mientras el token no haya expirado.

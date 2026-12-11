@@ -1,3 +1,12 @@
+# Uso: desplegar.ps1 [-Modo demo|produccion]
+#   demo (por defecto): datos de demostracion, cuentas con contrasena "password" y Mailpit.
+#   produccion: APP_ENV=production, solo datos reales (malla y docentes del directorio)
+#               y una cuenta de administracion propia, creada con php artisan admin:crear.
+param(
+    [ValidateSet('demo', 'produccion')]
+    [string] $Modo = 'demo'
+)
+
 $ErrorActionPreference = 'Stop'
 
 function Invoke-Compose {
@@ -28,7 +37,29 @@ try {
         $config = $config -replace '(?m)^APP_KEY=[^\r\n]*', ('APP_KEY=base64:' + (New-Secret 32))
         $config = $config -replace '(?m)^JWT_SECRET=[^\r\n]*', ('JWT_SECRET=' + (New-Secret 48))
         $config = $config -replace '(?m)^REVERB_APP_SECRET=[^\r\n]*', ('REVERB_APP_SECRET=' + (New-Secret 32))
+        if ($Modo -eq 'produccion') {
+            $config = $config -replace '(?m)^APP_ENV=[^\r\n]*', 'APP_ENV=production'
+            $config = $config -replace '(?m)^APP_DEBUG=[^\r\n]*', 'APP_DEBUG=false'
+        }
         [IO.File]::WriteAllText($envPath, $config)
+    }
+
+    # El modo y el .env deben coincidir: APP_ENV decide si se cargan datos de demostracion.
+    $config = [IO.File]::ReadAllText($envPath)
+    $entorno = [regex]::Match($config, '(?m)^APP_ENV=([^\r\n]*)').Groups[1].Value.Trim().Trim('"').Trim("'")
+    if ($Modo -eq 'produccion' -and $entorno -ne 'production') {
+        throw "Modo produccion con un .env de APP_ENV=$entorno. Pon APP_ENV=production y APP_DEBUG=false en .env, o borra .env para que el script lo cree."
+    }
+    if ($Modo -eq 'demo' -and $entorno -eq 'production') {
+        throw 'El .env es de produccion (APP_ENV=production). Usa -Modo produccion, o un .env local para la demo.'
+    }
+    if ($Modo -eq 'produccion') {
+        if ($config -match '(?m)^APP_URL=\S*localhost') {
+            Write-Warning 'APP_URL apunta a localhost: cambialo por el dominio publico en .env.'
+        }
+        if ($config -match '(?m)^MAIL_HOST=mailpit') {
+            Write-Warning 'MAIL_HOST=mailpit no entrega correos reales: configura un SMTP en .env o nadie podra registrarse.'
+        }
     }
 
     Invoke-Compose build app reverb scheduler
@@ -62,22 +93,32 @@ try {
     } else {
         Invoke-Compose run --rm --no-deps assets
     }
-    Invoke-Compose up -d --wait --wait-timeout 90 db mailpit
+    if ($Modo -eq 'produccion') {
+        Invoke-Compose up -d --wait --wait-timeout 90 db
+    } else {
+        Invoke-Compose up -d --wait --wait-timeout 90 db mailpit
+    }
     Invoke-Compose run --rm --no-deps app php artisan migrate --force
 
-    $demo = @'
-if (app()->environment('local')) {
-    DB::transaction(function () {
-        if (DB::table('users')->doesntExist() && DB::table('profesores')->doesntExist() && DB::table('materias')->doesntExist()) {
-            if (Artisan::call('db:seed', ['--force' => true]) !== 0) {
-                throw new RuntimeException('No se pudieron cargar los datos de demostracion.');
-            }
-            echo Artisan::output();
+    # Solo en una base sin catalogo. DatabaseSeeder carga los datos base siempre y
+    # los de demostracion solo si APP_ENV no es production.
+    $semilla = @'
+DB::transaction(function () {
+    $vacia = DB::table('materias')->doesntExist() && DB::table('profesores')->doesntExist()
+        && (app()->isProduction() || DB::table('users')->doesntExist());
+    if ($vacia) {
+        if (Artisan::call('db:seed', ['--force' => true]) !== 0) {
+            throw new RuntimeException('No se pudieron cargar los datos.');
         }
-    });
-}
+        echo Artisan::output();
+    }
+});
 '@
-    Invoke-Compose run --rm --no-deps app php artisan tinker "--execute=$demo"
+    Invoke-Compose run --rm --no-deps app php artisan tinker "--execute=$semilla"
+    if ($Modo -eq 'produccion') {
+        # Pide nombre, correo y contrasena; no hace nada si ya hay un administrador.
+        Invoke-Compose run --rm --no-deps app php artisan admin:crear --si-falta
+    }
     Invoke-Compose up -d --force-recreate app reverb scheduler
 
     $appUrl = [regex]::Match($config, '(?m)^APP_URL=([^\r\n]+)').Groups[1].Value.Trim().Trim('"').Trim("'")
@@ -96,8 +137,12 @@ if (app()->environment('local')) {
 
     Invoke-Compose ps
     if (-not $ready) { throw "La aplicacion no confirmo su conexion a PostgreSQL en $appUrl/estado" }
-    Write-Host "Aplicacion: $appUrl"
-    Write-Host 'Bandeja de correo local: http://localhost:8025'
+    Write-Host "Aplicacion: $appUrl (modo $Modo)"
+    if ($Modo -eq 'produccion') {
+        Write-Host 'Para un dominio publico sirve public/ con un servidor web de produccion y HTTPS (ver README).'
+    } else {
+        Write-Host 'Bandeja de correo local: http://localhost:8025'
+    }
 } finally {
     Pop-Location
 }

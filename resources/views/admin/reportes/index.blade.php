@@ -4,7 +4,7 @@
 
 @section('contenido')
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        @include('admin.nav', ['titulo' => 'Reportes', 'subtitulo' => 'Revisa el contenido reportado y decide si se conserva o se retira.'])
+        @include('admin.nav', ['titulo' => 'Reportes', 'subtitulo' => 'Revisa los reportes de reseñas, comentarios y mensajes directos.'])
 
         <div class="mt-6 flex flex-wrap gap-2">
             @foreach (\App\Enums\EstadoReporte::cases() as $opcion)

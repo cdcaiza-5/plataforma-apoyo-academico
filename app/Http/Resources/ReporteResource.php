@@ -12,10 +12,10 @@ class ReporteResource extends JsonResource
         return [
             'id' => $this->id,
             'contenido' => [
-                'tipo' => $this->resena_id ? 'resena' : 'comentario',
-                'id' => $this->resena_id ?? $this->comentario_id,
+                'tipo' => substr($this->columnaContenido(), 0, -3),
+                'id' => $this->{$this->columnaContenido()},
                 'texto' => $this->contenido()?->texto,
-                'retirado' => (bool) $this->contenido()?->trashed(),
+                'retirado' => ! $this->mensaje_id && (bool) $this->contenido()?->trashed(),
             ],
             'motivo' => $this->motivo->value,
             'motivo_texto' => $this->motivo->etiqueta(),

@@ -4,11 +4,11 @@
 
 @section('contenido')
     <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        @include('perfil.nav', ['titulo' => 'Mi cuenta', 'subtitulo' => 'Solo tú puedes ver y modificar esta información.'])
+        @include('perfil.nav', ['titulo' => 'Mi cuenta', 'subtitulo' => 'Gestiona tu nombre, tu foto de perfil y la seguridad de tu cuenta.'])
 
         <div class="mt-8 grid gap-6 lg:grid-cols-[18rem_1fr]">
             <aside class="tarjeta h-fit p-6 text-center">
-                <x-avatar :nombre="$usuario->name" tamano="xl" class="mx-auto" />
+                <x-avatar :nombre="$usuario->name" :foto="$usuario->foto_perfil ? route('perfil.foto', $usuario) : null" tamano="xl" class="mx-auto" />
                 <p class="mt-4 text-lg font-semibold text-stone-900">{{ $usuario->name }}</p>
                 <span @class(['insignia mt-1', 'bg-marca-50 text-marca-800' => ! $usuario->esAdministrador(), 'bg-amber-100 text-amber-900' => $usuario->esAdministrador()])>
                     {{ $usuario->rol->etiqueta() }}
@@ -25,7 +25,19 @@
                 </dl>
             </aside>
 
+            @unless ($usuario->bloqueado_en)
             <div class="space-y-6">
+                <section class="tarjeta p-6 sm:p-8">
+                    <h2 class="titulo-seccion">Foto de perfil</h2>
+                    <form method="POST" action="{{ route('perfil.foto.actualizar') }}" enctype="multipart/form-data" class="mt-5 space-y-4">
+                        @csrf
+                        @method('PUT')
+                        <label for="foto" class="etiqueta">Selecciona una imagen JPG, PNG o WebP de hasta 2 MB</label>
+                        <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="campo" required>
+                        <x-error campo="foto" />
+                        <button class="btn-primario">Guardar foto</button>
+                    </form>
+                </section>
                 <section class="tarjeta p-6 sm:p-8">
                     <h2 class="titulo-seccion">Datos de la cuenta</h2>
                     <form method="POST" action="{{ route('perfil.actualizar') }}" class="mt-5 space-y-5">
@@ -75,6 +87,7 @@
                     </form>
                 </section>
             </div>
+            @endunless
         </div>
     </div>
 @endsection

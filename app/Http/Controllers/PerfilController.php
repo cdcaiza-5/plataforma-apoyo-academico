@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Exceptions\PlataformaException;
 use App\Http\Requests\ContrasenaRequest;
 use App\Http\Requests\PerfilRequest;
+use App\Models\User;
+use App\Services\ArchivoService;
 use App\Services\ConsultaService;
 use App\Services\PerfilService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Solo el propietario ve y modifica su cuenta: siempre se usa $request->user(),
@@ -39,6 +42,29 @@ class PerfilController extends Controller
         }
 
         return back()->with('exito', 'Tu nombre de usuario fue actualizado.');
+    }
+
+    public function actualizarFoto(Request $request, PerfilService $servicio)
+    {
+        $datos = $request->validate([
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=4096,max_height=4096'],
+        ]);
+
+        return $servicio->actualizarFoto($request->user(), $datos['foto'])
+            ? back()->with('exito', 'Tu foto de perfil fue actualizada.')
+            : back()->withErrors(['foto' => 'No se pudo guardar la foto. Intenta de nuevo.']);
+    }
+
+    public function foto(User $usuario)
+    {
+        $ruta = $usuario->foto_perfil;
+        $disco = Storage::disk(ArchivoService::DISCO);
+        abort_unless($ruta && $disco->exists($ruta), 404);
+
+        return $disco->response($ruta, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-cache',
+        ]);
     }
 
     public function cambiarContrasena(ContrasenaRequest $request, PerfilService $servicio)

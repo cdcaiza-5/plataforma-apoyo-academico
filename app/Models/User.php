@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 // "rol" no es asignable en masa: nadie puede volverse administrador desde un formulario.
 #[Fillable(['name', 'email', 'password'])]
 // El correo nunca se serializa hacia el público (RNF-04).
-#[Hidden(['password', 'remember_token', 'email', 'tokens_validos_desde'])]
+#[Hidden(['password', 'remember_token', 'email', 'tokens_validos_desde', 'foto_perfil', 'advertencia_moderacion', 'advertido_en', 'bloqueado_en'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -33,6 +33,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'rol' => Rol::class,
             'tokens_validos_desde' => 'datetime',
+            'advertido_en' => 'datetime',
+            'bloqueado_en' => 'datetime',
         ];
     }
 

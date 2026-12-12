@@ -7,6 +7,9 @@
     $esResena = (bool) $reporte->resena_id;
     $resena = $esResena ? $contenido : $contenido?->resena;
     $objetivo = $resena?->objetivo();
+    $esMensaje = (bool) $reporte->mensaje_id;
+    $autor = $contenido?->autor;
+    $puedeSancionar = $autor && ! $autor->esAdministrador() && ! $autor->bloqueado_en;
 @endphp
 
 @section('contenido')
@@ -24,7 +27,7 @@
         <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
             <div class="space-y-6">
                 <section class="tarjeta p-6">
-                    <h2 class="text-xs font-semibold tracking-wide text-stone-500 uppercase">{{ $esResena ? 'Reseña reportada' : 'Comentario reportado' }}</h2>
+                    <h2 class="text-xs font-semibold tracking-wide text-stone-500 uppercase">{{ ucfirst($reporte->tipoContenido()).($esResena ? ' reportada' : ' reportado') }}</h2>
 
                     @if ($contenido)
                         @if ($objetivo)
@@ -52,14 +55,19 @@
                                 @if ($esResena && $contenido->anonima)
                                     <p class="mt-0.5 flex items-center gap-1 text-xs text-stone-500"><x-icono nombre="candado" class="size-3" /> Publicada como anónima: la identidad del autor no se muestra.</p>
                                 @endif
+                                @if ($esMensaje && $contenido->gif)
+                                    <img src="{{ route('admin.reportes.gif', $reporte) }}" alt="GIF del mensaje reportado" loading="lazy" class="mt-3 max-h-60 max-w-full rounded object-contain">
+                                @endif
+                                @if ($contenido->texto !== null)
                                 <blockquote class="mt-3 rounded border-l-4 border-rose-200 bg-stone-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line text-stone-800">{{ $contenido->texto }}</blockquote>
+                                @endif
                                 @if ($esResena && $contenido->archivos->isNotEmpty())
                                     <div class="mt-3">@include('partials.archivos-adjuntos', ['archivos' => $contenido->archivos])</div>
                                 @endif
                             </div>
                         </div>
 
-                        @if ($contenido->trashed())
+                        @if (! $esMensaje && $contenido->trashed())
                             <p class="mt-5 flex items-center gap-2 rounded bg-stone-100 px-4 py-3 text-sm text-stone-600">
                                 <x-icono nombre="ojo-tachado" class="size-4" />
                                 {{ ($esResena ? $contenido->retirada_por_moderacion : $contenido->retirado_por_moderacion) ? 'Este contenido ya fue retirado por moderación.' : 'El autor eliminó este contenido.' }}
@@ -110,15 +118,33 @@
                             @if ($esResena) Retirar una reseña recalcula el promedio de la ficha. @endif
                         </p>
                         <div class="mt-5 grid gap-2">
+                            @if (! $esMensaje)
                             <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" data-confirmar="¿Retirar este contenido? Dejará de ser visible para todos.">
                                 @csrf
                                 <input type="hidden" name="decision" value="{{ \App\Enums\DecisionReporte::Retirado->value }}">
                                 <button class="btn-peligro w-full" @disabled($contenido?->trashed())><x-icono nombre="papelera" class="size-4" /> Retirar contenido</button>
                             </form>
+                            @endif
+                            @if ($puedeSancionar && ! $autor->advertido_en)
+                                <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" class="space-y-2">
+                                    @csrf
+                                    <input type="hidden" name="decision" value="advertido">
+                                    <label for="advertencia" class="etiqueta">Mensaje para el autor</label>
+                                    <textarea id="advertencia" name="advertencia" rows="3" maxlength="500" class="campo" required>{{ old('advertencia') }}</textarea>
+                                    <x-error campo="advertencia" />
+                                    <button class="btn-secundario w-full">Enviar advertencia</button>
+                                </form>
+                            @elseif ($puedeSancionar)
+                                <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" data-confirmar="La cuenta ya recibió una advertencia. ¿Bloquear su acceso?">
+                                    @csrf
+                                    <input type="hidden" name="decision" value="bloqueado">
+                                    <button class="btn-peligro w-full">Bloquear cuenta</button>
+                                </form>
+                            @endif
                             <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}">
                                 @csrf
                                 <input type="hidden" name="decision" value="{{ \App\Enums\DecisionReporte::Conservado->value }}">
-                                <button class="btn-secundario w-full"><x-icono nombre="check" class="size-4" /> Conservar contenido</button>
+                                <button class="btn-secundario w-full"><x-icono nombre="check" class="size-4" /> Ignorar reporte</button>
                             </form>
                         </div>
                     </section>

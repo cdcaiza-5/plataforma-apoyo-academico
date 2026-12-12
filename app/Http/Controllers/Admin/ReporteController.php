@@ -7,8 +7,10 @@ use App\Enums\EstadoReporte;
 use App\Exceptions\PlataformaException;
 use App\Http\Controllers\Controller;
 use App\Models\Reporte;
+use App\Services\ArchivoService;
 use App\Services\ModeracionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ReporteController extends Controller
@@ -17,15 +19,15 @@ class ReporteController extends Controller
     {
         $estado = EstadoReporte::tryFrom((string) $request->query('estado')) ?? EstadoReporte::Pendiente;
 
-        return view('admin.reportes.index', [
+        return response()->view('admin.reportes.index', [
             'estado' => $estado,
             'conteo' => Reporte::selectRaw('estado, count(*) as total')->groupBy('estado')->pluck('total', 'estado'),
-            'reportes' => Reporte::with(['reportante:id,name', 'resolutor:id,name', 'resena.autor:id,name', 'comentario.autor:id,name'])
+            'reportes' => Reporte::with(['reportante:id,name', 'resolutor:id,name', 'resena.autor:id,name', 'comentario.autor:id,name', 'mensaje.autor:id,name'])
                 ->where('estado', $estado)
                 ->when($estado === EstadoReporte::Pendiente, fn ($q) => $q->oldest(), fn ($q) => $q->latest('resuelto_en'))
                 ->paginate(15)
                 ->withQueryString(),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(Reporte $reporte)
@@ -33,19 +35,33 @@ class ReporteController extends Controller
         $reporte->load([
             'reportante:id,name',
             'resolutor:id,name',
-            'resena' => fn ($q) => $q->with(['autor:id,name', 'profesor:id,nombre', 'materia:id,nombre', 'archivos']),
-            'comentario' => fn ($q) => $q->with(['autor:id,name', 'resena' => fn ($r) => $r->withTrashed()->with(['profesor:id,nombre', 'materia:id,nombre'])]),
+            'mensaje.autor',
+            'resena' => fn ($q) => $q->with(['autor', 'profesor:id,nombre', 'materia:id,nombre', 'archivos']),
+            'comentario' => fn ($q) => $q->with(['autor', 'resena' => fn ($r) => $r->withTrashed()->with(['profesor:id,nombre', 'materia:id,nombre'])]),
         ]);
 
-        $columna = $reporte->resena_id ? 'resena_id' : 'comentario_id';
+        $columna = $reporte->columnaContenido();
 
-        return view('admin.reportes.show', [
+        return response()->view('admin.reportes.show', [
             'reporte' => $reporte,
             'otros' => Reporte::with('reportante:id,name')
                 ->where($columna, $reporte->{$columna})
                 ->whereKeyNot($reporte->id)
                 ->latest()
                 ->get(),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function gif(Reporte $reporte)
+    {
+        $ruta = $reporte->mensaje?->gif;
+        $disco = Storage::disk(ArchivoService::DISCO);
+        abort_unless($ruta && $disco->exists($ruta), 404);
+
+        return $disco->response($ruta, 'imagen.gif', [
+            'Content-Type' => 'image/gif',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
@@ -53,10 +69,11 @@ class ReporteController extends Controller
     {
         $datos = $request->validate([
             'decision' => ['required', Rule::enum(DecisionReporte::class)],
+            'advertencia' => ['required_if:decision,advertido', 'nullable', 'string', 'max:500'],
         ]);
 
         try {
-            $cerrados = $servicio->resolver($request->user(), $reporte, DecisionReporte::from($datos['decision']));
+            $cerrados = $servicio->resolver($request->user(), $reporte, DecisionReporte::from($datos['decision']), $datos['advertencia'] ?? null);
         } catch (PlataformaException $e) {
             return back()->with('error', $e->getMessage());
         }

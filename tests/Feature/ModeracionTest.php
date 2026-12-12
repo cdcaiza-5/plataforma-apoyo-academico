@@ -98,6 +98,37 @@ class ModeracionTest extends TestCase
         $this->assertNotSoftDeleted(Resena::find($reporte->resena_id));
     }
 
+    public function test_los_reportes_de_resenas_permiten_advertir_y_luego_bloquear(): void
+    {
+        $admin = User::factory()->administrador()->create();
+        $autor = User::factory()->create();
+        $lector = User::factory()->create();
+        [$primera, $segunda, $tercera] = Resena::factory()->for($autor, 'autor')->count(3)->create();
+
+        foreach ([$primera, $segunda, $tercera] as $resena) {
+            $this->comoUsuario($lector)->post(route('reportes.store'), [
+                'tipo' => 'resena', 'id' => $resena->id, 'motivo' => 'ofensivo',
+            ])->assertSessionHas('exito');
+        }
+
+        $resolver = fn (Resena $resena) => route('admin.reportes.resolver', Reporte::where('resena_id', $resena->id)->firstOrFail());
+        $this->comoUsuario($admin)->get(route('admin.usuarios.index'))->assertOk()->assertSee('Sin novedad');
+        $this->post($resolver($primera), ['decision' => 'bloqueado'])->assertSessionHas('error');
+        $this->post($resolver($primera), [
+            'decision' => 'advertido', 'advertencia' => 'Respeta a los demás usuarios.',
+        ])->assertSessionHas('exito');
+        $this->get(route('admin.usuarios.index'))->assertSee('Advertido')->assertSee('Respeta a los demás usuarios.');
+        $this->comoUsuario($autor)->get(route('perfil'))->assertOk()->assertSee('Respeta a los demás usuarios.');
+
+        $this->comoUsuario($admin)->post($resolver($segunda), ['decision' => 'conservado'])->assertSessionHas('exito');
+        $this->assertNull($autor->fresh()->bloqueado_en);
+        $this->post($resolver($tercera), ['decision' => 'bloqueado'])->assertSessionHas('exito');
+        $this->get(route('admin.usuarios.index'))->assertSee('Bloqueado')->assertSee('Respeta a los demás usuarios.');
+        $this->comoUsuario($autor)->get(route('chat.index'))->assertForbidden();
+        $this->conBearer($autor)->getJson('/api/auth/yo')->assertForbidden();
+        $this->comoUsuario($lector)->get(route('admin.usuarios.index'))->assertForbidden();
+    }
+
     public function test_retirar_un_comentario_lo_oculta_de_la_ficha(): void
     {
         $admin = User::factory()->administrador()->create();

@@ -8,9 +8,14 @@
             <x-icono nombre="flecha-izq" class="size-4" /> Mensajes
         </a>
         <div class="tarjeta mt-4 overflow-hidden">
-            <header class="flex items-center gap-3 border-b border-stone-200 p-4 sm:px-6">
-                <x-avatar :nombre="$otraPersona->name" />
+            <header class="flex flex-wrap items-center gap-3 border-b border-stone-200 p-4 sm:px-6">
+                <x-avatar :nombre="$otraPersona->name" :foto="$otraPersona->foto_perfil ? route('perfil.foto', $otraPersona) : null" />
                 <h1 class="min-w-0 font-serif text-2xl font-semibold wrap-anywhere">{{ $otraPersona->name }}</h1>
+                <form method="POST" action="{{ route('chat.bloqueo', $chat) }}" class="sm:ml-auto">
+                    @csrf
+                    @method($bloqueoPersonal ? 'DELETE' : 'PUT')
+                    <button class="btn-secundario btn-chico">{{ $bloqueoPersonal ? 'Desbloquear contacto' : 'Bloquear contacto' }}</button>
+                </form>
             </header>
 
             @if ($chat->origen !== 'directo')
@@ -59,13 +64,17 @@
                                     <img src="{{ route('chat.gif', [$chat, $mensaje]) }}" alt="GIF compartido" loading="lazy" class="mt-2 max-h-60 max-w-full rounded object-contain">
                                 </details>
                             @endif
+                            @unless ($propio)
+                                @include('partials.reportar', ['tipo' => 'mensaje', 'id' => $mensaje->id])
+                            @endunless
                         </li>
                     @empty
-                        <li class="text-sm text-stone-600">Envía el primer mensaje.</li>
+                        <li class="text-sm text-stone-600">Aún no hay mensajes.</li>
                     @endforelse
                 </ol>
             </section>
 
+            @if ($puedeEnviar)
             <form action="{{ route('chat.enviar', $chat) }}" method="POST" enctype="multipart/form-data" class="grid gap-3 border-t border-stone-200 p-4 sm:p-6">
                 @csrf
                 <label for="texto" class="font-semibold">Mensaje</label>
@@ -80,6 +89,11 @@
                 </div>
                 <x-error campo="gif" />
             </form>
+            @else
+                <p class="border-t border-stone-200 px-4 py-3 text-sm text-stone-600">
+                    {{ $bloqueoPersonal ? 'Bloqueaste a este contacto.' : 'La comunicación con esta cuenta está bloqueada.' }}
+                </p>
+            @endif
         </div>
     </div>
 @endsection

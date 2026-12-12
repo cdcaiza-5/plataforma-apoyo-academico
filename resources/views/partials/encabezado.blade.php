@@ -39,7 +39,7 @@
 
                 <details class="relative" data-desplegable>
                     <summary class="flex items-center gap-2 rounded py-0.5 pr-2 pl-0.5 transition hover:bg-stone-100" aria-label="Menú de cuenta">
-                        <x-avatar :nombre="$usuario->name" tamano="sm" />
+                        <x-avatar :nombre="$usuario->name" :foto="$usuario->foto_perfil ? route('perfil.foto', $usuario) : null" tamano="sm" />
                         <span class="hidden max-w-32 truncate text-sm font-medium text-stone-800 sm:inline">{{ $usuario->name }}</span>
                         <x-icono nombre="abajo" class="hidden size-4 text-stone-500 sm:block" />
                     </summary>

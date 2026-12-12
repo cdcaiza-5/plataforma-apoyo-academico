@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Broadcast;
 // Canal privado de una conversación: el servicio decide quién participa (y registra el intento ajeno).
 Broadcast::channel('chat.{id}', function (User $usuario, string $id): bool {
     $chat = ctype_digit($id) ? Conversacion::find($id) : null;
-    if ($chat === null) {
+    if ($chat === null || $usuario->bloqueado_en !== null) {
         return false;
     }
 

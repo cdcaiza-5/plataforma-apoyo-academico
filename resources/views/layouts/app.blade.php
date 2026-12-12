@@ -25,6 +25,16 @@
 
         <main id="contenido" class="flex-1">
             @include('partials.flash')
+            @if ($cuentaModerada = auth()->user())
+                @if ($cuentaModerada->advertido_en)
+                    <aside class="mx-auto mt-4 max-w-5xl px-4 sm:px-6" aria-label="Moderación de tu cuenta">
+                        <div class="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                            <p class="font-semibold">{{ $cuentaModerada->bloqueado_en ? 'Tu cuenta está bloqueada por moderación' : 'Advertencia de moderación' }}</p>
+                            <p class="mt-1 whitespace-pre-wrap wrap-anywhere">{{ $cuentaModerada->advertencia_moderacion }}</p>
+                        </div>
+                    </aside>
+                @endif
+            @endif
             @yield('contenido')
         </main>
 

@@ -6,9 +6,12 @@ use App\Exceptions\ContrasenaIncorrectaException;
 use App\Exceptions\NombreDuplicadoException;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 /**
  * Datos de la propia cuenta (RF-03). El correo no se modifica en esta versión.
@@ -28,6 +31,36 @@ class PerfilService
         }
 
         Log::channel('autenticacion')->info('Nombre de usuario actualizado', ['usuario' => $usuario->id]);
+    }
+
+    public function actualizarFoto(User $usuario, UploadedFile $foto): bool
+    {
+        $disco = Storage::disk(ArchivoService::DISCO);
+        $ruta = $foto->store('perfiles', ArchivoService::DISCO);
+
+        if ($ruta === false) {
+            return false;
+        }
+
+        try {
+            $anterior = DB::transaction(function () use ($usuario, $ruta) {
+                $cuenta = User::lockForUpdate()->findOrFail($usuario->id);
+                $anterior = $cuenta->foto_perfil;
+                $cuenta->foto_perfil = $ruta;
+                $cuenta->save();
+
+                return $anterior;
+            });
+        } catch (Throwable $e) {
+            $disco->delete($ruta);
+            throw $e;
+        }
+
+        if ($anterior !== null) {
+            $disco->delete($anterior);
+        }
+
+        return true;
     }
 
     /**

@@ -20,7 +20,7 @@
                     <ul class="mt-4 divide-y divide-stone-200">
                         @forelse ($personas as $persona)
                             <li class="flex flex-wrap items-center gap-2 py-3">
-                                <x-avatar :nombre="$persona->name" tamano="sm" />
+                                <x-avatar :nombre="$persona->name" :foto="$persona->foto_perfil ? route('perfil.foto', $persona) : null" tamano="sm" />
                                 <span class="min-w-0 flex-1 wrap-anywhere">{{ $persona->name }}</span>
                                 <form method="POST" action="{{ route('chat.directo', $persona) }}">
                                     @csrf
@@ -40,7 +40,7 @@
                         @php $persona = $chat->interlocutor($usuario); @endphp
                         <li>
                             <a href="{{ route('chat.show', $chat) }}" class="flex items-center gap-3 rounded px-2 py-3 hover:bg-stone-100 hover:no-underline">
-                                <x-avatar :nombre="$persona->name" tamano="sm" />
+                                <x-avatar :nombre="$persona->name" :foto="$persona->foto_perfil ? route('perfil.foto', $persona) : null" tamano="sm" />
                                 <span class="min-w-0 flex-1 wrap-anywhere">
                                     <span class="block font-semibold">{{ $persona->name }}</span>
                                     <span class="block text-sm text-stone-600">{{ $chat->origen === 'directo' ? 'Mensaje directo' : 'Sobre una publicación' }}</span>

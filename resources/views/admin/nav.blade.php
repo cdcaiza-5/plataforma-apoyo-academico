@@ -12,7 +12,7 @@
     @endisset
 </div>
 <nav class="mt-6 flex gap-1 overflow-x-auto border-b border-stone-200" aria-label="Secciones de administración">
-    @foreach ([['admin.panel', 'admin.panel', 'Panel', 'panel'], ['admin.reportes.index', 'admin.reportes.*', 'Reportes', 'bandera'], ['admin.profesores.index', 'admin.profesores.*', 'Profesores', 'usuarios'], ['admin.materias.index', 'admin.materias.*', 'Materias', 'libro']] as [$ruta, $patron, $etiqueta, $icono])
+    @foreach ([['admin.panel', 'admin.panel', 'Panel', 'panel'], ['admin.reportes.index', 'admin.reportes.*', 'Reportes', 'bandera'], ['admin.usuarios.index', 'admin.usuarios.*', 'Usuarios', 'usuario'], ['admin.profesores.index', 'admin.profesores.*', 'Profesores', 'usuarios'], ['admin.materias.index', 'admin.materias.*', 'Materias', 'libro']] as [$ruta, $patron, $etiqueta, $icono])
         <a href="{{ route($ruta) }}" @class([
             '-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition',
             'border-marca-600 text-marca-800' => request()->routeIs($patron),

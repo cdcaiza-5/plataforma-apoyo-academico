@@ -20,10 +20,11 @@ class ChatController extends Controller
         $q = trim($request->validate(['q' => 'nullable|string|max:100'])['q'] ?? '');
         $personas = $q === '' ? collect() : User::query()
             ->whereKeyNot($usuario->id)
+            ->whereNull('bloqueado_en')
             ->whereLike('name', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%')
-            ->orderBy('name')->orderBy('id')->limit(20)->get(['id', 'name']);
+            ->orderBy('name')->orderBy('id')->limit(20)->get(['id', 'name', 'foto_perfil']);
 
-        $chats = Conversacion::with(['primero:id,name', 'segundo:id,name'])
+        $chats = Conversacion::with(['primero:id,name,foto_perfil', 'segundo:id,name,foto_perfil'])
             ->where('participante_a', $usuario->id)->orWhere('participante_b', $usuario->id)
             ->latest('updated_at')->orderByDesc('id')->simplePaginate(20)->withQueryString();
 
@@ -60,8 +61,20 @@ class ChatController extends Controller
         $otraPersona = $chat->interlocutor($usuario);
         $mensajes = $chat->mensajes()->orderByDesc('id')->simplePaginate(30);
 
-        return response()->view('chat.show', compact('chat', 'usuario', 'otraPersona', 'mensajes'))
+        $bloqueoPersonal = $servicio->bloqueoPersonal($usuario, $otraPersona);
+        $puedeEnviar = $servicio->comunicacionDisponible($usuario, $otraPersona);
+
+        return response()->view('chat.show', compact('chat', 'usuario', 'otraPersona', 'mensajes', 'bloqueoPersonal', 'puedeEnviar'))
             ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function cambiarBloqueo(Request $request, Conversacion $chat, ChatService $servicio)
+    {
+        $this->exigirParticipante($servicio, $chat, $request, 'bloquear contacto');
+        $usuario = $request->user();
+        $servicio->cambiarBloqueo($usuario, $chat->interlocutor($usuario), $request->isMethod('PUT'));
+
+        return redirect()->route('chat.show', $chat);
     }
 
     public function enviar(Request $request, Conversacion $chat, ChatService $servicio)

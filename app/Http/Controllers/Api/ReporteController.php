@@ -15,7 +15,7 @@ class ReporteController extends Controller
     public function pendientes()
     {
         return ReporteResource::collection(
-            Reporte::with(['reportante:id,name', 'resena', 'comentario'])
+            Reporte::with(['reportante:id,name', 'resena', 'comentario', 'mensaje'])
                 ->where('estado', EstadoReporte::Pendiente)
                 ->oldest()
                 ->paginate(20)

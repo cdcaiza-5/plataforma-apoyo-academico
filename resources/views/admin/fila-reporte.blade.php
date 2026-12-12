@@ -12,18 +12,18 @@
         <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <span class="font-semibold text-stone-900">{{ $reporte->motivo->etiqueta() }}</span>
             <span class="insignia bg-stone-100 text-stone-600">{{ ucfirst($reporte->tipoContenido()) }}</span>
-            @if ($contenido?->trashed())
+            @if (! $reporte->mensaje_id && $contenido?->trashed())
                 <span class="insignia bg-rose-50 text-rose-700">Ya retirado</span>
             @endif
             @unless ($reporte->estaPendiente())
                 <span @class([
-                    'insignia',
+                    'insignia bg-stone-100 text-stone-700',
                     'bg-rose-50 text-rose-700' => $reporte->decision === \App\Enums\DecisionReporte::Retirado,
                     'bg-marca-50 text-marca-800' => $reporte->decision === \App\Enums\DecisionReporte::Conservado,
                 ])>{{ $reporte->decision->etiqueta() }}</span>
             @endunless
         </p>
-        <p class="mt-1 line-clamp-1 text-sm text-stone-600">«{{ $contenido?->texto }}»</p>
+        <p class="mt-1 line-clamp-1 text-sm text-stone-600">{{ $contenido?->texto ?? ($reporte->mensaje_id && $contenido?->gif ? 'GIF adjunto' : 'Contenido no disponible') }}</p>
         <p class="mt-1 text-xs text-stone-500">
             Reportado por {{ $reporte->reportante->name }} · <x-fecha :valor="$reporte->created_at" />
             @if (! $reporte->estaPendiente() && $reporte->resolutor)

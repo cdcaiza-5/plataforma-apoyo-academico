@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Mensaje;
+use App\Models\Reporte;
 use App\Models\Resena;
 use App\Models\Recurso;
 use App\Models\User;
@@ -46,6 +48,54 @@ class ChatTest extends TestCase
         $urlGif = route('chat.gif', [$mensaje->conversacion_id, $mensaje]);
         $this->comoUsuario($autor)->get($urlGif)->assertOk()->assertHeader('Content-Type', 'image/gif');
         $this->comoUsuario(User::factory()->create())->get($urlGif)->assertNotFound();
+    }
+
+    public function test_solo_el_receptor_puede_reportar_un_mensaje_y_admin_revisa_el_reporte(): void
+    {
+        $autor = User::factory()->create();
+        $lector = User::factory()->create();
+        $admin = User::factory()->administrador()->create();
+        $chat = $this->comoUsuario($autor)->post(route('chat.directo', $lector))->headers->get('Location');
+        $this->post($chat, ['texto' => 'Mensaje privado para revisión'])->assertRedirect($chat);
+        $mensaje = Mensaje::firstOrFail();
+        $datos = ['tipo' => 'mensaje', 'id' => $mensaje->id, 'motivo' => 'ofensivo'];
+
+        $this->post(route('reportes.store'), $datos)->assertSessionHas('error');
+        $this->comoUsuario(User::factory()->create())->post(route('reportes.store'), $datos)->assertSessionHas('error');
+        $this->assertDatabaseCount('reportes', 0);
+
+        $this->comoUsuario($lector)->get($chat)->assertSee('Reportar mensaje', false);
+        $this->post(route('reportes.store'), $datos)->assertSessionHas('exito');
+        $this->post(route('reportes.store'), $datos)->assertSessionHas('error');
+        $reporte = Reporte::firstOrFail();
+
+        $this->get(route('admin.reportes.show', $reporte))->assertForbidden();
+        $this->comoUsuario($admin)->get($chat)->assertNotFound();
+        $this->get(route('admin.reportes.show', $reporte))->assertOk()->assertSee('Mensaje privado para revisión');
+        $this->get(route('admin.reportes.index'))->assertOk();
+        $this->conBearer($admin)->getJson('/api/admin/reportes')->assertOk()
+            ->assertJsonPath('data.0.contenido.tipo', 'mensaje');
+    }
+
+    public function test_el_bloqueo_personal_detiene_envios_en_ambos_sentidos_y_es_reversible(): void
+    {
+        $primero = User::factory()->create();
+        $segundo = User::factory()->create();
+        $chat = $this->comoUsuario($primero)->post(route('chat.directo', $segundo))->headers->get('Location');
+        $id = basename($chat);
+
+        $this->put(route('chat.bloqueo', $id))->assertRedirect($chat);
+        $this->get($chat)->assertSee('Bloqueaste a este contacto.');
+        $this->post($chat, ['texto' => 'Intento del bloqueante'])->assertSessionHas('error');
+        $this->comoUsuario($segundo)->post($chat, ['texto' => 'Intento del bloqueado'])->assertSessionHas('error');
+        $this->post(route('chat.directo', $primero))->assertSessionHas('error');
+        $this->delete(route('chat.bloqueo', $id))->assertRedirect($chat);
+        $this->post($chat, ['texto' => 'El otro usuario sigue bloqueándome'])->assertSessionHas('error');
+        $this->assertDatabaseCount('mensajes', 0);
+
+        $this->comoUsuario($primero)->delete(route('chat.bloqueo', $id))->assertRedirect($chat);
+        $this->comoUsuario($segundo)->post($chat, ['texto' => 'Contacto restablecido'])->assertRedirect($chat);
+        $this->assertDatabaseCount('mensajes', 1);
     }
 
     public function test_no_se_puede_iniciar_chat_desde_una_resena_anonima(): void

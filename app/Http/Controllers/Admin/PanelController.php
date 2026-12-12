@@ -16,7 +16,7 @@ class PanelController extends Controller
 {
     public function index()
     {
-        return view('admin.panel', [
+        return response()->view('admin.panel', [
             'pendientes' => Reporte::where('estado', EstadoReporte::Pendiente)->count(),
             'totales' => [
                 'profesores' => Profesor::count(),
@@ -28,8 +28,8 @@ class PanelController extends Controller
                 'comentarios' => Comentario::count(),
                 'recursos' => Recurso::count(),
             ],
-            'ultimosReportes' => Reporte::with(['reportante:id,name', 'resena', 'comentario'])
+            'ultimosReportes' => Reporte::with(['reportante:id,name', 'resena', 'comentario', 'mensaje'])
                 ->where('estado', EstadoReporte::Pendiente)->oldest()->limit(5)->get(),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 }

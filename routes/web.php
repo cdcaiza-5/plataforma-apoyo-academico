@@ -14,6 +14,7 @@ use App\Http\Controllers\ReaccionController;
 use App\Http\Controllers\RecursoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\ResenaController;
+use App\Http\Middleware\CuentaActiva;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -49,8 +50,8 @@ Route::middleware('guest')->group(function () {
 /*
 | Estudiantes y administradores autenticados (JWT en la cookie).
 */
-Route::middleware('auth')->group(function () {
-    Route::post('/logout', [AutenticacionController::class, 'cerrarSesion'])->name('logout');
+Route::middleware(['auth', CuentaActiva::class])->group(function () {
+    Route::post('/logout', [AutenticacionController::class, 'cerrarSesion'])->withoutMiddleware(CuentaActiva::class)->name('logout');
 
     Route::prefix('mensajes')->name('chat.')->group(function () {
         Route::get('/', [ChatController::class, 'index'])->name('index');
@@ -60,6 +61,7 @@ Route::middleware('auth')->group(function () {
             ->middleware('throttle:30,1')->name('publicacion');
         Route::get('/{chat}', [ChatController::class, 'show'])->whereNumber('chat')->name('show');
         Route::post('/{chat}', [ChatController::class, 'enviar'])->whereNumber('chat')->middleware('throttle:60,1')->name('enviar');
+        Route::match(['put', 'delete'], '/{chat}/bloqueo', [ChatController::class, 'cambiarBloqueo'])->whereNumber('chat')->name('bloqueo');
         Route::get('/{chat}/gif/{mensaje}', [ChatController::class, 'gif'])->whereNumber(['chat', 'mensaje'])->name('gif');
     });
 
@@ -81,8 +83,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/recursos', [RecursoController::class, 'store'])->name('recursos.store');
     Route::delete('/recursos/{recurso}', [RecursoController::class, 'destroy'])->name('recursos.destroy');
 
-    Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil');
+    Route::get('/perfil', [PerfilController::class, 'show'])->withoutMiddleware(CuentaActiva::class)->name('perfil');
     Route::put('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
+    Route::put('/perfil/foto', [PerfilController::class, 'actualizarFoto'])->name('perfil.foto.actualizar');
+    Route::get('/perfiles/{usuario}/foto', [PerfilController::class, 'foto'])->whereNumber('usuario')->withoutMiddleware(CuentaActiva::class)->name('perfil.foto');
     Route::put('/perfil/contrasena', [PerfilController::class, 'cambiarContrasena'])->name('perfil.contrasena');
     Route::get('/perfil/historial', [PerfilController::class, 'historial'])->name('perfil.historial');
     Route::get('/perfil/favoritos', [PerfilController::class, 'favoritos'])->name('perfil.favoritos');
@@ -91,7 +95,7 @@ Route::middleware('auth')->group(function () {
 /*
 | Administración: el middleware "admin" verifica el rol en el servidor.
 */
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', CuentaActiva::class, 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [Admin\PanelController::class, 'index'])->name('panel');
 
     Route::resource('profesores', Admin\ProfesorController::class)
@@ -101,6 +105,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('materias', Admin\MateriaController::class)->except(['show', 'destroy']);
     Route::patch('/materias/{materia}/estado', [Admin\MateriaController::class, 'cambiarEstado'])->name('materias.estado');
 
+    Route::get('/usuarios', [Admin\UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::get('/reportes/{reporte}/gif', [Admin\ReporteController::class, 'gif'])->name('reportes.gif');
     Route::get('/reportes', [Admin\ReporteController::class, 'index'])->name('reportes.index');
     Route::get('/reportes/{reporte}', [Admin\ReporteController::class, 'show'])->name('reportes.show');
     Route::post('/reportes/{reporte}/resolver', [Admin\ReporteController::class, 'resolver'])->name('reportes.resolver');

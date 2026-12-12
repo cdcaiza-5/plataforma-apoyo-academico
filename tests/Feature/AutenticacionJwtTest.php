@@ -15,6 +15,23 @@ class AutenticacionJwtTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_se_puede_cambiar_el_nombre_y_reemplazar_la_foto_de_perfil(): void
+    {
+        $disco = \Illuminate\Support\Facades\Storage::fake('local');
+        $usuario = User::factory()->create();
+        $this->comoUsuario($usuario)->put(route('perfil.actualizar'), ['name' => 'nuevo.nombre'])->assertSessionHas('exito');
+        $this->put(route('perfil.foto.actualizar'), ['foto' => $this->pdfValido('falso.png')])->assertSessionHasErrors('foto');
+        $this->put(route('perfil.foto.actualizar'), ['foto' => $this->pngValido()])->assertSessionHas('exito');
+        $anterior = $usuario->fresh()->foto_perfil;
+        $disco->assertExists($anterior);
+
+        $this->put(route('perfil.foto.actualizar'), ['foto' => $this->pngValido('nueva.png')])->assertSessionHas('exito');
+        $disco->assertMissing($anterior);
+        $disco->assertExists($usuario->fresh()->foto_perfil);
+        $this->get(route('perfil'))->assertOk()->assertSee('nuevo.nombre')->assertSee(route('perfil.foto', $usuario));
+        $this->get(route('perfil.foto', $usuario))->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
+
     public function test_el_registro_crea_un_estudiante_y_entrega_el_jwt_en_cookie_httponly(): void
     {
         Mail::fake();

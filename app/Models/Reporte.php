@@ -43,6 +43,20 @@ class Reporte extends Model
         return $this->belongsTo(Comentario::class)->withTrashed();
     }
 
+    public function mensaje(): BelongsTo
+    {
+        return $this->belongsTo(Mensaje::class);
+    }
+
+    public function columnaContenido(): string
+    {
+        return match (true) {
+            $this->resena_id !== null => 'resena_id',
+            $this->comentario_id !== null => 'comentario_id',
+            default => 'mensaje_id',
+        };
+    }
+
     public function resolutor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resuelto_por');
@@ -50,12 +64,16 @@ class Reporte extends Model
 
     public function tipoContenido(): string
     {
-        return $this->resena_id ? 'reseña' : 'comentario';
+        return match ($this->columnaContenido()) {
+            'resena_id' => 'reseña',
+            'comentario_id' => 'comentario',
+            'mensaje_id' => 'mensaje',
+        };
     }
 
-    public function contenido(): Resena|Comentario|null
+    public function contenido(): Resena|Comentario|Mensaje|null
     {
-        return $this->resena_id ? $this->resena : $this->comentario;
+        return $this->{substr($this->columnaContenido(), 0, -3)};
     }
 
     public function estaPendiente(): bool

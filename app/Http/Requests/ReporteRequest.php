@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\MotivoReporte;
+use App\Services\ReporteService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class ReporteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tipo' => ['required', 'in:resena,comentario'],
+            'tipo' => ['required', Rule::in(ReporteService::TIPOS)],
             'id' => ['required', 'integer', 'min:1'],
             'motivo' => ['required', Rule::enum(MotivoReporte::class)],
             'detalle' => ['nullable', 'string', 'max:500'],

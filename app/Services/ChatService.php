@@ -101,6 +101,7 @@ class ChatService
 
         try {
             $mensaje = DB::transaction(function () use ($chat, $usuario, $texto, $ruta) {
+                $this->exigirComunicacion($usuario->id, $chat->interlocutor($usuario)->id);
                 // Serializa los envíos para mantener el orden de la conversación.
                 Conversacion::lockForUpdate()->findOrFail($chat->id);
                 $mensaje = $chat->mensajes()->create(['autor_id' => $usuario->id, 'texto' => $texto, 'gif' => $ruta]);
@@ -128,6 +129,51 @@ class ChatService
         return $mensaje;
     }
 
+    public function bloqueoPersonal(User $usuario, User $otraPersona): bool
+    {
+        return DB::table('bloqueos_chat')->where([
+            'bloqueante_id' => $usuario->id,
+            'bloqueado_id' => $otraPersona->id,
+        ])->exists();
+    }
+
+    public function cambiarBloqueo(User $usuario, User $otraPersona, bool $bloquear): void
+    {
+        DB::transaction(function () use ($usuario, $otraPersona, $bloquear) {
+            $this->bloquearParticipantes($usuario->id, $otraPersona->id);
+            $par = ['bloqueante_id' => $usuario->id, 'bloqueado_id' => $otraPersona->id];
+
+            if ($bloquear) {
+                DB::table('bloqueos_chat')->insertOrIgnore($par);
+            } else {
+                DB::table('bloqueos_chat')->where($par)->delete();
+            }
+        });
+    }
+
+    public function comunicacionDisponible(User $usuario, User $otraPersona): bool
+    {
+        return $usuario->bloqueado_en === null
+            && $otraPersona->bloqueado_en === null
+            && ! $this->bloqueoPersonal($usuario, $otraPersona)
+            && ! $this->bloqueoPersonal($otraPersona, $usuario);
+    }
+
+    private function bloquearParticipantes(int $primero, int $segundo)
+    {
+        return User::whereKey([$primero, $segundo])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+    }
+
+    private function exigirComunicacion(int $usuario, int $destinatario): void
+    {
+        $personas = $this->bloquearParticipantes($usuario, $destinatario);
+
+        if (! isset($personas[$usuario], $personas[$destinatario])
+            || ! $this->comunicacionDisponible($personas[$usuario], $personas[$destinatario])) {
+            throw new AccionNoPermitidaException('La comunicación con esta cuenta está bloqueada');
+        }
+    }
+
     private function conversacion(User $usuario, int $destinatario, ?string $tipo = null, ?int $publicacion = null): Conversacion
     {
         $origen = $tipo === null ? 'directo' : "$tipo:$publicacion";
@@ -141,14 +187,18 @@ class ChatService
             throw new AccionNoPermitidaException('No puedes iniciar una conversación contigo mismo');
         }
 
-        return Conversacion::firstOrCreate([
-            'participante_a' => min($usuario->id, $destinatario),
-            'participante_b' => max($usuario->id, $destinatario),
-            'origen' => $origen,
-        ], [
-            'resena_id' => $tipo === 'resena' ? $publicacion : null,
-            'recurso_id' => $tipo === 'recurso' ? $publicacion : null,
-        ]);
+        return DB::transaction(function () use ($usuario, $destinatario, $origen, $tipo, $publicacion) {
+            $this->exigirComunicacion($usuario->id, $destinatario);
+
+            return Conversacion::firstOrCreate([
+                'participante_a' => min($usuario->id, $destinatario),
+                'participante_b' => max($usuario->id, $destinatario),
+                'origen' => $origen,
+            ], [
+                'resena_id' => $tipo === 'resena' ? $publicacion : null,
+                'recurso_id' => $tipo === 'recurso' ? $publicacion : null,
+            ]);
+        });
     }
 
     private function registrarInicio(Conversacion $chat, User $usuario): void

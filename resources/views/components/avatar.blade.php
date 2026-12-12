@@ -1,4 +1,4 @@
-@props(['nombre' => '', 'anonimo' => false, 'tamano' => 'md'])
+@props(['nombre' => '', 'anonimo' => false, 'tamano' => 'md', 'foto' => null])
 
 @php
     $medidas = ['sm' => 'size-7 text-xs', 'md' => 'size-9 text-sm', 'lg' => 'size-12 text-lg', 'xl' => 'size-14 text-xl'][$tamano] ?? 'size-9 text-sm';
@@ -13,6 +13,8 @@
         title="Estudiante anónimo">
         <x-icono nombre="ojo-tachado" class="size-1/2" />
     </span>
+@elseif ($foto)
+    <img src="{{ $foto }}" alt="" loading="lazy" {{ $attributes->merge(['class' => "$base border-stone-200 object-cover"]) }}>
 @else
     <span {{ $attributes->merge(['class' => "$base border-stone-200 bg-stone-100 text-stone-700"]) }}
         aria-hidden="true">{{ $iniciales }}</span>

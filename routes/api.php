@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CatalogoController;
 use App\Http\Controllers\Api\InteraccionController;
 use App\Http\Controllers\Api\ReporteController;
 use App\Http\Controllers\Api\ResenaController;
+use App\Http\Middleware\CuentaActiva;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,9 +25,9 @@ Route::get('/materias/{materia}', [CatalogoController::class, 'materia']);
 Route::get('/materias/{materia}/resenas', [CatalogoController::class, 'resenasMateria']);
 Route::get('/materias/{materia}/recursos', [CatalogoController::class, 'recursos']);
 
-Route::middleware('auth:api')->group(function () {
+Route::middleware(['auth:api', CuentaActiva::class])->group(function () {
     Route::get('/auth/yo', [AutenticacionController::class, 'yo']);
-    Route::post('/auth/logout', [AutenticacionController::class, 'cerrarSesion']);
+    Route::post('/auth/logout', [AutenticacionController::class, 'cerrarSesion'])->withoutMiddleware(CuentaActiva::class);
 
     Route::post('/resenas', [ResenaController::class, 'store']);
     Route::put('/resenas/{resena}', [ResenaController::class, 'update']);

@@ -13,33 +13,35 @@
         @include('partials.cabecera-ficha', ['elemento' => $profesor])
 
         <section class="pt-6" aria-labelledby="titulo-resenas">
-            @if ($materiasResenadas->isNotEmpty())
-                <form method="GET" class="mb-4 flex flex-wrap items-end gap-2">
-                    <input type="hidden" name="orden" value="{{ $orden->value }}">
-                    <label class="min-w-0">
-                        <span class="etiqueta">Filtrar reseñas por materia</span>
-                        <select class="campo" name="materia">
-                            <option value="">Todas las materias</option>
-                            @foreach ($materiasResenadas as $asignatura)
-                                <option value="{{ $asignatura->id }}" @selected($materiaFiltro === $asignatura->id)>{{ $asignatura->nombre }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <button class="btn-secundario">Filtrar</button>
-                </form>
-            @endif
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
                 <h2 id="titulo-resenas" class="titulo-seccion">Reseñas <span class="font-sans text-base font-normal text-stone-400">({{ $resenas->total() }})</span></h2>
-                @if ($resenas->total() > 1)
-                    @include('partials.orden', ['orden' => $orden, 'extra' => ['materia' => $materiaFiltro]])
-                @endif
+                <div class="flex flex-wrap items-center gap-2">
+                    @if ($materiasResenadas->isNotEmpty())
+                        <form method="GET" class="flex items-center gap-2">
+                            <input type="hidden" name="orden" value="{{ $orden->value }}">
+                            <label>
+                                <span class="sr-only">Ver reseñas de una materia</span>
+                                <select class="campo w-auto max-w-[16rem] py-1.5 pr-8" name="materia" onchange="this.form.submit()">
+                                    <option value="">Todas las materias</option>
+                                    @foreach ($materiasResenadas as $asignatura)
+                                        <option value="{{ $asignatura->id }}" @selected($materiaFiltro === $asignatura->id)>{{ $asignatura->nombre }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <noscript><button class="btn-secundario btn-chico">Filtrar</button></noscript>
+                        </form>
+                    @endif
+                    @if ($resenas->total() > 1)
+                        @include('partials.orden', ['orden' => $orden, 'extra' => ['materia' => $materiaFiltro]])
+                    @endif
+                </div>
             </div>
 
             <div>
                 @include('partials.novedades')
 
                 @forelse ($resenas as $resena)
-                    @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas])
+                    @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas, 'ficha' => 'profesor'])
                 @empty
                     <x-vacio icono="estrella" titulo="Este profesor todavía no tiene reseñas" class="mt-6">
                         @if ($profesor->activo && ! auth()->user()?->estaBloqueado())

@@ -2,6 +2,8 @@
     $usuario = auth()->user();
     // Una cuenta bloqueada conserva Mi cuenta y Cerrar sesión; el resto lo rechazaría CuentaActiva.
     $activo = $usuario && ! $usuario->estaBloqueado();
+    // La portada ya tiene su propio buscador.
+    $conBuscador = ! request()->routeIs('inicio');
 @endphp
 
 <header class="sticky top-0 z-30 border-b border-stone-200 bg-white">
@@ -18,10 +20,9 @@
                 @class(['border-b-2 py-2 text-sm font-medium transition', 'border-marca-600 text-stone-900' => request()->routeIs('profesores.*'), 'border-transparent text-stone-500 hover:text-stone-800' => ! request()->routeIs('profesores.*')])>Profesores</a>
             <a href="{{ route('materias.index') }}"
                 @class(['border-b-2 py-2 text-sm font-medium transition', 'border-marca-600 text-stone-900' => request()->routeIs('materias.*'), 'border-transparent text-stone-500 hover:text-stone-800' => ! request()->routeIs('materias.*')])>Materias</a>
-            <a href="{{ route('materias.malla') }}"
-                @class(['border-b-2 py-2 text-sm font-medium transition', 'border-marca-600 text-stone-900' => request()->routeIs('materias.malla'), 'border-transparent text-stone-500 hover:text-stone-800' => ! request()->routeIs('materias.malla')])>Malla</a>
         </nav>
 
+        @if ($conBuscador)
         <form action="{{ route('buscar') }}" method="GET" class="ml-auto hidden w-full max-w-70 lg:block" role="search">
             <label class="relative block">
                 <span class="sr-only">Buscar profesores o materias</span>
@@ -30,8 +31,9 @@
                     class="campo py-2 pr-3 pl-9">
             </label>
         </form>
+        @endif
 
-        <div class="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+        <div @class(['ml-auto flex shrink-0 items-center gap-2', 'lg:ml-0' => $conBuscador])>
             @auth
                 @if ($activo)
                 <a href="{{ route('chat.index') }}" class="btn-secundario px-2.5" aria-label="Mensajes" @if (request()->routeIs('chat.*')) aria-current="true" @endif>
@@ -108,7 +110,6 @@
         <nav class="mb-3 grid" aria-label="Móvil">
             <a href="{{ route('profesores.index') }}" class="border-b border-stone-200 py-2 text-sm font-medium text-stone-800 hover:text-marca-700 hover:no-underline">Profesores</a>
             <a href="{{ route('materias.index') }}" class="border-b border-stone-200 py-2 text-sm font-medium text-stone-800 hover:text-marca-700 hover:no-underline">Materias</a>
-            <a href="{{ route('materias.malla') }}" class="border-b border-stone-200 py-2 text-sm font-medium text-stone-800 hover:text-marca-700 hover:no-underline">Malla de Software</a>
         </nav>
         <div class="flex flex-wrap items-center gap-2">
             @auth

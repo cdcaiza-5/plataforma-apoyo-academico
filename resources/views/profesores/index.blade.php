@@ -5,10 +5,7 @@
 @section('contenido')
     <div class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <header class="flex flex-col gap-5 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <h1 class="titulo-pagina">Profesores</h1>
-                <p class="mt-1 text-stone-500">Fichas, calificaciones y recursos compartidos por docente.</p>
-            </div>
+            <h1 class="titulo-pagina">Profesores</h1>
             <form method="GET" class="w-full sm:w-90" role="search">
                 <label class="relative block">
                     <span class="sr-only">Filtrar por nombre</span>

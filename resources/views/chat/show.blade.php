@@ -83,15 +83,19 @@
             </section>
 
             @if ($puedeEnviar)
-            <form action="{{ route('chat.enviar', $chat) }}" method="POST" enctype="multipart/form-data" class="grid gap-3 border-t border-stone-200 p-4 sm:p-6">
+            <form action="{{ route('chat.enviar', $chat) }}" method="POST" enctype="multipart/form-data" class="grid gap-3 border-t border-stone-200 p-4 sm:p-6"
+                data-archivos data-extensiones="pdf,jpg,jpeg,png,webp,gif">
                 @csrf
-                <label for="texto" class="font-semibold">Mensaje</label>
-                <textarea name="texto" id="texto" rows="3" maxlength="2000" class="campo">{{ old('texto') }}</textarea>
+                <label for="texto" class="sr-only">Mensaje</label>
+                <textarea name="texto" id="texto" rows="2" maxlength="2000" class="campo" placeholder="Escribe un mensaje…">{{ old('texto') }}</textarea>
                 <x-error campo="texto" />
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                    <label class="block min-w-0 max-w-full text-sm text-stone-700">
-                        Adjuntar fotos o archivos (hasta 5, de 10 MB cada uno)
-                        <input type="file" name="archivos[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif" class="mt-1 block max-w-full text-sm file:mr-2 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:font-semibold">
+                {{-- app.js lista aquí los archivos elegidos y marca los que no se aceptan. --}}
+                <ul data-lista class="grid gap-1.5 empty:hidden"></ul>
+                <div class="flex items-center justify-between gap-3">
+                    <label class="btn-fantasma btn-chico cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca-500"
+                        title="Fotos, PDF o GIF: hasta 5 archivos de 10 MB">
+                        <x-icono nombre="clip" class="size-4" /> Adjuntar
+                        <input type="file" name="archivos[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif" class="sr-only">
                     </label>
                     <button class="btn-primario">Enviar</button>
                 </div>

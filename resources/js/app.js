@@ -70,6 +70,7 @@ export function actualizarReacciones(resenaId, conteos, mia) {
 
         if (contador && conteos && tipo in conteos) {
             contador.textContent = conteos[tipo];
+            contador.hidden = !conteos[tipo];
         }
 
         // "mia" solo llega en la respuesta propia; los eventos de otros no cambian mi selección.
@@ -159,13 +160,15 @@ function archivos() {
     document.querySelectorAll('[data-archivos]').forEach((zona) => {
         const entrada = zona.querySelector('input[type="file"]');
         const lista = zona.querySelector('[data-lista]');
+        // El chat admite además WebP y GIF (data-extensiones).
+        const permitidas = zona.dataset.extensiones?.split(',') ?? EXTENSIONES;
 
         const mostrar = () => {
             lista.replaceChildren();
 
             [...entrada.files].forEach((archivo) => {
                 const extension = archivo.name.split('.').pop().toLowerCase();
-                const problema = !EXTENSIONES.includes(extension)
+                const problema = !permitidas.includes(extension)
                     ? 'formato no permitido'
                     : archivo.size > MAXIMO
                       ? 'supera 10 MB'
@@ -191,7 +194,9 @@ function archivos() {
 
         entrada.addEventListener('change', mostrar);
 
-        const caja = zona.querySelector('[data-zona]') ?? zona;
+        // Solo la zona de arrastre (data-zona) se resalta: el botón «Adjuntar» del chat no recibe archivos soltados.
+        const caja = zona.querySelector('[data-zona]');
+        if (!caja) return;
         ['dragenter', 'dragover'].forEach((tipo) =>
             caja.addEventListener(tipo, () => caja.classList.add('border-marca-500', 'bg-marca-50')),
         );
@@ -311,8 +316,9 @@ function agregarComentario({ resenaId, comentarioId, autor, texto, anonimo }) {
     if (document.body.dataset.presencia && !anonimo) {
         const estado = document.createElement('span');
         estado.dataset.presenciaComentario = comentarioId;
-        estado.className = 'font-medium text-stone-500';
-        estado.textContent = '● Offline';
+        estado.className = 'font-medium text-marca-700';
+        estado.textContent = '● En línea';
+        estado.hidden = true;
         cabecera.append(estado);
     }
 
@@ -329,7 +335,11 @@ function agregarComentario({ resenaId, comentarioId, autor, texto, anonimo }) {
     if (!anonimo) document.dispatchEvent(new Event('comentario:publicado'));
 
     const contador = document.querySelector(`[data-total-comentarios="${resenaId}"]`);
-    if (contador) contador.textContent = Number(contador.textContent) + 1;
+    if (contador) {
+        const total = Number(contador.dataset.total) + 1;
+        contador.dataset.total = total;
+        contador.textContent = total === 1 ? '1 comentario' : `${total} comentarios`;
+    }
 }
 
 function presencia() {
@@ -360,10 +370,7 @@ function presencia() {
                 datos.en_linea.forEach((id) => conectados.add(String(id)));
             }
             indicadores.forEach((indicador) => {
-                const enLinea = conectados.has(indicador.dataset.presenciaComentario);
-                indicador.classList.toggle('text-marca-700', enLinea);
-                indicador.classList.toggle('text-stone-500', !enLinea);
-                indicador.textContent = enLinea ? '● En línea' : '● Offline';
+                indicador.hidden = !conectados.has(indicador.dataset.presenciaComentario);
             });
 
             const directorio = document.querySelector('[data-directorio-presencia]');

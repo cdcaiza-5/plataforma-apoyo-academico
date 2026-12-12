@@ -71,12 +71,12 @@ class PresenciaTest extends TestCase
             ->assertSee('Comentario de prueba anónimo')->assertDontSee($autor->name)
             ->assertDontSee('data-presencia-comentario="'.$anonimo->id.'"', false);
         $desconectado = Comentario::factory()->create(['resena_id' => $publico->resena_id]);
-        $this->get(route('resenas.show', $publico->resena_id))
-            ->assertSee('data-presencia-comentario="'.$publico->id.'" class="font-medium text-marca-700">● En línea', false)
-            ->assertSee('data-presencia-comentario="'.$desconectado->id.'" class="font-medium text-stone-500">● Offline', false);
-        $this->get($publico->resena->objetivo()->urlFicha())
-            ->assertSee('data-presencia-comentario="'.$publico->id.'" class="font-medium text-marca-700">● En línea', false)
-            ->assertSee('data-presencia-comentario="'.$desconectado->id.'" class="font-medium text-stone-500">● Offline', false);
+        // Solo se anuncia quien está en línea; el indicador de los demás queda oculto para actualizarlo al vuelo.
+        foreach ([route('resenas.show', $publico->resena_id), $publico->resena->objetivo()->urlFicha()] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('/data-presencia-comentario="'.$publico->id.'" class="[^"]+"\s*>● En línea/u', $html);
+            $this->assertMatchesRegularExpression('/data-presencia-comentario="'.$desconectado->id.'" class="[^"]+"\s+hidden\s*>/', $html);
+        }
         $this->postJson(route('presencia.actualizar'), ['comentarios' => [$anonimo->id, $publico->id]])
             ->assertExactJson(['en_linea' => [$publico->id]]);
 

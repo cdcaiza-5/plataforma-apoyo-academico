@@ -14,14 +14,14 @@
                 <label for="objetivo" class="etiqueta">¿Qué quieres reseñar?</label>
                 <select id="objetivo" name="objetivo" required @class(['campo', 'campo-error' => $errors->has('tipo') || $errors->has('objetivo_id')])>
                     <option value="" disabled @selected(! $preseleccion)>Selecciona un profesor o una materia…</option>
-                    <optgroup label="Solo profesor">
+                    <optgroup label="Profesores">
                         @foreach ($profesores as $profesor)
                             <option value="profesor-{{ $profesor->id }}" @selected($preseleccion === 'profesor-'.$profesor->id)>
                                 {{ $profesor->nombre }}{{ $profesor->departamento ? ' — '.$profesor->departamento : '' }}
                             </option>
                         @endforeach
                     </optgroup>
-                    <optgroup label="Materia con o sin profesor">
+                    <optgroup label="Materias">
                         @foreach ($materias as $materia)
                             <option value="materia-{{ $materia->id }}" @selected($preseleccion === 'materia-'.$materia->id)>
                                 {{ $materia->nombre }}{{ $materia->codigo ? ' ('.$materia->codigo.')' : '' }}
@@ -29,7 +29,6 @@
                         @endforeach
                     </optgroup>
                 </select>
-                <p class="ayuda">Selecciona un profesor para reseñarlo en general. Si eliges una materia, puedes reseñarla sola o indicar quién la dictó.</p>
                 <x-error campo="tipo" />
                 <x-error campo="objetivo_id" />
             </div>
@@ -72,7 +71,7 @@
                 <span>
                     <span class="flex items-center gap-1.5 text-sm font-semibold text-stone-900"><x-icono nombre="ojo-tachado" class="size-4" /> Publicar como anónimo</span>
                     <span class="mt-0.5 block text-xs text-stone-500">
-                        Se mostrará «Estudiante anónimo» en lugar de tu nombre. Podrás editarla o eliminarla igual, y los administradores podrán moderarla.
+                        Aparecerás como «Estudiante anónimo». Administración solo ve tu cuenta si alguien la reporta.
                     </span>
                 </span>
             </label>

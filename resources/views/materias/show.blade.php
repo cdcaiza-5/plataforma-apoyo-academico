@@ -33,27 +33,26 @@
 
         <section class="pt-6">
             @if ($pestana === 'resenas')
-                @if ($materia->activo && $resenas->total() > 0 && ! auth()->user()?->estaBloqueado())
-                    <a href="{{ route('resenas.create', ['materia' => $materia->id, 'docente' => $docente]) }}" class="btn-primario mb-4">Reseñar esta materia</a>
-                @endif
-                @if ($materia->profesores->isNotEmpty())
-                    <form method="GET" class="mb-4 flex flex-wrap items-end gap-2">
-                        <input type="hidden" name="orden" value="{{ $orden->value }}">
-                        <label class="min-w-0">
-                            <span class="etiqueta">Filtrar reseñas por profesor</span>
-                            <select class="campo" name="profesor">
-                                <option value="">Todos los profesores</option>
-                                @foreach ($materia->profesores as $profesor)
-                                    <option value="{{ $profesor->id }}" @selected($docente === $profesor->id)>{{ $profesor->nombre }}</option>
-                                @endforeach
-                            </select>
-                        </label>
-                        <button class="btn-secundario">Filtrar</button>
-                    </form>
-                @endif
-                @if ($resenas->total() > 1)
-                    <div class="mb-4 flex justify-end">
-                        @include('partials.orden', ['orden' => $orden, 'extra' => ['pestana' => 'resenas', 'profesor' => $docente]])
+                @if ($materia->profesores->isNotEmpty() || $resenas->total() > 1)
+                    <div class="mb-4 flex flex-wrap items-center justify-end gap-2">
+                        @if ($materia->profesores->isNotEmpty())
+                            <form method="GET" class="flex items-center gap-2">
+                                <input type="hidden" name="orden" value="{{ $orden->value }}">
+                                <label>
+                                    <span class="sr-only">Ver reseñas con un profesor</span>
+                                    <select class="campo w-auto max-w-[16rem] py-1.5 pr-8" name="profesor" onchange="this.form.submit()">
+                                        <option value="">Todos los profesores</option>
+                                        @foreach ($materia->profesores as $profesor)
+                                            <option value="{{ $profesor->id }}" @selected($docente === $profesor->id)>{{ $profesor->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <noscript><button class="btn-secundario btn-chico">Filtrar</button></noscript>
+                            </form>
+                        @endif
+                        @if ($resenas->total() > 1)
+                            @include('partials.orden', ['orden' => $orden, 'extra' => ['pestana' => 'resenas', 'profesor' => $docente]])
+                        @endif
                     </div>
                 @endif
 
@@ -61,7 +60,7 @@
                     @include('partials.novedades')
 
                     @forelse ($resenas as $resena)
-                        @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas])
+                        @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas, 'ficha' => 'materia'])
                     @empty
                         <x-vacio icono="estrella" :titulo="$docente ? 'Aún no hay reseñas con este profesor' : 'Esta materia todavía no tiene reseñas'" class="mt-6">
                             @if ($materia->activo && ! auth()->user()?->estaBloqueado())

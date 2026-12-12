@@ -185,7 +185,8 @@
                             </fieldset>
 
                             @if ($puedeSancionar)
-                                <fieldset>
+                                {{-- La duración y el motivo solo se muestran cuando hay sanción (CSS :has, sin JavaScript). --}}
+                                <fieldset class="group/sancion">
                                     <legend class="etiqueta">Cuenta del autor</legend>
                                     <div class="grid gap-1.5 text-sm text-stone-800">
                                         <label class="flex items-center gap-2">
@@ -202,18 +203,22 @@
                                         </label>
                                     </div>
 
-                                    <label for="duracion" class="etiqueta mt-4">Duración del bloqueo</label>
-                                    <select id="duracion" name="duracion" class="campo">
-                                        @foreach (\App\Enums\DuracionBloqueo::cases() as $opcion)
-                                            <option value="{{ $opcion->value }}" @selected(old('duracion', \App\Enums\DuracionBloqueo::Semana->value) === $opcion->value)>{{ $opcion->etiqueta() }}</option>
-                                        @endforeach
-                                    </select>
-                                    <x-error campo="duracion" />
+                                    <div class="hidden group-has-[[value=bloqueo]:checked]/sancion:block">
+                                        <label for="duracion" class="etiqueta mt-4">Duración del bloqueo</label>
+                                        <select id="duracion" name="duracion" class="campo">
+                                            @foreach (\App\Enums\DuracionBloqueo::cases() as $opcion)
+                                                <option value="{{ $opcion->value }}" @selected(old('duracion', \App\Enums\DuracionBloqueo::Semana->value) === $opcion->value)>{{ $opcion->etiqueta() }}</option>
+                                            @endforeach
+                                        </select>
+                                        <x-error campo="duracion" />
+                                    </div>
 
-                                    <label for="motivo" class="etiqueta mt-4">Motivo para el autor</label>
-                                    <textarea id="motivo" name="motivo" rows="3" maxlength="500" class="campo">{{ old('motivo') }}</textarea>
-                                    <p class="mt-1 text-xs text-stone-500">Obligatorio si hay sanción. El autor lo verá en su cuenta.</p>
-                                    <x-error campo="motivo" />
+                                    <div class="hidden group-has-[[value=advertencia]:checked]/sancion:block group-has-[[value=bloqueo]:checked]/sancion:block">
+                                        <label for="motivo" class="etiqueta mt-4">Motivo para el autor</label>
+                                        <textarea id="motivo" name="motivo" rows="3" maxlength="500" class="campo">{{ old('motivo') }}</textarea>
+                                        <p class="mt-1 text-xs text-stone-500">El autor lo verá en su cuenta.</p>
+                                        <x-error campo="motivo" />
+                                    </div>
                                 </fieldset>
                             @elseif ($autor)
                                 <p class="text-sm text-stone-500">Las cuentas de administración no admiten sanciones.</p>

@@ -20,7 +20,7 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - El catálogo inicial trae las 48 materias de la malla de Software y 104 docentes con sus áreas, tomados del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Los docentes se asignan a las materias desde Administración; la carga local incluye asignaciones (al menos dos docentes activos por materia, marcadas como referencia).
 - Las reseñas se identifican como **Solo profesor**, **Solo materia** o **Profesor en una materia**.
 - La carga local incluye reseñas de los tres tipos con docentes y materias del catálogo actual.
-- Reseñas y comentarios con nombre o anónimos, y reacciones. Los comentarios con nombre muestran **En línea** en verde o **Offline** en gris a usuarios autenticados. Los comentarios anónimos ocultan la identidad y el estado de conexión.
+- Reseñas y comentarios con nombre o anónimos, y reacciones. Los comentarios con nombre muestran **En línea** a usuarios autenticados mientras su autor esté conectado. Los comentarios anónimos ocultan la identidad y el estado de conexión. Las fichas se actualizan solas por Reverb y solo muestran un aviso si la conexión falla.
 - En una reseña, la puntuación de 1 a 5 estrellas es obligatoria y el texto es opcional.
 - Recursos académicos y adjuntos PDF, JPG y PNG de hasta 10 MB por archivo.
 
@@ -77,7 +77,7 @@ docker-compose.yml   Servicios locales
 | Servicio | URL o puerto |
 |---|---|
 | Aplicación | [localhost:8000](http://localhost:8000) |
-| Estado de Laravel y PostgreSQL | [localhost:8000/estado](http://localhost:8000/estado) |
+| Estado de Laravel y PostgreSQL (enlazado desde el panel de administración) | [localhost:8000/estado](http://localhost:8000/estado) |
 | API | [localhost:8000/api](http://localhost:8000/api) |
 | Reverb | `ws://localhost:8080` |
 | Bandeja de correo | [localhost:8025](http://localhost:8025) |

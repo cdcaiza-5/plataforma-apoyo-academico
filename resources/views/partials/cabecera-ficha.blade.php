@@ -24,10 +24,10 @@
                     @if (! $esProfesor && $elemento->codigo)
                         <span class="font-mono text-xs">{{ $elemento->codigo }}</span>
                     @endif
-                    <span data-conexion="iniciando" class="group/con inline-flex items-center gap-1.5 text-xs font-semibold text-stone-400" title="Actualizaciones en tiempo real">
-                        <span class="size-2 rounded-full bg-stone-300 group-data-[conexion=connected]/con:animate-pulse group-data-[conexion=connected]/con:bg-marca-600"></span>
-                        <span class="group-data-[conexion=connected]/con:hidden">Sin conexión en vivo</span>
-                        <span class="hidden text-marca-700 group-data-[conexion=connected]/con:inline">En vivo</span>
+                    {{-- Las novedades llegan solas por Reverb; solo se avisa cuando la conexión falla. --}}
+                    <span data-conexion="iniciando" class="hidden items-center gap-1.5 text-xs font-semibold text-amber-800 data-[conexion=failed]:inline-flex data-[conexion=unavailable]:inline-flex">
+                        <span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                        Sin conexión: recarga para ver lo nuevo
                     </span>
                 </p>
                 <h1 id="ficha-titulo" class="mt-1 font-serif text-2xl leading-tight font-semibold tracking-tight text-balance text-stone-900 sm:text-3xl">{{ $elemento->nombre }}</h1>
@@ -50,8 +50,9 @@
                         @foreach ($relacionados as $relacionado)
                             <span>
                                 <a href="{{ $relacionado->urlFicha() }}" class="enlace">{{ $relacionado->nombre }}</a>
+                                {{-- Asignación inventada por los datos de demostración: se marca para no presentarla como oficial. --}}
                                 @if ($relacionado->pivot->referencia)
-                                    <span class="text-xs text-stone-500">(referencia)</span>
+                                    <span class="text-xs text-stone-500" title="Asignación inventada para la demostración">(de ejemplo)</span>
                                 @endif
                             </span>
                             @unless ($loop->last) <span class="text-stone-300" aria-hidden="true">·</span> @endunless

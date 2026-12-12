@@ -27,7 +27,7 @@
                                 <span class="min-w-0 flex-1 wrap-anywhere">{{ $persona->name }}</span>
                                 <form method="POST" action="{{ route('chat.directo', $persona) }}">
                                     @csrf
-                                    <button class="btn-secundario btn-chico" aria-label="Chatear con {{ $persona->name }}">Chatear</button>
+                                    <button class="btn-secundario btn-chico" aria-label="Escribir a {{ $persona->name }}">Escribir</button>
                                 </form>
                             </li>
                         @empty
@@ -40,19 +40,35 @@
                 <h2 id="conversaciones" class="font-serif text-xl font-semibold">Conversaciones</h2>
                 <ul class="mt-2 divide-y divide-stone-200">
                     @forelse ($chats as $chat)
-                        @php $persona = $chat->interlocutor($usuario); @endphp
+                        @php
+                            $persona = $chat->interlocutor($usuario);
+                            $ultimo = $chat->ultimoMensaje;
+                            $vistaPrevia = match (true) {
+                                $ultimo === null => 'Aún no hay mensajes',
+                                in_array($ultimo->id, $ocultos, true) => 'Mensaje oculto',
+                                $ultimo->texto !== null => $ultimo->texto,
+                                (bool) $ultimo->gif => 'GIF',
+                                default => 'Archivo adjunto',
+                            };
+                        @endphp
                         <li>
                             <a href="{{ route('chat.show', $chat) }}" class="flex items-center gap-3 rounded px-2 py-3 hover:bg-stone-100 hover:no-underline">
                                 <x-avatar :nombre="$persona->name" :foto="$persona->foto_perfil ? route('perfil.foto', $persona) : null" tamano="sm" />
-                                <span class="min-w-0 flex-1 wrap-anywhere">
-                                    <span class="block font-semibold">{{ $persona->name }}</span>
-                                    <span class="block text-sm text-stone-600">{{ $chat->origen === 'directo' ? 'Mensaje directo' : 'Sobre una publicación' }}</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex items-baseline justify-between gap-3">
+                                        <span class="truncate font-semibold">{{ $persona->name }}</span>
+                                        @if ($ultimo)
+                                            <x-fecha :valor="$ultimo->created_at" class="shrink-0 text-xs text-stone-500" />
+                                        @endif
+                                    </span>
+                                    <span class="block truncate text-sm text-stone-600">{{ $ultimo?->autor_id === $usuario->id ? 'Tú: ' : '' }}{{ $vistaPrevia }}</span>
                                 </span>
-                                <x-icono nombre="flecha-der" class="size-4 text-stone-500" />
                             </a>
                         </li>
                     @empty
-                        <li class="py-4 text-sm text-stone-600">Aún no tienes conversaciones.</li>
+                        <li class="py-4 text-sm text-stone-600">
+                            Aún no tienes conversaciones. Busca a alguien por su nombre de usuario o pulsa «Mensaje» en una reseña.
+                        </li>
                     @endforelse
                 </ul>
                 @if ($chats->hasPages())

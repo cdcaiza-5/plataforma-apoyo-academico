@@ -1,7 +1,7 @@
 {{-- Ventana para reportar contenido (RF-13). Requiere: $tipo ('resena'|'comentario'|'mensaje'), $id --}}
 <details class="relative" data-desplegable>
     <summary class="btn-fantasma btn-chico" title="Reportar contenido inapropiado">
-        <x-icono nombre="bandera" class="size-4" /><span @class(['sr-only' => $tipo !== 'mensaje'])>Reportar</span>
+        <x-icono nombre="bandera" class="size-4" /><span @class(['sr-only' => $tipo === 'comentario'])>Reportar</span>
     </summary>
     <form method="POST" action="{{ route('reportes.store') }}"
         @class([

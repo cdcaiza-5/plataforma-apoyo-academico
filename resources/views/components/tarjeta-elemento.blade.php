@@ -44,7 +44,7 @@
                 {{ $elemento->total_resenas }} {{ $elemento->total_resenas === 1 ? 'reseña' : 'reseñas' }}
             </span>
         @else
-            <span class="text-sm text-stone-500">Sin calificaciones</span>
+            <span class="text-sm text-stone-400">Sin reseñas</span>
         @endif
     </div>
 </a>

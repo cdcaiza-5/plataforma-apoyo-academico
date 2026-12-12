@@ -103,7 +103,7 @@ class MallaSoftwareTest extends TestCase
         $this->assertNull($materia->fresh()->promedio);
     }
 
-    public function test_un_estudiante_ve_la_malla_y_distingue_los_tres_tipos_de_resena(): void
+    public function test_un_estudiante_ve_la_malla_y_sobre_que_es_cada_resena(): void
     {
         $estudiante = User::factory()->create();
         $materia = Materia::factory()->create();
@@ -113,9 +113,15 @@ class MallaSoftwareTest extends TestCase
         $combinada = Resena::factory()->for($materia, 'materia')->for($docente, 'profesor')->create();
 
         $this->comoUsuario($estudiante)->get(route('materias.malla'))->assertOk()->assertSee('PDF original');
-        $this->comoUsuario($estudiante)->get(route('resenas.show', $soloMateria))->assertOk()->assertSee('Solo materia');
-        $this->comoUsuario($estudiante)->get(route('resenas.show', $soloDocente))->assertOk()->assertSee('Solo profesor');
-        $this->comoUsuario($estudiante)->get(route('resenas.show', $combinada))->assertOk()
-            ->assertSee('Profesor en una materia')->assertSee($docente->nombre)->assertSee($materia->nombre);
+        $enlace = fn (string $nombre) => '<a [^>]+>'.preg_quote(e($nombre), '/').'<\/a>';
+        $html = fn (string $url) => $this->comoUsuario($estudiante)->get($url)->assertOk()->getContent();
+
+        // Fuera de una ficha, la reseña dice sobre qué es.
+        $this->assertMatchesRegularExpression('/sobre\s*'.$enlace($materia->nombre).'/u', $html(route('resenas.show', $soloMateria)));
+        $this->assertMatchesRegularExpression('/sobre\s*'.$enlace($docente->nombre).'/u', $html(route('resenas.show', $soloDocente)));
+        $this->assertMatchesRegularExpression('/sobre\s*'.$enlace($docente->nombre).'\s*en\s*'.$enlace($materia->nombre).'/u', $html(route('resenas.show', $combinada)));
+        // En una ficha solo se nombra lo que la ficha no dice.
+        $this->assertMatchesRegularExpression('/en\s*'.$enlace($materia->nombre).'/u', $html($docente->urlFicha()));
+        $this->assertMatchesRegularExpression('/con\s*'.$enlace($docente->nombre).'/u', $html($materia->urlFicha()));
     }
 }

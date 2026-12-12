@@ -9,7 +9,7 @@
     $hechos = count(array_filter($pasos));
 @endphp
 
-<aside class="tarjeta mt-5 p-5 lg:self-start" aria-labelledby="primeros-pasos-titulo">
+<aside class="tarjeta mt-5 p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start" aria-labelledby="primeros-pasos-titulo">
     <div class="flex items-start justify-between gap-3">
         <div>
             <h2 id="primeros-pasos-titulo" class="font-serif text-lg font-semibold text-stone-900">Primeros pasos</h2>

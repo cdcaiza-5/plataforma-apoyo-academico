@@ -1,4 +1,4 @@
-{{-- Requiere: $resena (con reacciones cargadas) --}}
+{{-- Requiere: $resena (con reacciones cargadas). Los conteos en cero no se muestran. --}}
 @php
     $conteos = $resena->conteoReacciones();
     $usuario = auth()->user();
@@ -15,20 +15,20 @@
                 <button type="submit" class="{{ $claseBoton }}" data-tipo="{{ $tipo->value }}"
                     aria-pressed="{{ $mia === $tipo ? 'true' : 'false' }}" title="{{ $tipo->etiqueta() }}">
                     <span class="emoji-del-dispositivo" aria-hidden="true">{{ $tipo->emoji() }}</span>
-                    <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
+                    <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums" @if (! $conteos[$tipo->value]) hidden @endif>{{ $conteos[$tipo->value] }}</span>
                     <span class="sr-only">{{ $tipo->etiqueta() }}</span>
                 </button>
             </form>
         @elseif ($usuario)
             <span class="{{ $claseBoton }} hover:bg-transparent hover:text-stone-500" data-tipo="{{ $tipo->value }}" title="{{ $tipo->etiqueta() }}">
                 <span class="emoji-del-dispositivo" aria-hidden="true">{{ $tipo->emoji() }}</span>
-                <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
+                <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums" @if (! $conteos[$tipo->value]) hidden @endif>{{ $conteos[$tipo->value] }}</span>
                 <span class="sr-only">{{ $tipo->etiqueta() }}</span>
             </span>
         @else
             <a href="{{ route('login') }}" class="{{ $claseBoton }}" data-tipo="{{ $tipo->value }}" title="Inicia sesión para reaccionar">
                 <span class="emoji-del-dispositivo" aria-hidden="true">{{ $tipo->emoji() }}</span>
-                <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums">{{ $conteos[$tipo->value] }}</span>
+                <span data-conteo class="text-sm font-medium text-stone-600 tabular-nums" @if (! $conteos[$tipo->value]) hidden @endif>{{ $conteos[$tipo->value] }}</span>
                 <span class="sr-only">{{ $tipo->etiqueta() }}</span>
             </a>
         @endif

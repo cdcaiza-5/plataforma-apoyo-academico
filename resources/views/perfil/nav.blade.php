@@ -1,7 +1,9 @@
 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         <h1 class="titulo-pagina">{{ $titulo }}</h1>
-        <p class="mt-1 text-stone-500">{{ $subtitulo }}</p>
+        @isset($subtitulo)
+            <p class="mt-1 text-stone-500">{{ $subtitulo }}</p>
+        @endisset
     </div>
 </div>
 <nav class="mt-6 flex gap-1 overflow-x-auto border-b border-stone-200" aria-label="Secciones del perfil">

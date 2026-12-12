@@ -29,11 +29,15 @@ class ChatController extends Controller
             ->whereLike('name', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%')
             ->orderBy('name')->orderBy('id')->limit(20)->get(['id', 'name', 'foto_perfil']);
 
-        $chats = Conversacion::with(['primero:id,name,foto_perfil', 'segundo:id,name,foto_perfil'])
+        $chats = Conversacion::with(['primero:id,name,foto_perfil', 'segundo:id,name,foto_perfil', 'ultimoMensaje'])
             ->where('participante_a', $usuario->id)->orWhere('participante_b', $usuario->id)
             ->latest('updated_at')->orderByDesc('id')->simplePaginate(20)->withQueryString();
+        // Un mensaje que el usuario ocultó al reportarlo tampoco se asoma en la vista previa.
+        $ocultos = Reporte::where('user_id', $usuario->id)->where('oculta_mensaje', true)
+            ->whereIn('mensaje_id', $chats->getCollection()->pluck('ultimoMensaje.id')->filter())
+            ->pluck('mensaje_id')->all();
 
-        return view('chat.index', compact('usuario', 'q', 'personas', 'chats'));
+        return view('chat.index', compact('usuario', 'q', 'personas', 'chats', 'ocultos'));
     }
 
     public function directo(Request $request, User $destinatario, ChatService $servicio)

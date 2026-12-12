@@ -1,11 +1,9 @@
-{{-- Reseña. Requiere: $resena; opcional: $favoritas (ids). --}}
+{{-- Reseña. Requiere: $resena; opcional: $favoritas (ids), $ficha ('profesor'|'materia': la ficha donde se muestra). --}}
 @php
     $usuario = auth()->user();
     $esAutor = $resena->esDe($usuario);
     $esFavorita = in_array($resena->id, $favoritas ?? [], true);
-    $objetivo = $resena->objetivo();
-    $conDocente = $resena->materia_id && $resena->profesor_id;
-    $ambito = $conDocente ? 'Profesor en una materia' : ($resena->materia_id ? 'Solo materia' : 'Solo profesor');
+    $ficha ??= null;
 @endphp
 
 <article id="resena-{{ $resena->id }}" class="scroll-mt-24 border-b border-stone-200 py-5 transition">
@@ -32,16 +30,27 @@
         <p class="mt-3 max-w-prose text-[15px] leading-relaxed whitespace-pre-line text-stone-700 sm:ml-10">{{ $resena->texto }}</p>
     @endif
 
-    <p class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-600 sm:ml-10">
-        <span class="insignia border-stone-200 bg-stone-50 text-stone-800">{{ $ambito }}</span>
-        @if ($conDocente)
-            <a class="enlace" href="{{ $resena->profesor->urlFicha() }}">{{ $resena->profesor->nombre }}</a>
-            <span>en</span>
-            <a class="enlace" href="{{ $resena->materia->urlFicha() }}">{{ $resena->materia->nombre }}</a>
-        @else
-            <a class="enlace" href="{{ $objetivo->urlFicha() }}">{{ $objetivo->nombre }}</a>
+    {{-- En una ficha solo se nombra lo que la ficha no dice: la materia en la de un profesor y el docente en la de una materia. --}}
+    @if ($ficha === 'profesor')
+        @if ($resena->materia_id)
+            <p class="mt-2 text-sm text-stone-600 sm:ml-10">en <a class="enlace" href="{{ $resena->materia->urlFicha() }}">{{ $resena->materia->nombre }}</a></p>
         @endif
-    </p>
+    @elseif ($ficha === 'materia')
+        @if ($resena->profesor_id)
+            <p class="mt-2 text-sm text-stone-600 sm:ml-10">con <a class="enlace" href="{{ $resena->profesor->urlFicha() }}">{{ $resena->profesor->nombre }}</a></p>
+        @endif
+    @else
+        <p class="mt-2 text-sm text-stone-600 sm:ml-10">
+            sobre
+            @if ($resena->profesor_id)
+                <a class="enlace" href="{{ $resena->profesor->urlFicha() }}">{{ $resena->profesor->nombre }}</a>
+            @endif
+            @if ($resena->profesor_id && $resena->materia_id) en @endif
+            @if ($resena->materia_id)
+                <a class="enlace" href="{{ $resena->materia->urlFicha() }}">{{ $resena->materia->nombre }}</a>
+            @endif
+        </p>
+    @endif
 
     @if ($resena->relationLoaded('archivos') && $resena->archivos->isNotEmpty())
         <div class="sm:ml-10">
@@ -64,7 +73,7 @@
                     <button type="submit" class="group/fav btn-fantasma btn-chico data-[guardado=true]:text-marca-700"
                         data-guardado="{{ $esFavorita ? 'true' : 'false' }}" aria-pressed="{{ $esFavorita ? 'true' : 'false' }}" title="Guardar en favoritos">
                         <x-icono nombre="marcador" class="size-4 group-data-[guardado=true]/fav:fill-current" />
-                        <span data-texto class="hidden sm:inline">{{ $esFavorita ? 'Guardado' : 'Guardar' }}</span>
+                        <span data-texto>{{ $esFavorita ? 'Guardado' : 'Guardar' }}</span>
                     </button>
                 </form>
 

@@ -7,7 +7,8 @@
 <details class="group/com mt-2">
     <summary class="-ml-2 inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">
         <x-icono nombre="comentario" class="size-4" />
-        Comentarios · <span data-total-comentarios="{{ $resena->id }}">{{ $total }}</span>
+        {{-- «Comentar» sin comentarios; «1 comentario», «2 comentarios»… después (app.js mantiene el texto al vuelo). --}}
+        <span data-total-comentarios="{{ $resena->id }}" data-total="{{ $total }}">{{ $total === 0 ? 'Comentar' : trans_choice('{1} :n comentario|[2,*] :n comentarios', $total, ['n' => $total]) }}</span>
         <x-icono nombre="abajo" class="size-3.5 transition group-open/com:rotate-180" />
     </summary>
 
@@ -21,11 +22,7 @@
                         <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-stone-500">
                             <span class="text-sm font-semibold text-stone-800">{{ $comentario->nombreAutorPublico() }}</span>
                             @if ($usuario && ! $comentario->anonimo)
-                                <span data-presencia-comentario="{{ $comentario->id }}" @class([
-                                    'font-medium',
-                                    'text-marca-700' => $comentario->autor_en_linea,
-                                    'text-stone-500' => ! $comentario->autor_en_linea,
-                                ])>● {{ $comentario->autor_en_linea ? 'En línea' : 'Offline' }}</span>
+                                <span data-presencia-comentario="{{ $comentario->id }}" class="font-medium text-marca-700" @unless ($comentario->autor_en_linea) hidden @endunless>● En línea</span>
                             @endif
                             · <x-fecha :valor="$comentario->created_at" />
                         </p>

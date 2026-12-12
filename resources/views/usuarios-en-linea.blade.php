@@ -19,7 +19,7 @@
                         @if ($persona->id !== auth()->id())
                             <form method="POST" action="{{ route('chat.directo', $persona) }}">
                                 @csrf
-                                <button class="btn-secundario btn-chico" aria-label="Chatear con {{ $persona->name }}">Chatear</button>
+                                <button class="btn-secundario btn-chico" aria-label="Escribir a {{ $persona->name }}">Escribir</button>
                             </form>
                         @endif
                     </li>

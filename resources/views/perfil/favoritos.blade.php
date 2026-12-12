@@ -4,7 +4,7 @@
 
 @section('contenido')
     <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        @include('perfil.nav', ['titulo' => 'Mis favoritos', 'subtitulo' => 'Reseñas y recursos que guardaste para consultar después.'])
+        @include('perfil.nav', ['titulo' => 'Mis favoritos'])
 
         @if ($favoritos->isEmpty())
             <x-vacio icono="marcador" titulo="No tienes favoritos todavía" class="mt-6">

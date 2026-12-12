@@ -6,7 +6,6 @@
     <div class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <header class="border-b border-stone-200 pb-5">
                 <h1 class="titulo-pagina">{{ $porSemestre ? 'Materias por semestre' : 'Todas las materias' }}</h1>
-                <p class="mt-1 text-stone-500">Reseñas y recursos de estudio organizados por asignatura.</p>
         </header>
         @php
             $rutaCatalogo = $porSemestre ? 'materias.semestres' : 'materias.index';
@@ -22,20 +21,29 @@
             <aside class="tarjeta p-4" aria-labelledby="filtros-materias">
                 <h2 id="filtros-materias" class="font-serif text-lg font-semibold">Filtrar materias</h2>
                 <form method="GET" action="{{ route($rutaCatalogo) }}" class="mt-4 grid gap-4" role="search">
-                    <label>
+                    {{-- Se aplica con Enter o al elegir un semestre; sin JavaScript queda el botón. --}}
+                    <label class="relative block">
                         <span class="etiqueta">Nombre o código</span>
-                        <input type="search" name="q" value="{{ $q }}" placeholder="Ej. Programación Web" class="campo">
+                        <x-icono nombre="buscar" class="pointer-events-none absolute bottom-3 left-3 size-4 text-stone-500" />
+                        <input type="search" name="q" value="{{ $q }}" placeholder="Ej. Redes" class="campo pl-9">
                     </label>
-                    <label>
-                        <span class="etiqueta">Semestre</span>
-                        <select name="semestre" class="campo">
-                            <option value="">Todos los semestres</option>
-                            @foreach (range(1, 8) as $periodo)
-                                <option value="{{ $periodo }}" @selected($semestreSeleccionado === $periodo)>Semestre {{ $periodo }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <button class="btn-primario w-full">Aplicar filtros</button>
+                    @if ($porSemestre)
+                        {{-- La vista ya agrupa por semestre: solo se filtra por nombre. --}}
+                        @if ($semestreSeleccionado !== null)
+                            <input type="hidden" name="semestre" value="{{ $semestreSeleccionado }}">
+                        @endif
+                    @else
+                        <label>
+                            <span class="etiqueta">Semestre</span>
+                            <select name="semestre" class="campo" onchange="this.form.submit()">
+                                <option value="">Todos los semestres</option>
+                                @foreach (range(1, 8) as $periodo)
+                                    <option value="{{ $periodo }}" @selected($semestreSeleccionado === $periodo)>Semestre {{ $periodo }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    @endif
+                    <noscript><button class="btn-primario w-full">Aplicar filtros</button></noscript>
                     @if ($q !== '' || $semestreSeleccionado !== null)
                         <a href="{{ route($rutaCatalogo) }}" class="enlace text-sm">Limpiar filtros</a>
                     @endif
@@ -68,11 +76,14 @@
                     <div class="mt-2 border-t border-stone-200">
                         @foreach ($materias as $materia)
                             <x-tarjeta-elemento :elemento="$materia">
-                                <p class="mt-1 flex items-center gap-1.5 text-sm text-stone-500">
-                                    <x-icono nombre="carpeta" class="size-3.5" />
-                                    @if ($materia->semestre) Semestre {{ $materia->semestre }} · @endif
-                                    {{ $materia->recursos_count }} {{ $materia->recursos_count === 1 ? 'recurso' : 'recursos' }} de estudio
-                                </p>
+                                @if ($materia->semestre || $materia->recursos_count)
+                                    <p class="mt-1 text-sm text-stone-500">
+                                        {{ collect([
+                                            $materia->semestre ? 'Semestre '.$materia->semestre : null,
+                                            $materia->recursos_count ? $materia->recursos_count.' '.($materia->recursos_count === 1 ? 'recurso' : 'recursos') : null,
+                                        ])->filter()->join(' · ') }}
+                                    </p>
+                                @endif
                             </x-tarjeta-elemento>
                         @endforeach
                     </div>

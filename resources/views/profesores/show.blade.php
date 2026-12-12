@@ -42,7 +42,7 @@
                     @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas])
                 @empty
                     <x-vacio icono="estrella" titulo="Este profesor todavía no tiene reseñas" class="mt-6">
-                        @if ($profesor->activo)
+                        @if ($profesor->activo && ! auth()->user()?->estaBloqueado())
                             ¿Tomaste clases con {{ $profesor->nombre }}? <a href="{{ route('resenas.create', ['profesor' => $profesor->id]) }}" class="enlace">Escribe la primera reseña</a>.
                         @endif
                     </x-vacio>

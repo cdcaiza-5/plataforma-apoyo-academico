@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Comentario;
 use App\Models\Reporte;
 use App\Models\Resena;
+use App\Models\Sancion;
 use App\Models\User;
 use App\Services\JwtService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,7 +24,7 @@ class PresenciaTest extends TestCase
         $this->get(route('presencia.index'))->assertRedirect(route('login'));
         $this->comoUsuario($autor)->postJson(route('presencia.actualizar'))->assertOk();
         $this->comoUsuario($bloqueado)->postJson(route('presencia.actualizar'))->assertOk();
-        $bloqueado->forceFill(['bloqueado_en' => now()])->save();
+        Sancion::factory()->bloqueo()->create(['user_id' => $bloqueado->id]);
 
         $this->comoUsuario($lector)->get(route('presencia.index'))->assertOk()
             ->assertSee($autor->name)->assertDontSee($autor->email)->assertDontSee($bloqueado->name);
@@ -86,8 +87,8 @@ class PresenciaTest extends TestCase
         $this->comoUsuario($admin)->get(route('admin.reportes.show', $reporte))
             ->assertOk()->assertSee('Cuenta del autor')->assertSee($autor->name);
         $this->post(route('admin.reportes.resolver', $reporte), [
-            'decision' => 'advertido', 'advertencia' => 'Por favor, respeta las reglas de la comunidad.',
+            'decision' => 'conservado', 'sancion' => 'advertencia', 'motivo' => 'Por favor, respeta las reglas de la comunidad.',
         ])->assertSessionHas('exito');
-        $this->assertNotNull($autor->fresh()->advertido_en);
+        $this->assertNotNull($autor->fresh()->advertenciaVigente());
     }
 }

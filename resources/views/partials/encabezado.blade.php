@@ -1,4 +1,8 @@
-@php $usuario = auth()->user(); @endphp
+@php
+    $usuario = auth()->user();
+    // Una cuenta bloqueada conserva Mi cuenta y Cerrar sesión; el resto lo rechazaría CuentaActiva.
+    $activo = $usuario && ! $usuario->estaBloqueado();
+@endphp
 
 <header class="sticky top-0 z-30 border-b border-stone-200 bg-white">
     <div class="mx-auto flex h-15 max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
@@ -29,6 +33,7 @@
 
         <div class="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             @auth
+                @if ($activo)
                 <a href="{{ route('chat.index') }}" class="btn-secundario px-2.5" aria-label="Mensajes" @if (request()->routeIs('chat.*')) aria-current="true" @endif>
                     <x-icono nombre="comentario" class="size-4" />
                     <span class="hidden xl:inline">Mensajes</span>
@@ -36,6 +41,7 @@
                 <a href="{{ route('resenas.create') }}" class="btn-primario hidden sm:inline-flex">
                     <x-icono nombre="estrella" class="size-4" /> Escribir reseña
                 </a>
+                @endif
 
                 <details class="relative" data-desplegable>
                     <summary class="flex items-center gap-2 rounded py-0.5 pr-2 pl-0.5 transition hover:bg-stone-100" aria-label="Menú de cuenta">
@@ -49,18 +55,22 @@
                             <span class="block text-xs text-stone-500">{{ $usuario->rol->etiqueta() }}</span>
                         </p>
                         <hr class="my-1 border-stone-200">
+                        @if ($activo)
                         <a href="{{ route('presencia.index') }}" class="flex items-center gap-2.5 rounded px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 hover:no-underline">
                             <x-icono nombre="usuarios" class="size-4" /> Usuarios en línea
                         </a>
+                        @endif
                         <a href="{{ route('perfil') }}" class="flex items-center gap-2.5 rounded px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 hover:no-underline">
                             <x-icono nombre="usuario" class="size-4" /> Mi cuenta
                         </a>
+                        @if ($activo)
                         <a href="{{ route('perfil.historial') }}" class="flex items-center gap-2.5 rounded px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 hover:no-underline">
                             <x-icono nombre="reloj" class="size-4" /> Mi historial
                         </a>
                         <a href="{{ route('perfil.favoritos') }}" class="flex items-center gap-2.5 rounded px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 hover:no-underline">
                             <x-icono nombre="marcador" class="size-4" /> Favoritos
                         </a>
+                        @endif
                         @if ($usuario->esAdministrador())
                             <a href="{{ route('admin.panel') }}" class="flex items-center gap-2.5 rounded px-3 py-2 text-sm font-medium text-marca-800 hover:bg-marca-50 hover:no-underline">
                                 <x-icono nombre="escudo" class="size-4" /> Administración
@@ -102,9 +112,11 @@
         </nav>
         <div class="flex flex-wrap items-center gap-2">
             @auth
+                @if ($activo)
                 <a href="{{ route('resenas.create') }}" class="btn-primario">
                     <x-icono nombre="estrella" class="size-4" /> Escribir reseña
                 </a>
+                @endif
                 <a href="{{ route('perfil') }}" class="btn-secundario">Mi cuenta</a>
             @else
                 <a href="{{ route('registro') }}" class="btn-primario">Crear cuenta</a>

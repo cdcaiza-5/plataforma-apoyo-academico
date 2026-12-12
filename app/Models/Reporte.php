@@ -7,6 +7,7 @@ use App\Enums\EstadoReporte;
 use App\Enums\MotivoReporte;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Reporte extends Model
 {
@@ -60,6 +61,14 @@ class Reporte extends Model
     public function resolutor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resuelto_por');
+    }
+
+    /**
+     * Sanción aplicada al autor al resolver este reporte, si la hubo.
+     */
+    public function sancion(): HasOne
+    {
+        return $this->hasOne(Sancion::class);
     }
 
     public function tipoContenido(): string

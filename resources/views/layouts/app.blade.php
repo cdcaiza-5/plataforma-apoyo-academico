@@ -13,7 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('head')
     </head>
-    <body @if (auth()->check() && ! auth()->user()->bloqueado_en) data-presencia="{{ route('presencia.actualizar') }}" @endif class="flex min-h-full flex-col bg-stone-50 font-sans text-stone-800 antialiased">
+    <body @activo data-presencia="{{ route('presencia.actualizar') }}" @endactivo class="flex min-h-full flex-col bg-stone-50 font-sans text-stone-800 antialiased">
         <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:outline-2 focus:outline-marca-600">
             Saltar al contenido
         </a>
@@ -26,11 +26,34 @@
         <main id="contenido" class="flex-1">
             @include('partials.flash')
             @if ($cuentaModerada = auth()->user())
-                @if ($cuentaModerada->advertido_en)
+                @php
+                    $bloqueo = $cuentaModerada->bloqueoVigente();
+                    $aviso = $bloqueo ?? $cuentaModerada->advertenciaVigente();
+                @endphp
+                @if ($aviso)
                     <aside class="mx-auto mt-4 max-w-5xl px-4 sm:px-6" aria-label="Moderación de tu cuenta">
-                        <div class="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                            <p class="font-semibold">{{ $cuentaModerada->bloqueado_en ? 'Tu cuenta está bloqueada por moderación' : 'Advertencia de moderación' }}</p>
-                            <p class="mt-1 whitespace-pre-wrap wrap-anywhere">{{ $cuentaModerada->advertencia_moderacion }}</p>
+                        <div @class([
+                            'rounded border px-4 py-3 text-sm',
+                            'border-rose-200 bg-rose-50 text-rose-950' => $bloqueo,
+                            'border-amber-200 bg-amber-50 text-amber-950' => ! $bloqueo,
+                        ])>
+                            <p class="font-semibold">
+                                @if (! $bloqueo)
+                                    Advertencia de moderación
+                                @elseif ($bloqueo->vence_en)
+                                    Tu cuenta está bloqueada hasta el {{ $bloqueo->finTexto() }}
+                                @else
+                                    Tu cuenta está bloqueada hasta que administración levante el bloqueo
+                                @endif
+                            </p>
+                            <p class="mt-1 whitespace-pre-wrap wrap-anywhere">{{ $aviso->motivo }}</p>
+                            <p class="mt-2 text-xs">
+                                @if ($bloqueo)
+                                    Mientras dure el bloqueo puedes consultar la plataforma, pero no publicar, comentar, reaccionar, reportar ni usar los mensajes.
+                                @else
+                                    Este aviso se muestra hasta el {{ $aviso->finTexto() }}. Si vuelve a ocurrir, tu cuenta puede ser bloqueada.
+                                @endif
+                            </p>
                         </div>
                     </aside>
                 @endif

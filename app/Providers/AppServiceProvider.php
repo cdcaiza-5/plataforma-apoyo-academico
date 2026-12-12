@@ -6,6 +6,7 @@ use App\Services\JwtService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,6 +36,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Carbon::setLocale(config('app.locale'));
+
+        // Una cuenta bloqueada por moderación solo puede consultar: las vistas
+        // ocultan las acciones que el middleware CuentaActiva rechazaría.
+        // @activo: sesión iniciada y sin bloqueo. @bloqueado: sesión iniciada y bloqueada.
+        Blade::if('activo', fn () => auth()->user()?->estaBloqueado() === false);
+        Blade::if('bloqueado', fn () => auth()->user()?->estaBloqueado() === true);
 
         // URLs en español: /crear y /editar.
         Route::resourceVerbs(['create' => 'crear', 'edit' => 'editar']);

@@ -111,6 +111,8 @@ Route::middleware(['auth', CuentaActiva::class, 'admin'])->prefix('admin')->name
     Route::patch('/materias/{materia}/estado', [Admin\MateriaController::class, 'cambiarEstado'])->name('materias.estado');
 
     Route::get('/usuarios', [Admin\UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::delete('/usuarios/{usuario}/advertencia', [Admin\UsuarioController::class, 'quitarAdvertencia'])->whereNumber('usuario')->name('usuarios.advertencia.quitar');
+    Route::delete('/usuarios/{usuario}/bloqueo', [Admin\UsuarioController::class, 'desbloquear'])->whereNumber('usuario')->name('usuarios.desbloquear');
     Route::get('/reportes/{reporte}/adjuntos/{adjunto}', [Admin\ReporteController::class, 'adjunto'])->whereNumber('adjunto')->name('reportes.adjunto');
     Route::get('/reportes/{reporte}/gif', [Admin\ReporteController::class, 'gif'])->name('reportes.gif');
     Route::get('/reportes', [Admin\ReporteController::class, 'index'])->name('reportes.index');

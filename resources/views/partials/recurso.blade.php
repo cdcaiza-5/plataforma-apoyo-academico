@@ -19,7 +19,7 @@
                 @endif
             </p>
         </div>
-        @auth
+        @activo
             <form method="POST" action="{{ route('favoritos.alternar') }}" data-favorito>
                 @csrf
                 <input type="hidden" name="tipo" value="recurso">
@@ -30,7 +30,7 @@
                     <span data-texto class="hidden sm:inline">{{ $esFavorito ? 'Guardado' : 'Guardar' }}</span>
                 </button>
             </form>
-        @endauth
+        @endactivo
     </div>
 
     @if ($recurso->descripcion)
@@ -39,7 +39,7 @@
 
     @include('partials.archivos-adjuntos', ['archivos' => $recurso->archivos])
 
-    @if ($usuario && ! $recurso->esDe($usuario))
+    @if ($usuario && ! $usuario->estaBloqueado() && ! $recurso->esDe($usuario))
         <div class="mt-3">
             @include('partials.iniciar-chat', ['tipo' => 'recurso', 'id' => $recurso->id])
         </div>

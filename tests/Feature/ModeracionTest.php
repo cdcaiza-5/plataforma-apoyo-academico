@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DuracionBloqueo;
 use App\Enums\MotivoReporte;
 use App\Models\Comentario;
 use App\Models\Materia;
 use App\Models\Profesor;
 use App\Models\Reporte;
 use App\Models\Resena;
+use App\Models\Sancion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -26,6 +28,18 @@ class ModeracionTest extends TestCase
         ])->save();
 
         return $reporte;
+    }
+
+    /**
+     * Simula que pasaron $dias desde la sanción. No se usa travel(): la firma
+     * del JWT se valida con el reloj real y un token «del futuro» se rechaza.
+     */
+    private function envejecer(Sancion $sancion, int $dias): void
+    {
+        $sancion->forceFill([
+            'created_at' => $sancion->created_at->subDays($dias),
+            'vence_en' => $sancion->vence_en?->subDays($dias),
+        ])->save();
     }
 
     public function test_un_estudiante_no_accede_a_la_administracion(): void
@@ -98,35 +112,103 @@ class ModeracionTest extends TestCase
         $this->assertNotSoftDeleted(Resena::find($reporte->resena_id));
     }
 
-    public function test_los_reportes_de_resenas_permiten_advertir_y_luego_bloquear(): void
+    public function test_se_puede_retirar_y_bloquear_sin_advertencia_previa_y_el_bloqueo_vence_solo(): void
     {
         $admin = User::factory()->administrador()->create();
         $autor = User::factory()->create();
-        $lector = User::factory()->create();
-        [$primera, $segunda, $tercera] = Resena::factory()->for($autor, 'autor')->count(3)->create();
+        $resena = Resena::factory()->for($autor, 'autor')->create();
+        $reporte = $this->reportar($resena);
 
-        foreach ([$primera, $segunda, $tercera] as $resena) {
-            $this->comoUsuario($lector)->post(route('reportes.store'), [
-                'tipo' => 'resena', 'id' => $resena->id, 'motivo' => 'ofensivo',
-            ])->assertSessionHas('exito');
-        }
+        $this->comoUsuario($admin)->post(route('admin.reportes.resolver', $reporte), [
+            'decision' => 'retirado', 'sancion' => 'bloqueo', 'duracion' => '7', 'motivo' => 'Insultos a otro estudiante.',
+        ])->assertSessionHas('exito', fn ($m) => str_contains($m, 'Contenido retirado y cuenta bloqueada (7 días)'));
 
-        $resolver = fn (Resena $resena) => route('admin.reportes.resolver', Reporte::where('resena_id', $resena->id)->firstOrFail());
-        $this->comoUsuario($admin)->get(route('admin.usuarios.index'))->assertOk()->assertSee('Sin novedad');
-        $this->post($resolver($primera), ['decision' => 'bloqueado'])->assertSessionHas('error');
-        $this->post($resolver($primera), [
-            'decision' => 'advertido', 'advertencia' => 'Respeta a los demás usuarios.',
-        ])->assertSessionHas('exito');
-        $this->get(route('admin.usuarios.index'))->assertSee('Advertido')->assertSee('Respeta a los demás usuarios.');
-        $this->comoUsuario($autor)->get(route('perfil'))->assertOk()->assertSee('Respeta a los demás usuarios.');
+        $this->assertSoftDeleted($resena);
+        $this->assertSame('retirado', $reporte->refresh()->decision->value);
+        $sancion = Sancion::sole();
+        $this->assertSame([$autor->id, $admin->id, $reporte->id], [$sancion->user_id, $sancion->impuesta_por, $sancion->reporte_id]);
+        $this->assertEqualsWithDelta(now()->addDays(7)->timestamp, $sancion->vence_en->timestamp, 60);
 
-        $this->comoUsuario($admin)->post($resolver($segunda), ['decision' => 'conservado'])->assertSessionHas('exito');
-        $this->assertNull($autor->fresh()->bloqueado_en);
-        $this->post($resolver($tercera), ['decision' => 'bloqueado'])->assertSessionHas('exito');
-        $this->get(route('admin.usuarios.index'))->assertSee('Bloqueado')->assertSee('Respeta a los demás usuarios.');
-        $this->comoUsuario($autor)->get(route('chat.index'))->assertForbidden();
+        // Puede consultar y ve el motivo con la fecha de fin, pero no las acciones que se le rechazarían.
+        $this->comoUsuario($autor)->get(route('perfil'))->assertOk()
+            ->assertSee('Tu cuenta está bloqueada hasta el')->assertSee('Insultos a otro estudiante.')
+            ->assertDontSee('Escribir reseña')->assertDontSee('Usuarios en línea');
+        $this->get(Resena::factory()->create()->objetivo()->urlFicha())->assertOk()
+            ->assertDontSee('Escribir reseña')->assertDontSee('data-reaccion=', false)->assertDontSee('Inicia sesión');
+        $this->get(route('chat.index'))->assertForbidden();
         $this->conBearer($autor)->getJson('/api/auth/yo')->assertForbidden();
-        $this->comoUsuario($lector)->get(route('admin.usuarios.index'))->assertForbidden();
+
+        $this->envejecer($sancion, 8);
+        $this->comoUsuario($autor)->get(route('chat.index'))->assertOk()->assertDontSee('Insultos a otro estudiante.');
+        $this->assertFalse($autor->fresh()->estaBloqueado());
+    }
+
+    public function test_la_advertencia_no_restringe_y_deja_de_mostrarse_a_los_treinta_dias(): void
+    {
+        $admin = User::factory()->administrador()->create();
+        $autor = User::factory()->create();
+        $comentario = Comentario::factory()->for($autor, 'autor')->create();
+
+        $this->comoUsuario($admin)->post(route('admin.reportes.resolver', $this->reportar($comentario)), [
+            'decision' => 'conservado', 'sancion' => 'advertencia', 'duracion' => '30', 'motivo' => 'Cuida el tono de tus comentarios.',
+        ])->assertSessionHas('exito', fn ($m) => str_contains($m, 'Contenido conservado y advertencia enviada'));
+
+        $this->assertNotSoftDeleted($comentario);
+        $sancion = Sancion::sole();
+        $this->assertEqualsWithDelta(now()->addDays(Sancion::DIAS_ADVERTENCIA)->timestamp, $sancion->vence_en->timestamp, 60);
+        $this->comoUsuario($autor)->get(route('chat.index'))->assertOk()
+            ->assertSee('Advertencia de moderación')->assertSee('Cuida el tono de tus comentarios.');
+
+        $this->envejecer($sancion, Sancion::DIAS_ADVERTENCIA + 1);
+        $this->comoUsuario($autor)->get(route('chat.index'))->assertOk()->assertDontSee('Cuida el tono de tus comentarios.');
+    }
+
+    public function test_una_sancion_exige_motivo_y_duracion_y_no_aplica_a_administradores(): void
+    {
+        $admin = User::factory()->administrador()->create();
+        $reporte = $this->reportar(Resena::factory()->create());
+        $resolver = route('admin.reportes.resolver', $reporte);
+
+        $this->comoUsuario($admin)->post($resolver, ['decision' => 'conservado', 'sancion' => 'bloqueo', 'duracion' => '7', 'motivo' => '   '])
+            ->assertSessionHasErrors('motivo');
+        $this->post($resolver, ['decision' => 'conservado', 'sancion' => 'bloqueo', 'motivo' => 'Spam repetido.'])
+            ->assertSessionHasErrors('duracion');
+        $this->assertTrue($reporte->refresh()->estaPendiente());
+
+        $deAdministracion = $this->reportar(Resena::factory()->for(User::factory()->administrador(), 'autor')->create());
+        $this->post(route('admin.reportes.resolver', $deAdministracion), [
+            'decision' => 'conservado', 'sancion' => 'advertencia', 'motivo' => 'No aplica.',
+        ])->assertSessionHas('error');
+        $this->assertTrue($deAdministracion->refresh()->estaPendiente());
+        $this->assertSame(0, Sancion::count());
+    }
+
+    public function test_administracion_levanta_bloqueos_y_advertencias_por_separado(): void
+    {
+        $admin = User::factory()->administrador()->create();
+        $autor = User::factory()->create();
+        $advertencia = Sancion::factory()->create(['user_id' => $autor->id, 'motivo' => 'Primer aviso por lenguaje ofensivo.']);
+        $bloqueo = Sancion::factory()->bloqueo(DuracionBloqueo::Indefinida)->create(['user_id' => $autor->id, 'motivo' => 'Amenazas en el chat.']);
+
+        $this->comoUsuario($admin)->get(route('admin.usuarios.index'))->assertOk()
+            ->assertSee('Bloqueada')->assertSee('Hasta que se levante')->assertSee('Advertida')->assertSee('Amenazas en el chat.');
+        $this->comoUsuario(User::factory()->create())->delete(route('admin.usuarios.desbloquear', $autor))->assertForbidden();
+
+        $this->comoUsuario($admin)->delete(route('admin.usuarios.desbloquear', $autor))->assertSessionHas('exito');
+        $this->assertSame($admin->id, $bloqueo->refresh()->levantada_por);
+        $autor = $autor->fresh();
+        $this->assertFalse($autor->estaBloqueado());
+        $this->assertTrue($autor->advertenciaVigente()?->is($advertencia));
+        $this->comoUsuario($autor)->get(route('chat.index'))->assertOk()->assertSee('Primer aviso por lenguaje ofensivo.');
+
+        $this->comoUsuario($admin)->delete(route('admin.usuarios.desbloquear', $autor))
+            ->assertSessionHas('error', 'La cuenta no tiene un bloqueo vigente');
+        $this->delete(route('admin.usuarios.advertencia.quitar', $autor))->assertSessionHas('exito');
+        $this->assertNull($autor->fresh()->advertenciaVigente());
+
+        // El historial conserva las sanciones levantadas para la próxima decisión.
+        $this->get(route('admin.reportes.show', $this->reportar(Resena::factory()->for($autor, 'autor')->create())))->assertOk()
+            ->assertSee('Sanciones de '.$autor->name)->assertSee('Amenazas en el chat.')->assertSee('Levantada');
     }
 
     public function test_retirar_un_comentario_lo_oculta_de_la_ficha(): void

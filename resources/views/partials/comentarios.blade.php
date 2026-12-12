@@ -31,7 +31,7 @@
                         </p>
                         <p class="mt-1 text-sm whitespace-pre-line text-stone-700">{{ $comentario->texto }}</p>
                     </div>
-                    @auth
+                    @activo
                         <div class="-my-1 flex shrink-0 items-center">
                             @if ($comentario->esDe($usuario))
                                 <form method="POST" action="{{ route('comentarios.destroy', $comentario) }}" data-confirmar="¿Eliminar tu comentario?">
@@ -54,14 +54,14 @@
                                 @endif
                             @endif
                         </div>
-                    @endauth
+                    @endactivo
                 </li>
             @empty
                 <li data-sin-comentarios class="text-sm text-stone-500">Aún no hay comentarios.</li>
             @endforelse
         </ol>
 
-        @auth
+        @activo
             <form method="POST" action="{{ route('comentarios.store', $resena) }}" class="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 @csrf
                 <label class="flex-1">
@@ -74,8 +74,8 @@
                     Publicar como anónimo
                 </label>
             </form>
-        @else
+        @elseif (! $usuario)
             <p class="mt-4 text-sm text-stone-500"><a href="{{ route('login') }}" class="enlace">Inicia sesión</a> para comentar.</p>
-        @endauth
+        @endif
     </div>
 </details>

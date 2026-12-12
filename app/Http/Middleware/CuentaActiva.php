@@ -10,7 +10,7 @@ class CuentaActiva
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if($request->user()?->bloqueado_en !== null, 403, 'Tu cuenta está bloqueada por moderación.');
+        abort_if((bool) $request->user()?->estaBloqueado(), 403, 'Tu cuenta está bloqueada por moderación.');
 
         return $next($request);
     }

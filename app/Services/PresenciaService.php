@@ -25,7 +25,7 @@ class PresenciaService
     /** @return Builder<User> */
     public function usuariosEnLinea(): Builder
     {
-        return User::query()->whereNull('bloqueado_en')->whereExists(
+        return User::query()->sinBloqueo()->whereExists(
             DB::table('presencias')
                 ->whereColumn('presencias.user_id', 'users.id')
                 ->where('visible_hasta', '>', now())

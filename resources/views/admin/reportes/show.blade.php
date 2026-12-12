@@ -11,7 +11,8 @@
     $autor = $contenido?->autor;
     $esAnonimo = $esResena ? $contenido?->anonima : (! $esMensaje && $contenido?->anonimo);
     $nombrePublico = $esMensaje ? $autor?->name : $contenido?->nombreAutorPublico();
-    $puedeSancionar = $autor && ! $autor->esAdministrador() && ! $autor->bloqueado_en;
+    $puedeSancionar = $autor && ! $autor->esAdministrador();
+    $sancionElegida = (string) old('sancion');
 @endphp
 
 @section('contenido')
@@ -99,6 +100,41 @@
                         </ul>
                     </section>
                 @endif
+
+                @if ($autor && ! $autor->esAdministrador())
+                    <section class="tarjeta p-6">
+                        <h2 class="font-semibold text-stone-900">Sanciones de {{ $autor->name }}</h2>
+                        @if ($historial->isEmpty())
+                            <p class="mt-2 text-sm text-stone-500">Esta cuenta no tiene sanciones anteriores.</p>
+                        @else
+                            <ul class="mt-4 divide-y divide-stone-100">
+                                @foreach ($historial as $sancion)
+                                    <li class="flex items-start justify-between gap-3 py-3 text-sm">
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-stone-800">
+                                                {{ $sancion->tipo->etiqueta() }}
+                                                <span class="font-normal text-stone-500">· {{ $sancion->vence_en ? 'hasta el '.$sancion->finTexto() : 'hasta que se levante' }}</span>
+                                            </p>
+                                            <p class="mt-0.5 whitespace-pre-line text-stone-600 wrap-anywhere">«{{ $sancion->motivo }}»</p>
+                                            <p class="mt-0.5 text-xs text-stone-500">
+                                                {{ $sancion->administrador?->name ?? 'Administración' }} · <x-fecha :valor="$sancion->created_at" />
+                                                @if ($sancion->levantada_en)
+                                                    · levantada por {{ $sancion->levantador?->name ?? 'administración' }} <x-fecha :valor="$sancion->levantada_en" />
+                                                @endif
+                                            </p>
+                                        </div>
+                                        <span @class([
+                                            'insignia shrink-0',
+                                            'bg-rose-50 text-rose-700' => $sancion->estaVigente() && $sancion->esBloqueo(),
+                                            'bg-amber-100 text-amber-900' => $sancion->estaVigente() && ! $sancion->esBloqueo(),
+                                            'bg-stone-100 text-stone-600' => ! $sancion->estaVigente(),
+                                        ])>{{ $sancion->estado() }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </section>
+                @endif
             </div>
 
             <aside class="space-y-6">
@@ -121,42 +157,79 @@
                             La decisión cierra también los demás reportes pendientes sobre este contenido.
                             @if ($esResena) Retirar una reseña recalcula el promedio de la ficha. @endif
                         </p>
-                        <div class="mt-5 grid gap-2">
-                            @if (! $esMensaje)
-                            <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" data-confirmar="¿Retirar este contenido? Dejará de ser visible para todos.">
-                                @csrf
-                                <input type="hidden" name="decision" value="{{ \App\Enums\DecisionReporte::Retirado->value }}">
-                                <button class="btn-peligro w-full" @disabled($contenido?->trashed())><x-icono nombre="papelera" class="size-4" /> Retirar contenido</button>
-                            </form>
+                        <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" class="mt-5 space-y-5" data-confirmar="¿Resolver el reporte con esta decisión?">
+                            @csrf
+                            <fieldset>
+                                <legend class="etiqueta">Contenido</legend>
+                                @if ($esMensaje)
+                                    <input type="hidden" name="decision" value="{{ \App\Enums\DecisionReporte::Conservado->value }}">
+                                    <p class="text-sm text-stone-600">Los mensajes privados se conservan. Puedes sancionar al autor.</p>
+                                @else
+                                    <div class="grid gap-1.5 text-sm text-stone-800">
+                                        <label class="flex items-center gap-2">
+                                            <input type="radio" name="decision" value="{{ \App\Enums\DecisionReporte::Conservado->value }}" class="accent-marca-700" @checked(old('decision', 'conservado') === 'conservado')>
+                                            Conservar
+                                        </label>
+                                        <label class="flex items-center gap-2">
+                                            <input type="radio" name="decision" value="{{ \App\Enums\DecisionReporte::Retirado->value }}" class="accent-marca-700" @checked(old('decision') === 'retirado') @disabled($contenido?->trashed())>
+                                            Retirar{{ $contenido?->trashed() ? ' (ya no está publicado)' : '' }}
+                                        </label>
+                                    </div>
+                                @endif
+                            </fieldset>
+
+                            @if ($puedeSancionar)
+                                <fieldset>
+                                    <legend class="etiqueta">Cuenta del autor</legend>
+                                    <div class="grid gap-1.5 text-sm text-stone-800">
+                                        <label class="flex items-center gap-2">
+                                            <input type="radio" name="sancion" value="" class="accent-marca-700" @checked($sancionElegida === '')>
+                                            Sin sanción
+                                        </label>
+                                        <label class="flex items-center gap-2">
+                                            <input type="radio" name="sancion" value="{{ \App\Enums\TipoSancion::Advertencia->value }}" class="accent-marca-700" @checked($sancionElegida === 'advertencia')>
+                                            Advertencia ({{ \App\Models\Sancion::DIAS_ADVERTENCIA }} días)
+                                        </label>
+                                        <label class="flex items-center gap-2">
+                                            <input type="radio" name="sancion" value="{{ \App\Enums\TipoSancion::Bloqueo->value }}" class="accent-marca-700" @checked($sancionElegida === 'bloqueo')>
+                                            Bloqueo
+                                        </label>
+                                    </div>
+
+                                    <label for="duracion" class="etiqueta mt-4">Duración del bloqueo</label>
+                                    <select id="duracion" name="duracion" class="campo">
+                                        @foreach (\App\Enums\DuracionBloqueo::cases() as $opcion)
+                                            <option value="{{ $opcion->value }}" @selected(old('duracion', \App\Enums\DuracionBloqueo::Semana->value) === $opcion->value)>{{ $opcion->etiqueta() }}</option>
+                                        @endforeach
+                                    </select>
+                                    <x-error campo="duracion" />
+
+                                    <label for="motivo" class="etiqueta mt-4">Motivo para el autor</label>
+                                    <textarea id="motivo" name="motivo" rows="3" maxlength="500" class="campo">{{ old('motivo') }}</textarea>
+                                    <p class="mt-1 text-xs text-stone-500">Obligatorio si hay sanción. El autor lo verá en su cuenta.</p>
+                                    <x-error campo="motivo" />
+                                </fieldset>
+                            @elseif ($autor)
+                                <p class="text-sm text-stone-500">Las cuentas de administración no admiten sanciones.</p>
                             @endif
-                            @if ($puedeSancionar && ! $autor->advertido_en)
-                                <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" class="space-y-2">
-                                    @csrf
-                                    <input type="hidden" name="decision" value="advertido">
-                                    <label for="advertencia" class="etiqueta">Mensaje para el autor</label>
-                                    <textarea id="advertencia" name="advertencia" rows="3" maxlength="500" class="campo" required>{{ old('advertencia') }}</textarea>
-                                    <x-error campo="advertencia" />
-                                    <button class="btn-secundario w-full">Enviar advertencia</button>
-                                </form>
-                            @elseif ($puedeSancionar)
-                                <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}" data-confirmar="La cuenta ya recibió una advertencia. ¿Bloquear su acceso?">
-                                    @csrf
-                                    <input type="hidden" name="decision" value="bloqueado">
-                                    <button class="btn-peligro w-full">Bloquear cuenta</button>
-                                </form>
-                            @endif
-                            <form method="POST" action="{{ route('admin.reportes.resolver', $reporte) }}">
-                                @csrf
-                                <input type="hidden" name="decision" value="{{ \App\Enums\DecisionReporte::Conservado->value }}">
-                                <button class="btn-secundario w-full"><x-icono nombre="check" class="size-4" /> Ignorar reporte</button>
-                            </form>
-                        </div>
+
+                            <button class="btn-primario w-full"><x-icono nombre="check" class="size-4" /> Resolver reporte</button>
+                        </form>
                     </section>
                 @else
                     <section class="tarjeta p-6">
                         <h2 class="font-semibold text-stone-900">Resolución</h2>
                         <dl class="mt-4 space-y-3 text-sm">
                             <div><dt class="text-xs text-stone-500">Decisión</dt><dd class="font-medium text-stone-900">{{ $reporte->decision->etiqueta() }}</dd></div>
+                            @if ($sancionDelReporte)
+                                <div>
+                                    <dt class="text-xs text-stone-500">Sanción al autor</dt>
+                                    <dd class="text-stone-900">
+                                        {{ $sancionDelReporte->tipo->etiqueta() }} {{ $sancionDelReporte->vence_en ? 'hasta el '.$sancionDelReporte->finTexto() : 'hasta que se levante' }}
+                                        <span class="text-stone-500">({{ mb_strtolower($sancionDelReporte->estado()) }})</span>
+                                    </dd>
+                                </div>
+                            @endif
                             <div><dt class="text-xs text-stone-500">Resuelto por</dt><dd class="text-stone-900">{{ $reporte->resolutor?->name ?? '—' }}</dd></div>
                             <div><dt class="text-xs text-stone-500">Fecha</dt><dd class="text-stone-900"><x-fecha :valor="$reporte->resuelto_en" /></dd></div>
                         </dl>

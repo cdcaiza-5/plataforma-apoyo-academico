@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\DecisionReporte;
+use App\Enums\DuracionBloqueo;
 use App\Enums\EstadoReporte;
+use App\Enums\TipoSancion;
 use App\Exceptions\PlataformaException;
 use App\Http\Controllers\Controller;
 use App\Models\AdjuntoMensaje;
 use App\Models\Reporte;
+use App\Models\Sancion;
 use App\Services\ArchivoService;
 use App\Services\ModeracionService;
 use Illuminate\Http\Request;
@@ -43,9 +46,16 @@ class ReporteController extends Controller
         ]);
 
         $columna = $reporte->columnaContenido();
+        $autor = $reporte->contenido()?->autor;
 
         return response()->view('admin.reportes.show', [
             'reporte' => $reporte,
+            'sancionDelReporte' => $reporte->sancion,
+            // Sin la regla de «advertir antes de bloquear», el historial es lo que orienta la decisión.
+            'historial' => $autor === null ? collect() : Sancion::with(['administrador:id,name', 'levantador:id,name'])
+                ->where('user_id', $autor->id)
+                ->latest()->orderByDesc('id')
+                ->get(),
             'otros' => Reporte::with('reportante:id,name')
                 ->where($columna, $reporte->{$columna})
                 ->whereKeyNot($reporte->id)
@@ -78,19 +88,32 @@ class ReporteController extends Controller
     {
         $datos = $request->validate([
             'decision' => ['required', Rule::enum(DecisionReporte::class)],
-            'advertencia' => ['required_if:decision,advertido', 'nullable', 'string', 'max:500'],
+            'sancion' => ['nullable', Rule::enum(TipoSancion::class)],
+            'duracion' => ['nullable', 'required_if:sancion,bloqueo', Rule::enum(DuracionBloqueo::class)],
+            'motivo' => ['nullable', 'required_with:sancion', 'string', 'max:500'],
+        ], [
+            'motivo.required_with' => 'Escribe el motivo de la sanción: el autor lo verá en su cuenta.',
+            'duracion.required_if' => 'Elige cuánto dura el bloqueo.',
         ]);
 
+        $decision = DecisionReporte::from($datos['decision']);
+        $sancion = TipoSancion::tryFrom($datos['sancion'] ?? '');
+        $duracion = $sancion === TipoSancion::Bloqueo ? DuracionBloqueo::tryFrom($datos['duracion'] ?? '') : null;
+
         try {
-            $cerrados = $servicio->resolver($request->user(), $reporte, DecisionReporte::from($datos['decision']), $datos['advertencia'] ?? null);
+            $cerrados = $servicio->resolver($request->user(), $reporte, $decision, $sancion, $datos['motivo'] ?? null, $duracion);
         } catch (PlataformaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage());
         }
 
-        $decision = DecisionReporte::from($datos['decision']);
+        $resumen = $decision->etiqueta().match ($sancion) {
+            TipoSancion::Advertencia => ' y advertencia enviada',
+            TipoSancion::Bloqueo => ' y cuenta bloqueada ('.mb_strtolower($duracion->etiqueta()).')',
+            null => '',
+        };
         $extra = $cerrados > 1 ? " Se cerraron {$cerrados} reportes sobre el mismo contenido." : '';
 
         return redirect()->route('admin.reportes.index')
-            ->with('exito', "Reporte resuelto: {$decision->etiqueta()}.".$extra);
+            ->with('exito', "Reporte resuelto: {$resumen}.".$extra);
     }
 }

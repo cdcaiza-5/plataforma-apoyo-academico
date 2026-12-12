@@ -60,7 +60,7 @@
                 @endif
 
                 <div class="mt-5 flex flex-wrap gap-2">
-                    @if ($elemento->activo)
+                    @if ($elemento->activo && ! auth()->user()?->estaBloqueado())
                         <a href="{{ route('resenas.create', [$elemento->tipo() => $elemento->id]) }}" class="btn-primario">
                             <x-icono nombre="estrella" class="size-4" /> Escribir reseña
                         </a>

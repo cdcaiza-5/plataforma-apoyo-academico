@@ -53,7 +53,7 @@
         @include('partials.reacciones', ['resena' => $resena])
 
         <div class="flex flex-wrap items-center gap-1">
-            @auth
+            @activo
                 @if (! $esAutor && ! $resena->anonima)
                     @include('partials.iniciar-chat', ['tipo' => 'resena', 'id' => $resena->id])
                 @endif
@@ -91,7 +91,7 @@
                         </form>
                     @endif
                 @endif
-            @endauth
+            @endactivo
         </div>
     </footer>
 

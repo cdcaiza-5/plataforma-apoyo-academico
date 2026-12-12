@@ -21,7 +21,7 @@ class ChatController extends Controller
         $q = trim($request->validate(['q' => 'nullable|string|max:100'])['q'] ?? '');
         $personas = $q === '' ? collect() : User::query()
             ->whereKeyNot($usuario->id)
-            ->whereNull('bloqueado_en')
+            ->sinBloqueo()
             ->whereLike('name', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%')
             ->orderBy('name')->orderBy('id')->limit(20)->get(['id', 'name', 'foto_perfil']);
 

@@ -25,7 +25,7 @@
                 </dl>
             </aside>
 
-            @unless ($usuario->bloqueado_en)
+            @unless ($usuario->estaBloqueado())
             <div class="space-y-6">
                 <section class="tarjeta p-6 sm:p-8">
                     <h2 class="titulo-seccion">Foto de perfil</h2>

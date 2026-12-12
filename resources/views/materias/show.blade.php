@@ -33,7 +33,7 @@
 
         <section class="pt-6">
             @if ($pestana === 'resenas')
-                @if ($materia->activo && $resenas->total() > 0)
+                @if ($materia->activo && $resenas->total() > 0 && ! auth()->user()?->estaBloqueado())
                     <a href="{{ route('resenas.create', ['materia' => $materia->id, 'docente' => $docente]) }}" class="btn-primario mb-4">Reseñar esta materia</a>
                 @endif
                 @if ($materia->profesores->isNotEmpty())
@@ -64,7 +64,7 @@
                         @include('partials.resena', ['resena' => $resena, 'favoritas' => $favoritas])
                     @empty
                         <x-vacio icono="estrella" :titulo="$docente ? 'Aún no hay reseñas con este profesor' : 'Esta materia todavía no tiene reseñas'" class="mt-6">
-                            @if ($materia->activo)
+                            @if ($materia->activo && ! auth()->user()?->estaBloqueado())
                                 <a href="{{ route('resenas.create', ['materia' => $materia->id, 'docente' => $docente]) }}" class="enlace">Escribe la primera reseña</a>.
                             @endif
                         </x-vacio>
@@ -80,7 +80,7 @@
                         @include('partials.recurso', ['recurso' => $recurso, 'favoritos' => $recursosFavoritos])
                     @empty
                         <x-vacio icono="carpeta" titulo="Aún no hay recursos para esta materia" class="mt-6">
-                            @if ($materia->activo)
+                            @if ($materia->activo && ! auth()->user()?->estaBloqueado())
                                 Comparte apuntes, guías o ejercicios en PDF o imagen. <a href="{{ route('recursos.create', ['materia' => $materia->id]) }}" class="enlace">Compartir un recurso</a>.
                             @endif
                         </x-vacio>

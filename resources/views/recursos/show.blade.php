@@ -14,7 +14,7 @@
 
         @include('partials.recurso', ['recurso' => $recurso, 'favoritos' => $esFavorito ? [$recurso->id] : [], 'mostrarMateria' => true])
 
-        @auth
+        @activo
             @if ($recurso->esDe(auth()->user()) || auth()->user()->esAdministrador())
                 <form method="POST" action="{{ route('recursos.destroy', $recurso) }}" class="mt-4 flex justify-end"
                     data-confirmar="¿Eliminar este recurso y sus archivos? Esta acción no se puede deshacer.">
@@ -25,6 +25,6 @@
                     </button>
                 </form>
             @endif
-        @endauth
+        @endactivo
     </div>
 @endsection

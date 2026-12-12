@@ -35,9 +35,13 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 
 El panel de [Administración](http://localhost:8000/admin) permite gestionar profesores y materias, consultar usuarios y resolver reportes.
 
-- En **Reportes** llegan las denuncias de reseñas, comentarios y mensajes privados. Un administrador puede ignorarlas, enviar una advertencia con un mensaje o bloquear una cuenta que ya recibió una advertencia. El autor ve la advertencia en la plataforma.
+- En **Reportes** llegan las denuncias de reseñas, comentarios y mensajes privados. Cada decisión indica qué pasa con el contenido (conservarlo o retirarlo; los mensajes privados se conservan) y, si hace falta, sanciona al autor:
+  - **Advertencia**: se muestra al autor durante 30 días y no limita su cuenta.
+  - **Bloqueo** de 1, 7 o 30 días, o hasta que se levante. La cuenta bloqueada puede iniciar sesión y consultar, pero no publicar, comentar, reaccionar, reportar ni usar los mensajes.
+
+  No hace falta advertir antes de bloquear: el reporte muestra el historial de sanciones del autor para decidir según la gravedad. Toda sanción lleva un motivo, que el autor ve en la plataforma junto con la fecha de fin.
 - En los reportes de reseñas y comentarios anónimos, únicamente administración puede ver la cuenta real del autor. En un reporte de chat, administración puede consultar el mensaje reportado y sus adjuntos.
-- En **Usuarios** se ven las cuentas **Sin novedad**, **Advertidas** o **Bloqueadas**, con el texto y la fecha de la advertencia cuando exista.
+- En **Usuarios** se ven las sanciones vigentes de cada cuenta, con su motivo y su fecha de fin. Las sanciones vencen solas; **Quitar advertencia** y **Desbloquear** sirven para corregir un error y quedan en el historial.
 - Los administradores pueden retirar reseñas y comentarios, y eliminar recursos académicos desde sus fichas. Las reseñas retiradas dejan de aparecer públicamente y se excluyen del promedio.
 
 ## Stack
@@ -208,7 +212,7 @@ Instala las dependencias con `docker compose run --rm --no-deps app composer ins
 | `/mensajes` | Buscar personas, consultar conversaciones, reportar mensajes y bloquear contactos |
 | `/usuarios/en-linea` | Ver usuarios conectados e iniciar un chat |
 | `/perfil`, `/perfil/historial`, `/perfil/favoritos` | Editar nombre y foto, gestionar la cuenta y consultar historial y favoritos |
-| `/admin`, `/admin/reportes`, `/admin/usuarios` | Revisar reportes y estados de moderación |
+| `/admin`, `/admin/reportes`, `/admin/usuarios` | Revisar reportes, sancionar cuentas y levantar sanciones |
 | `POST /api/auth/registro` | Solicitar un código. Devuelve `202` y `registro_id` |
 | `POST /api/auth/registro/codigo` | Enviar `registro_id` y `codigo` como texto. Devuelve `201` con JWT |
 | `POST /api/auth/login`, `GET /api/auth/yo`, `POST /api/auth/logout` | Iniciar, consultar o cerrar sesión en la API |

@@ -159,8 +159,8 @@ class ChatService
 
     public function comunicacionDisponible(User $usuario, User $otraPersona): bool
     {
-        return $usuario->bloqueado_en === null
-            && $otraPersona->bloqueado_en === null
+        return ! $usuario->estaBloqueado()
+            && ! $otraPersona->estaBloqueado()
             && ! $this->bloqueoPersonal($usuario, $otraPersona)
             && ! $this->bloqueoPersonal($otraPersona, $usuario);
     }

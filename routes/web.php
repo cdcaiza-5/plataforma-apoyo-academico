@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [InicioController::class, 'index'])->name('inicio');
 Route::get('/buscar', [InicioController::class, 'buscar'])->name('buscar');
 Route::get('/estado', [InicioController::class, 'estado'])->name('estado');
+Route::view('/normas', 'normas')->name('normas');
 
 Route::get('/profesores', [ProfesorController::class, 'index'])->name('profesores.index');
 Route::get('/profesores/{profesor}', [ProfesorController::class, 'show'])->name('profesores.show');
@@ -91,6 +92,7 @@ Route::middleware(['auth', CuentaActiva::class])->group(function () {
     Route::get('/perfil', [PerfilController::class, 'show'])->withoutMiddleware(CuentaActiva::class)->name('perfil');
     Route::put('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
     Route::put('/perfil/foto', [PerfilController::class, 'actualizarFoto'])->name('perfil.foto.actualizar');
+    Route::delete('/perfil/bienvenida', [PerfilController::class, 'ocultarBienvenida'])->name('perfil.bienvenida.ocultar');
     Route::get('/perfiles/{usuario}/foto', [PerfilController::class, 'foto'])->whereNumber('usuario')->withoutMiddleware(CuentaActiva::class)->name('perfil.foto');
     Route::put('/perfil/contrasena', [PerfilController::class, 'cambiarContrasena'])->name('perfil.contrasena');
     Route::get('/perfil/historial', [PerfilController::class, 'historial'])->name('perfil.historial');

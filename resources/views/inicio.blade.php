@@ -43,6 +43,10 @@
     </section>
 
     <div class="mx-auto flex max-w-6xl flex-col gap-12 px-4 pt-12 pb-16 sm:px-6">
+        @if ($primerosPasos)
+            @include('partials.primeros-pasos', ['pasos' => $primerosPasos])
+        @endif
+
         {{-- Mejor valorados: dos rankings con filas --}}
         <section class="grid gap-12 lg:grid-cols-2" aria-label="Mejor valorados">
             <div>

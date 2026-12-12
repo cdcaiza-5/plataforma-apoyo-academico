@@ -53,6 +53,7 @@
                                 @else
                                     Este aviso se muestra hasta el {{ $aviso->finTexto() }}. Si vuelve a ocurrir, tu cuenta puede ser bloqueada.
                                 @endif
+                                <a href="{{ route('normas') }}" class="font-medium underline underline-offset-2">Normas de la comunidad</a>
                             </p>
                         </div>
                     </aside>

@@ -9,6 +9,7 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - Los visitantes pueden consultar el catálogo, las reseñas y los recursos públicos.
 - El registro envía un código de seis dígitos por correo. La cuenta se crea después de verificarlo. El código vence en 10 minutos y admite hasta cinco intentos.
 - El inicio de sesión usa JWT en una cookie `HttpOnly` para la web y un token Bearer para la API. El cierre de sesión revoca el token.
+- Las cuentas de estudiante ven **Primeros pasos** en el inicio: escribir la primera reseña, reaccionar o comentar, guardar un favorito y poner una foto de perfil. Cada paso se marca solo con la actividad de la cuenta. El panel desaparece al completarlos o con **Ocultar primeros pasos**, y no se muestra a administración ni a cuentas bloqueadas.
 - En **Mi cuenta** se puede cambiar el nombre de usuario, la foto de perfil (JPG, PNG o WebP de hasta 2 MB) y la contraseña. El menú de cuenta también incluye el historial y los favoritos. La cuenta de administración no se obtiene con el registro: se crea en el servidor con `php artisan admin:crear`.
 
 ### Catálogo y publicaciones
@@ -40,6 +41,7 @@ El panel de [Administración](http://localhost:8000/admin) permite gestionar pro
   - **Bloqueo** de 1, 7 o 30 días, o hasta que se levante. La cuenta bloqueada puede iniciar sesión y consultar, pero no publicar, comentar, reaccionar, reportar ni usar los mensajes.
 
   No hace falta advertir antes de bloquear: el reporte muestra el historial de sanciones del autor para decidir según la gravedad. Toda sanción lleva un motivo, que el autor ve en la plataforma junto con la fecha de fin.
+- Las [Normas de la comunidad](http://localhost:8000/normas) explican qué se puede publicar, qué muestra el anonimato a administración y cómo funcionan los reportes y las sanciones. Se enlazan desde el pie de página, el formulario de reporte, el aviso de sanción y los primeros pasos.
 - En los reportes de reseñas y comentarios anónimos, únicamente administración puede ver la cuenta real del autor. En un reporte de chat, administración puede consultar el mensaje reportado y sus adjuntos.
 - En **Usuarios** se ven las sanciones vigentes de cada cuenta, con su motivo y su fecha de fin. Las sanciones vencen solas; **Quitar advertencia** y **Desbloquear** sirven para corregir un error y quedan en el historial.
 - Los administradores pueden retirar reseñas y comentarios, y eliminar recursos académicos desde sus fichas. Las reseñas retiradas dejan de aparecer públicamente y se excluyen del promedio.
@@ -208,6 +210,7 @@ Instala las dependencias con `docker compose run --rm --no-deps app composer ins
 |---|---|
 | `/profesores`, `/materias`, `/buscar` | Consultar el catálogo |
 | `/materias/semestres`, `/malla-software` | Explorar el plan por semestre y abrir el PDF original |
+| `/normas` | Leer las normas de la comunidad y cómo se modera |
 | `/registro`, `/registro/codigo`, `/login` | Solicitar código, confirmar registro e iniciar sesión |
 | `/mensajes` | Buscar personas, consultar conversaciones, reportar mensajes y bloquear contactos |
 | `/usuarios/en-linea` | Ver usuarios conectados e iniciar un chat |

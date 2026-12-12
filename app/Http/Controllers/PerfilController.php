@@ -59,6 +59,13 @@ class PerfilController extends Controller
         return back()->with('exito', 'Tu foto de perfil fue actualizada.');
     }
 
+    public function ocultarBienvenida(Request $request, PerfilService $servicio)
+    {
+        $servicio->ocultarBienvenida($request->user());
+
+        return back()->with('exito', 'Ocultamos los primeros pasos. Las normas de la comunidad siguen al pie de cada página.');
+    }
+
     public function foto(User $usuario)
     {
         $ruta = $usuario->foto_perfil;

@@ -6,15 +6,19 @@ use App\Models\Materia;
 use App\Models\Profesor;
 use App\Models\Resena;
 use App\Services\ConsultaService;
+use App\Services\PerfilService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class InicioController extends Controller
 {
-    public function index(ConsultaService $consultas)
+    public function index(Request $request, ConsultaService $consultas, PerfilService $perfil)
     {
+        $usuario = $request->user();
+
         return view('inicio', [
+            'primerosPasos' => $usuario ? $perfil->primerosPasos($usuario) : null,
             'mejoresProfesores' => Profesor::activos()->where('total_resenas', '>', 0)
                 ->orderByDesc('promedio')->orderByDesc('total_resenas')->limit(4)->get(),
             'mejoresMaterias' => Materia::activos()->where('total_resenas', '>', 0)

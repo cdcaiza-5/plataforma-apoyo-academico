@@ -1,54 +1,54 @@
-{{-- Bienvenida de una cuenta de estudiante. Requiere: $pasos (PerfilService::primerosPasos) --}}
+{{-- Bienvenida de una cuenta de estudiante, junto al buscador del inicio. Requiere: $pasos (PerfilService::primerosPasos) --}}
 @php
     $guia = [
-        'resena' => ['Escribe tu primera reseña', 'Elige un profesor o una materia y califícalo de 1 a 5. El texto es opcional y puedes publicarla de forma anónima.', route('resenas.create'), 'Escribir reseña'],
-        'interaccion' => ['Reacciona o comenta', 'Abre la ficha de un profesor o una materia y responde a lo que contaron otros estudiantes.', route('materias.semestres'), 'Explorar materias'],
-        'favorito' => ['Guarda un favorito', 'Con «Guardar» en una reseña o un recurso lo encuentras después en Favoritos.', route('profesores.index'), 'Ver profesores'],
-        'foto' => ['Pon tu foto de perfil', 'JPG, PNG o WebP de hasta 2 MB. Se muestra junto a tu nombre.', route('perfil'), 'Ir a Mi cuenta'],
+        'resena' => ['Escribe tu primera reseña', 'Bastan las estrellas, y puede ser anónima.', route('resenas.create')],
+        'interaccion' => ['Reacciona o comenta una reseña', null, route('materias.semestres')],
+        'favorito' => ['Guarda una reseña o un recurso', 'Lo encuentras después en Favoritos.', route('profesores.index')],
+        'foto' => ['Pon tu foto de perfil', null, route('perfil')],
     ];
     $hechos = count(array_filter($pasos));
 @endphp
 
-<section class="border-y border-stone-200 py-6" aria-labelledby="primeros-pasos-titulo">
-    <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+<aside class="tarjeta mt-5 p-5 lg:self-start" aria-labelledby="primeros-pasos-titulo">
+    <div class="flex items-start justify-between gap-3">
         <div>
-            <h2 id="primeros-pasos-titulo" class="titulo-seccion">Primeros pasos</h2>
-            <p class="mt-1 text-sm text-stone-500">Hola, {{ auth()->user()->name }}. Cuatro cosas para empezar a usar la plataforma.</p>
+            <h2 id="primeros-pasos-titulo" class="font-serif text-lg font-semibold text-stone-900">Primeros pasos</h2>
+            <p class="text-sm text-stone-500"><span class="font-semibold text-stone-900">{{ $hechos }} de {{ count($pasos) }}</span> hechos</p>
         </div>
-        <p class="text-sm text-stone-600"><span class="font-semibold text-stone-900">{{ $hechos }} de {{ count($pasos) }}</span> hechos</p>
-    </header>
+        <form method="POST" action="{{ route('perfil.bienvenida.ocultar') }}">
+            @csrf
+            @method('DELETE')
+            <button class="btn-fantasma -mt-1.5 -mr-2.5 p-2.5" title="Ocultar primeros pasos" aria-label="Ocultar primeros pasos">
+                <x-icono nombre="x" class="size-4" />
+            </button>
+        </form>
+    </div>
     <div class="mt-3 h-1 bg-stone-200" aria-hidden="true">
         <div class="h-1 bg-marca-700" style="width: {{ round($hechos * 100 / count($pasos)) }}%"></div>
     </div>
 
-    <ol class="mt-5 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach ($guia as $clave => [$titulo, $texto, $url, $accion])
-            <li class="border-t border-stone-200 py-4 lg:border-t-0">
-                <p class="flex items-center gap-2.5 font-semibold text-stone-900">
-                    @if ($pasos[$clave])
-                        <span class="inline-flex size-6 shrink-0 items-center justify-center rounded bg-marca-700 text-white">
-                            <x-icono nombre="check" class="size-4" />
-                        </span>
-                        <span class="sr-only">Hecho:</span>
-                    @else
-                        <span class="inline-flex size-6 shrink-0 items-center justify-center rounded border border-stone-300 bg-white text-xs text-stone-600">{{ $loop->iteration }}</span>
-                    @endif
-                    {{ $titulo }}
-                </p>
-                <p class="mt-2 text-sm leading-relaxed text-stone-600">{{ $texto }}</p>
-                @unless ($pasos[$clave])
-                    <a href="{{ $url }}" class="enlace mt-2 inline-block text-sm">{{ $accion }} →</a>
-                @endunless
+    <ol class="mt-2 divide-y divide-stone-200">
+        @foreach ($guia as $clave => [$titulo, $ayuda, $url])
+            <li class="flex items-start gap-3 py-2.5" data-paso="{{ $clave }}" data-hecho="{{ $pasos[$clave] ? '1' : '0' }}">
+                @if ($pasos[$clave])
+                    <span class="mt-px inline-flex size-5 shrink-0 items-center justify-center rounded bg-marca-700 text-white">
+                        <x-icono nombre="check" class="size-3.5" />
+                    </span>
+                    <p class="text-sm text-stone-500"><span class="sr-only">Hecho: </span>{{ $titulo }}</p>
+                @else
+                    <span class="mt-px inline-flex size-5 shrink-0 items-center justify-center rounded border border-stone-300 text-xs text-stone-600">{{ $loop->iteration }}</span>
+                    <div class="min-w-0">
+                        <a href="{{ $url }}" class="enlace text-sm">{{ $titulo }}</a>
+                        @if ($ayuda)
+                            <p class="text-xs text-stone-500">{{ $ayuda }}</p>
+                        @endif
+                    </div>
+                @endif
             </li>
         @endforeach
     </ol>
 
-    <footer class="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4 text-sm text-stone-600">
-        <p>Antes de publicar, lee las <a href="{{ route('normas') }}" class="enlace">normas de la comunidad</a>.</p>
-        <form method="POST" action="{{ route('perfil.bienvenida.ocultar') }}">
-            @csrf
-            @method('DELETE')
-            <button class="btn-fantasma btn-chico">Ocultar primeros pasos</button>
-        </form>
-    </footer>
-</section>
+    <p class="mt-1 border-t border-stone-200 pt-3 text-xs text-stone-500">
+        Antes de publicar, lee las <a href="{{ route('normas') }}" class="enlace">normas de la comunidad</a>.
+    </p>
+</aside>

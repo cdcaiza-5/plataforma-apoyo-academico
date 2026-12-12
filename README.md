@@ -9,7 +9,7 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - Los visitantes pueden consultar el catálogo, las reseñas y los recursos públicos.
 - El registro envía un código de seis dígitos por correo. La cuenta se crea después de verificarlo. El código vence en 10 minutos y admite hasta cinco intentos.
 - El inicio de sesión usa JWT en una cookie `HttpOnly` para la web y un token Bearer para la API. El cierre de sesión revoca el token.
-- Las cuentas de estudiante ven **Primeros pasos** en el inicio: escribir la primera reseña, reaccionar o comentar, guardar un favorito y poner una foto de perfil. Cada paso se marca solo con la actividad de la cuenta. El panel desaparece al completarlos o con **Ocultar primeros pasos**, y no se muestra a administración ni a cuentas bloqueadas.
+- Las cuentas de estudiante ven la tarjeta **Primeros pasos** junto al buscador del inicio: escribir la primera reseña, reaccionar o comentar, guardar un favorito y poner una foto de perfil. Cada paso se marca solo con la actividad de la cuenta. La tarjeta desaparece al completarlos o al cerrarla con la ×, y no se muestra a administración ni a cuentas bloqueadas.
 - En **Mi cuenta** se puede cambiar el nombre de usuario, la foto de perfil (JPG, PNG o WebP de hasta 2 MB) y la contraseña. El menú de cuenta también incluye el historial y los favoritos. La cuenta de administración no se obtiene con el registro: se crea en el servidor con `php artisan admin:crear`.
 
 ### Catálogo y publicaciones

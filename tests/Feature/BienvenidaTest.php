@@ -21,16 +21,19 @@ class BienvenidaTest extends TestCase
 
         $this->comoUsuario($nuevo)->get(route('inicio'))->assertOk()
             ->assertSee('Primeros pasos')->assertSeeText('0 de 4 hechos')
-            ->assertSee('Escribir reseña →')->assertSee(route('normas'));
+            ->assertSee('data-paso="resena" data-hecho="0"', false)->assertSee(route('normas'));
 
         // Una reseña cuenta aunque después se borre.
         $propia = Resena::factory()->paraProfesor(Profesor::factory()->create())->create(['user_id' => $nuevo->id]);
         $propia->delete();
-        $this->get(route('inicio'))->assertSeeText('1 de 4 hechos')->assertDontSee('Escribir reseña →');
+        $this->get(route('inicio'))->assertSeeText('1 de 4 hechos')->assertSee('data-paso="resena" data-hecho="1"', false);
 
         $this->postJson(route('reacciones.store', $otra), ['tipo' => 'util'])->assertOk();
         $this->postJson(route('favoritos.alternar'), ['tipo' => 'resena', 'id' => $otra->id])->assertOk();
-        $this->get(route('inicio'))->assertSeeText('3 de 4 hechos')->assertSee('Ir a Mi cuenta →');
+        $this->get(route('inicio'))->assertSeeText('3 de 4 hechos')
+            ->assertSee('data-paso="interaccion" data-hecho="1"', false)
+            ->assertSee('data-paso="favorito" data-hecho="1"', false)
+            ->assertSee('data-paso="foto" data-hecho="0"', false);
 
         $nuevo->forceFill(['foto_perfil' => 'perfiles/foto.png'])->save();
         $this->get(route('inicio'))->assertOk()->assertDontSee('Primeros pasos');

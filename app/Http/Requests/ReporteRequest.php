@@ -22,6 +22,7 @@ class ReporteRequest extends FormRequest
             'motivo' => ['required', Rule::enum(MotivoReporte::class)],
             'detalle' => ['nullable', 'string', 'max:500'],
             'ocultar' => ['nullable', 'boolean'],
+            'bloquear' => ['nullable', 'boolean'],
         ];
     }
 }

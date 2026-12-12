@@ -19,13 +19,22 @@ class ReporteController extends Controller
                 MotivoReporte::from($request->validated('motivo')),
                 $request->validated('detalle'),
                 $request->boolean('ocultar'),
+                $request->boolean('bloquear'),
             );
         } catch (PlataformaException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('exito', $reporte->oculta_mensaje
-            ? 'Gracias. Un administrador revisará el mensaje; ya no se muestra en tu chat.'
-            : 'Gracias. Un administrador revisará el contenido reportado.');
+        if ($reporte->mensaje_id === null) {
+            return back()->with('exito', 'Gracias. Un administrador revisará el contenido reportado.');
+        }
+
+        $ademas = array_filter([
+            $reporte->oculta_mensaje ? 'ya no se muestra en tu chat' : null,
+            $request->boolean('bloquear') ? 'bloqueaste a este contacto' : null,
+        ]);
+
+        return back()->with('exito', 'Gracias. Un administrador revisará el mensaje'
+            .($ademas ? '; '.implode(' y ', $ademas) : '').'.');
     }
 }

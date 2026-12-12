@@ -130,6 +130,7 @@ class ChatTest extends TestCase
             ->assertSessionHas('exito', fn ($m) => str_contains($m, 'ya no se muestra en tu chat'));
         $this->post(route('reportes.store'), ['tipo' => 'mensaje', 'id' => $visible->id, 'motivo' => 'spam'])
             ->assertSessionHas('exito', fn ($m) => ! str_contains($m, 'ya no se muestra'));
+        $this->assertDatabaseCount('bloqueos_chat', 0);
 
         // Queda tras «Ver», sin borrarse, y ya no se ofrece reportarlo otra vez.
         $this->get($chat)->assertOk()
@@ -147,6 +148,25 @@ class ChatTest extends TestCase
         $this->comoUsuario($lector)->post(route('reportes.store'), ['tipo' => 'resena', 'id' => $resena->id, 'motivo' => 'spam', 'ocultar' => '1'])
             ->assertSessionHas('exito');
         $this->assertFalse(Reporte::where('resena_id', $resena->id)->sole()->oculta_mensaje);
+    }
+
+    public function test_al_reportar_un_mensaje_se_puede_bloquear_al_contacto(): void
+    {
+        $autor = User::factory()->create();
+        $lector = User::factory()->create();
+        $chat = $this->comoUsuario($autor)->post(route('chat.directo', $lector))->headers->get('Location');
+        $this->post($chat, ['texto' => 'Mensaje que motiva el bloqueo'])->assertRedirect($chat);
+        $log = $this->capturarLog('mensajeria');
+
+        $this->comoUsuario($lector)->get($chat)->assertSee('Bloquear a este contacto');
+        $this->post(route('reportes.store'), ['tipo' => 'mensaje', 'id' => Mensaje::sole()->id, 'motivo' => 'ofensivo', 'bloquear' => '1'])
+            ->assertSessionHas('exito', fn ($m) => str_contains($m, 'bloqueaste a este contacto') && ! str_contains($m, 'ya no se muestra'));
+
+        $this->assertDatabaseHas('bloqueos_chat', ['bloqueante_id' => $lector->id, 'bloqueado_id' => $autor->id]);
+        $this->assertTrue($log->hasInfoThatContains('Contacto bloqueado'));
+        $this->get($chat)->assertSee('Bloqueaste a este contacto.')->assertSee('Mensaje que motiva el bloqueo');
+        $this->comoUsuario($autor)->post($chat, ['texto' => 'Otro intento'])->assertSessionHas('error');
+        $this->assertSame(1, Mensaje::count());
     }
 
     public function test_el_bloqueo_personal_detiene_envios_en_ambos_sentidos_y_es_reversible(): void

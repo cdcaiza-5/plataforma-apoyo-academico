@@ -23,11 +23,22 @@ class ReporteService
 {
     public const TIPOS = ['resena', 'comentario', 'mensaje'];
 
+    public function __construct(private ChatService $chat) {}
+
     /**
-     * Con $ocultar, el mensaje reportado deja de mostrarse en el chat de quien lo
-     * reporta (solo para mensajes; no se borra ni cambia para el autor).
+     * Solo para mensajes: con $ocultar, el mensaje deja de mostrarse en el chat de
+     * quien lo reporta (no se borra ni cambia para el autor); con $bloquear, además
+     * se bloquea al autor como contacto, igual que con «Bloquear contacto».
      */
-    public function reportar(User $usuario, string $tipo, int $id, MotivoReporte $motivo, ?string $detalle = null, bool $ocultar = false): Reporte
+    public function reportar(
+        User $usuario,
+        string $tipo,
+        int $id,
+        MotivoReporte $motivo,
+        ?string $detalle = null,
+        bool $ocultar = false,
+        bool $bloquear = false,
+    ): Reporte
     {
         $contenido = match ($tipo) {
             'resena' => Resena::find($id),
@@ -73,6 +84,11 @@ class ReporteService
             'motivo' => $motivo->value,
             'oculta_mensaje' => $reporte->oculta_mensaje,
         ]);
+
+        // El reporte ya quedó guardado; el bloqueo tiene su propia transacción y su log.
+        if ($bloquear && $contenido instanceof Mensaje) {
+            $this->chat->cambiarBloqueo($usuario, $contenido->autor, true);
+        }
 
         return $reporte;
     }

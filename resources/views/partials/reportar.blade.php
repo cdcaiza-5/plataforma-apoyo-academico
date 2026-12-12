@@ -29,10 +29,16 @@
             <textarea name="detalle" rows="2" maxlength="500" class="campo py-2" placeholder="Detalle (opcional)"></textarea>
         </label>
         @if ($tipo === 'mensaje')
-            <label class="flex items-start gap-2 text-sm text-stone-700">
-                <input type="checkbox" name="ocultar" value="1" checked class="mt-0.5 accent-marca-700">
-                Ocultar este mensaje en mi chat
-            </label>
+            <div class="space-y-1.5">
+                <label class="flex items-start gap-2 text-sm text-stone-700">
+                    <input type="checkbox" name="ocultar" value="1" checked class="mt-0.5 accent-marca-700">
+                    Ocultar este mensaje en mi chat
+                </label>
+                <label class="flex items-start gap-2 text-sm text-stone-700">
+                    <input type="checkbox" name="bloquear" value="1" class="mt-0.5 accent-marca-700">
+                    Bloquear a este contacto
+                </label>
+            </div>
         @endif
         <button class="btn-peligro btn-chico w-full">Enviar reporte</button>
     </form>

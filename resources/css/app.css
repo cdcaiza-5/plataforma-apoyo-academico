@@ -218,6 +218,8 @@
 
         .fila__nota {
             grid-column: 2;
+            flex-wrap: wrap;
+            row-gap: 0.25rem;
         }
 
         .fila--rango .fila__nota {

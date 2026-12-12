@@ -75,14 +75,9 @@
 
                     <div class="mt-2 border-t border-stone-200">
                         @foreach ($materias as $materia)
-                            <x-tarjeta-elemento :elemento="$materia">
-                                @if ($materia->semestre || $materia->recursos_count)
-                                    <p class="mt-1 text-sm text-stone-500">
-                                        {{ collect([
-                                            $materia->semestre ? 'Semestre '.$materia->semestre : null,
-                                            $materia->recursos_count ? $materia->recursos_count.' '.($materia->recursos_count === 1 ? 'recurso' : 'recursos') : null,
-                                        ])->filter()->join(' · ') }}
-                                    </p>
+                            <x-tarjeta-elemento :elemento="$materia" :recursos="$materia->recursos_count">
+                                @if ($materia->semestre)
+                                    <p class="mt-1 text-sm text-stone-500">Semestre {{ $materia->semestre }}</p>
                                 @endif
                             </x-tarjeta-elemento>
                         @endforeach

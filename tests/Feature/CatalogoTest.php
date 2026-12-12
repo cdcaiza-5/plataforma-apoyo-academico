@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Materia;
 use App\Models\Profesor;
+use App\Models\Recurso;
 use App\Models\Resena;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,6 +54,16 @@ class CatalogoTest extends TestCase
             ->assertSee('Reseña de esta ficha, cuatro estrellas.')
             ->assertDontSee('Reseña que pertenece a otra ficha.')
             ->assertSee('4.5');
+    }
+
+    public function test_el_catalogo_de_materias_muestra_cuantos_recursos_tiene_cada_una(): void
+    {
+        $sinRecursos = Materia::factory()->create(['nombre' => 'Materia sin material']);
+        $conRecurso = Materia::factory()->create(['nombre' => 'Materia con material']);
+        Recurso::factory()->for($conRecurso)->create();
+
+        $this->get(route('materias.index'))->assertOk()
+            ->assertSeeInOrder(['Materia con material', '1 recurso', 'Materia sin material', 'Sin recursos']);
     }
 
     public function test_sin_resenas_se_muestra_sin_calificaciones(): void

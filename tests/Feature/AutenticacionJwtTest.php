@@ -18,6 +18,7 @@ class AutenticacionJwtTest extends TestCase
     public function test_se_puede_cambiar_el_nombre_y_reemplazar_la_foto_de_perfil(): void
     {
         $disco = \Illuminate\Support\Facades\Storage::fake('local');
+        $log = $this->capturarLog('autenticacion');
         $usuario = User::factory()->create();
         $this->comoUsuario($usuario)->put(route('perfil.actualizar'), ['name' => 'nuevo.nombre'])->assertSessionHas('exito');
         $this->put(route('perfil.foto.actualizar'), ['foto' => $this->pdfValido('falso.png')])->assertSessionHasErrors('foto');
@@ -30,6 +31,7 @@ class AutenticacionJwtTest extends TestCase
         $disco->assertExists($usuario->fresh()->foto_perfil);
         $this->get(route('perfil'))->assertOk()->assertSee('nuevo.nombre')->assertSee(route('perfil.foto', $usuario));
         $this->get(route('perfil.foto', $usuario))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->assertCount(2, collect($log->getRecords())->where('message', 'Foto de perfil actualizada'));
     }
 
     public function test_el_registro_crea_un_estudiante_y_entrega_el_jwt_en_cookie_httponly(): void

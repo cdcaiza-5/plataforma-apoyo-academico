@@ -121,8 +121,13 @@ class ChatTest extends TestCase
         $segundo = User::factory()->create();
         $chat = $this->comoUsuario($primero)->post(route('chat.directo', $segundo))->headers->get('Location');
         $id = basename($chat);
+        $log = $this->capturarLog('mensajeria');
 
         $this->put(route('chat.bloqueo', $id))->assertRedirect($chat);
+        $this->put(route('chat.bloqueo', $id))->assertRedirect($chat);
+        $bloqueos = collect($log->getRecords())->where('message', 'Contacto bloqueado');
+        $this->assertCount(1, $bloqueos, 'Repetir el bloqueo no se registra de nuevo');
+        $this->assertSame(['usuario' => $primero->id, 'contacto' => $segundo->id], $bloqueos->first()->context);
         $this->get($chat)->assertSee('Bloqueaste a este contacto.');
         $this->post($chat, ['texto' => 'Intento del bloqueante'])->assertSessionHas('error');
         $this->comoUsuario($segundo)->post($chat, ['texto' => 'Intento del bloqueado'])->assertSessionHas('error');
@@ -132,6 +137,7 @@ class ChatTest extends TestCase
         $this->assertDatabaseCount('mensajes', 0);
 
         $this->comoUsuario($primero)->delete(route('chat.bloqueo', $id))->assertRedirect($chat);
+        $this->assertTrue($log->hasInfoThatContains('Contacto desbloqueado'));
         $this->comoUsuario($segundo)->post($chat, ['texto' => 'Contacto restablecido'])->assertRedirect($chat);
         $this->assertDatabaseCount('mensajes', 1);
     }

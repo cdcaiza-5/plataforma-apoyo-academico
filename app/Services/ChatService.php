@@ -145,16 +145,22 @@ class ChatService
 
     public function cambiarBloqueo(User $usuario, User $otraPersona, bool $bloquear): void
     {
-        DB::transaction(function () use ($usuario, $otraPersona, $bloquear) {
+        $cambios = DB::transaction(function () use ($usuario, $otraPersona, $bloquear) {
             $this->bloquearParticipantes($usuario->id, $otraPersona->id);
             $par = ['bloqueante_id' => $usuario->id, 'bloqueado_id' => $otraPersona->id];
 
-            if ($bloquear) {
-                DB::table('bloqueos_chat')->insertOrIgnore($par);
-            } else {
-                DB::table('bloqueos_chat')->where($par)->delete();
-            }
+            return $bloquear
+                ? DB::table('bloqueos_chat')->insertOrIgnore($par)
+                : DB::table('bloqueos_chat')->where($par)->delete();
         });
+
+        // Repetir la misma acción no cambia nada y no se registra.
+        if ($cambios > 0) {
+            Log::channel('mensajeria')->info($bloquear ? 'Contacto bloqueado' : 'Contacto desbloqueado', [
+                'usuario' => $usuario->id,
+                'contacto' => $otraPersona->id,
+            ]);
+        }
     }
 
     public function comunicacionDisponible(User $usuario, User $otraPersona): bool

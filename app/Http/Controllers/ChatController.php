@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ArchivoInvalidoException;
 use App\Exceptions\PlataformaException;
+use App\Http\Controllers\Concerns\SirveAdjuntosDeMensajes;
 use App\Models\AdjuntoMensaje;
 use App\Models\Conversacion;
 use App\Models\Mensaje;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Storage;
 
 class ChatController extends Controller
 {
+    use SirveAdjuntosDeMensajes;
+
     public function index(Request $request)
     {
         $usuario = $request->user();
@@ -99,12 +102,12 @@ class ChatController extends Controller
         return redirect()->route('chat.show', $chat);
     }
 
-    public function adjunto(Request $request, Conversacion $chat, AdjuntoMensaje $adjunto, ChatService $servicio, ArchivoService $archivos)
+    public function adjunto(Request $request, Conversacion $chat, AdjuntoMensaje $adjunto, ChatService $servicio)
     {
         $this->exigirParticipante($servicio, $chat, $request, 'ver adjunto');
         abort_unless($chat->mensajes()->whereKey($adjunto->mensaje_id)->exists(), 404);
 
-        return $archivos->servirAdjuntoMensaje($adjunto);
+        return $this->responderAdjunto($adjunto);
     }
 
     public function gif(Request $request, Conversacion $chat, Mensaje $mensaje, ChatService $servicio)

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\ArchivoInvalidoException;
 use App\Exceptions\ContrasenaIncorrectaException;
 use App\Exceptions\NombreDuplicadoException;
 use App\Models\User;
@@ -33,13 +34,15 @@ class PerfilService
         Log::channel('autenticacion')->info('Nombre de usuario actualizado', ['usuario' => $usuario->id]);
     }
 
-    public function actualizarFoto(User $usuario, UploadedFile $foto): bool
+    public function actualizarFoto(User $usuario, UploadedFile $foto): void
     {
         $disco = Storage::disk(ArchivoService::DISCO);
         $ruta = $foto->store('perfiles', ArchivoService::DISCO);
 
         if ($ruta === false) {
-            return false;
+            Log::channel('autenticacion')->warning('Foto de perfil rechazada: no se pudo guardar', ['usuario' => $usuario->id]);
+
+            throw new ArchivoInvalidoException($foto->getClientOriginalName(), 'no se pudo guardar, intenta de nuevo');
         }
 
         try {
@@ -60,7 +63,7 @@ class PerfilService
             $disco->delete($anterior);
         }
 
-        return true;
+        Log::channel('autenticacion')->info('Foto de perfil actualizada', ['usuario' => $usuario->id]);
     }
 
     /**

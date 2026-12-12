@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Exceptions\ArchivoInvalidoException;
-use App\Models\AdjuntoMensaje;
 use finfo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -119,18 +118,6 @@ class ArchivoService
         }
 
         return $guardados;
-    }
-
-    public function servirAdjuntoMensaje(AdjuntoMensaje $adjunto)
-    {
-        $disco = Storage::disk(self::DISCO);
-        abort_unless($disco->exists($adjunto->ruta), 404);
-
-        return $disco->response($adjunto->ruta, $adjunto->nombre_original, [
-            'Content-Type' => $adjunto->mime,
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ], $adjunto->esImagen() ? 'inline' : 'attachment');
     }
 
     /**

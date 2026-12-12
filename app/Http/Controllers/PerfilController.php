@@ -50,9 +50,13 @@ class PerfilController extends Controller
             'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=4096,max_height=4096'],
         ]);
 
-        return $servicio->actualizarFoto($request->user(), $datos['foto'])
-            ? back()->with('exito', 'Tu foto de perfil fue actualizada.')
-            : back()->withErrors(['foto' => 'No se pudo guardar la foto. Intenta de nuevo.']);
+        try {
+            $servicio->actualizarFoto($request->user(), $datos['foto']);
+        } catch (PlataformaException $e) {
+            return back()->withErrors(['foto' => $e->getMessage()]);
+        }
+
+        return back()->with('exito', 'Tu foto de perfil fue actualizada.');
     }
 
     public function foto(User $usuario)

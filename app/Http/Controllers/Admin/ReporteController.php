@@ -7,6 +7,7 @@ use App\Enums\DuracionBloqueo;
 use App\Enums\EstadoReporte;
 use App\Enums\TipoSancion;
 use App\Exceptions\PlataformaException;
+use App\Http\Controllers\Concerns\SirveAdjuntosDeMensajes;
 use App\Http\Controllers\Controller;
 use App\Models\AdjuntoMensaje;
 use App\Models\Reporte;
@@ -19,6 +20,8 @@ use Illuminate\Validation\Rule;
 
 class ReporteController extends Controller
 {
+    use SirveAdjuntosDeMensajes;
+
     public function index(Request $request)
     {
         $estado = EstadoReporte::tryFrom((string) $request->query('estado')) ?? EstadoReporte::Pendiente;
@@ -64,11 +67,11 @@ class ReporteController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
-    public function adjunto(Reporte $reporte, AdjuntoMensaje $adjunto, ArchivoService $archivos)
+    public function adjunto(Reporte $reporte, AdjuntoMensaje $adjunto)
     {
         abort_unless($reporte->mensaje_id === $adjunto->mensaje_id, 404);
 
-        return $archivos->servirAdjuntoMensaje($adjunto);
+        return $this->responderAdjunto($adjunto);
     }
 
     public function gif(Reporte $reporte)

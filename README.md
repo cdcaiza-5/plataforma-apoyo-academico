@@ -16,17 +16,18 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - Búsqueda de profesores y materias por nombre. Las fichas muestran promedios de calificaciones y reseñas ordenables.
 - Catálogo de Software con panel lateral para combinar la búsqueda por nombre o código y el filtro de semestre. El filtro se conserva al cambiar de vista.
 - Las fichas muestran qué materias se deben aprobar primero y cuáles habilita cada asignatura. Una reseña de materia puede incluir al profesor y aparecer también en su ficha.
-- El catálogo inicial trae las 48 materias de la malla de Software y 104 docentes con sus áreas, tomados del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Los docentes se asignan a las materias desde Administración; solo los datos de demostración traen asignaciones hechas (al menos dos docentes activos por materia, marcadas como referencia).
+- El catálogo inicial trae las 48 materias de la malla de Software y 104 docentes con sus áreas, tomados del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Los docentes se asignan a las materias desde Administración; la carga local incluye asignaciones (al menos dos docentes activos por materia, marcadas como referencia).
 - Las reseñas se identifican como **Solo profesor**, **Solo materia** o **Profesor en una materia**.
-- La base de demostración incluye los tres tipos con docentes y materias del catálogo actual. Los ejemplos llevan la etiqueta **Reseña de demostración**.
-- Reseñas y comentarios con nombre o anónimos, y reacciones. Los comentarios con nombre muestran **En línea** a usuarios autenticados cuando su autor está conectado. Los comentarios anónimos ocultan la identidad y el estado de conexión.
+- La carga local incluye reseñas de los tres tipos con docentes y materias del catálogo actual.
+- Reseñas y comentarios con nombre o anónimos, y reacciones. Los comentarios con nombre muestran **En línea** en verde o **Offline** en gris a usuarios autenticados. Los comentarios anónimos ocultan la identidad y el estado de conexión.
+- En una reseña, la puntuación de 1 a 5 estrellas es obligatoria y el texto es opcional.
 - Recursos académicos y adjuntos PDF, JPG y PNG de hasta 10 MB por archivo.
 
 ### Mensajería
 
 - Inicio de chat desde el buscador de personas o desde una reseña publicada con nombre o un recurso.
 - Las conversaciones iniciadas desde una publicación muestran un enlace a ella.
-- Los participantes pueden enviar texto y GIF de hasta 10 MB. El canal WebSocket del chat es privado.
+- Los participantes pueden enviar texto y hasta 5 archivos PDF, JPG, PNG, WebP o GIF de 10 MB cada uno. Pueden enviarlos sin texto y ver las fotos dentro del chat. El canal WebSocket es privado.
 - Desde una conversación puedes reportar mensajes recibidos y bloquear o desbloquear al contacto. El bloqueo personal se aplica de inmediato a nuevos mensajes en ambos sentidos y conserva el historial.
 - **Usuarios en línea** está disponible en Mensajes y en el menú de cuenta. La página visible confirma la presencia cada 30 segundos y el estado vence tras 90 segundos sin confirmación. Al cerrar sesión, se retira de inmediato la presencia de esa sesión. Si hay otra sesión activa, la cuenta sigue apareciendo.
 
@@ -35,7 +36,7 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 El panel de [Administración](http://localhost:8000/admin) permite gestionar profesores y materias, consultar usuarios y resolver reportes.
 
 - En **Reportes** llegan las denuncias de reseñas, comentarios y mensajes privados. Un administrador puede ignorarlas, enviar una advertencia con un mensaje o bloquear una cuenta que ya recibió una advertencia. El autor ve la advertencia en la plataforma.
-- En los reportes de reseñas y comentarios anónimos, únicamente administración puede ver la cuenta real del autor. En un reporte de chat, administración puede consultar el mensaje reportado y su GIF adjunto.
+- En los reportes de reseñas y comentarios anónimos, únicamente administración puede ver la cuenta real del autor. En un reporte de chat, administración puede consultar el mensaje reportado y sus adjuntos.
 - En **Usuarios** se ven las cuentas **Sin novedad**, **Advertidas** o **Bloqueadas**, con el texto y la fecha de la advertencia cuando exista.
 - Los administradores pueden retirar reseñas y comentarios, y eliminar recursos académicos desde sus fichas. Las reseñas retiradas dejan de aparecer públicamente y se excluyen del promedio.
 
@@ -57,7 +58,7 @@ Laravel guarda el cambio en PostgreSQL antes de difundirlo por WebSocket. Si Rev
 
 ```text
 app/                 Controladores, modelos, servicios, eventos y correo
-database/            Migraciones, fábricas y datos de demostración
+database/            Migraciones, fábricas y datos iniciales
 resources/           Vistas Blade, estilos y JavaScript
 routes/              Web, API, canales y tareas programadas
 tests/Feature/       Pruebas de integración
@@ -78,32 +79,32 @@ docker-compose.yml   Servicios locales
 
 La aplicación se publica en el puerto `APP_PORT` de `.env` (8000 si no está definido). Todos los puertos quedan atados a `127.0.0.1`.
 
-## Datos de demostración y de producción
+## Datos iniciales por entorno
 
 En una base nueva, `docker compose exec app php artisan db:seed` carga los datos según `APP_ENV`:
 
-| Datos | Demostración (`APP_ENV` distinto de `production`) | Producción (`APP_ENV=production`) |
+| Datos | Entorno local (`APP_ENV` distinto de `production`) | Producción (`APP_ENV=production`) |
 |---|---|---|
 | Malla de Software: 48 materias y prerrequisitos | Sí | Sí |
 | 104 docentes del directorio de la ESPE | Sí, más docentes ficticios y asignaciones de referencia | Sí, sin asignar a materias |
-| Cuentas | Cuentas de prueba con la contraseña `password` | Solo el administrador creado con `admin:crear` |
+| Cuentas | Usuarios iniciales con la contraseña `password` | Solo el administrador creado con `admin:crear` |
 | Reseñas, recursos y reportes | Ejemplos etiquetados | Ninguno |
 | Correo | Mailpit | SMTP propio |
 
-Los seeders de demostración se niegan a correr con `APP_ENV=production`, incluso con `db:seed --class=...`. Para crear el administrador, ejecuta `docker compose exec app php artisan admin:crear`: pide nombre, correo y contraseña, con las mismas reglas del registro. Con `--si-falta` no hace nada si ya existe un administrador.
+Los seeders de datos locales se ejecutan fuera de producción, incluso cuando se invocan individualmente con `db:seed --class=...`. Para crear el administrador, ejecuta `docker compose exec app php artisan admin:crear`: pide nombre, correo y contraseña, con las mismas reglas del registro. Con `--si-falta` no hace nada si ya existe un administrador.
 
-### Credenciales de demostración
+### Usuarios iniciales
 
-Estas cuentas ya vienen verificadas y todas usan la contraseña `password`.
+Estas cuentas se crean verificadas en el entorno local y comparten la contraseña inicial `password`.
 
 | Rol | Correo |
 |---|---|
 | Administrador y moderador | `admin@apoyo.test` |
 | Estudiante con historial y favoritos | `estudiante@apoyo.test` |
-| Estudiantes de demostración | `mateo.r@apoyo.test`, `valeria_g@apoyo.test`, `sebas.c@apoyo.test`, `dani.p@apoyo.test`, `camila.v@apoyo.test`, `joel.m@apoyo.test`, `ana.lu@apoyo.test`, `kevin_t@apoyo.test`, `majo.s@apoyo.test`, `andres.f@apoyo.test`, `nico.b@apoyo.test`, `sofi.e@apoyo.test` |
-| Estudiantes adicionales para probar presencia y chat | `lucia.m@apoyo.test`, `ivan.p@apoyo.test`, `ximena_r@apoyo.test`, `emilio.v@apoyo.test`, `renata.s@apoyo.test`, `pablo.g@apoyo.test`, `ines.c@apoyo.test`, `gabriel.t@apoyo.test` |
+| Estudiantes | `mateo.r@apoyo.test`, `valeria_g@apoyo.test`, `sebas.c@apoyo.test`, `dani.p@apoyo.test`, `camila.v@apoyo.test`, `joel.m@apoyo.test`, `ana.lu@apoyo.test`, `kevin_t@apoyo.test`, `majo.s@apoyo.test`, `andres.f@apoyo.test`, `nico.b@apoyo.test`, `sofi.e@apoyo.test` |
+| Estudiantes | `lucia.m@apoyo.test`, `ivan.p@apoyo.test`, `ximena_r@apoyo.test`, `emilio.v@apoyo.test`, `renata.s@apoyo.test`, `pablo.g@apoyo.test`, `ines.c@apoyo.test`, `gabriel.t@apoyo.test` |
 
-Si tu base local ya contiene datos de ejemplo, ejecuta `docker compose exec app php artisan db:seed --class=UsuariosSeeder` para agregar las cuentas faltantes sin modificar las existentes. Para probar la presencia, inicia sesión en dos perfiles de navegador distintos y deja visible una página de la plataforma en cada uno.
+Si tu base local ya está inicializada, ejecuta `docker compose exec app php artisan db:seed --class=UsuariosSeeder` para agregar las cuentas faltantes sin modificar las existentes. Para probar la presencia, inicia sesión en dos perfiles de navegador distintos y deja visible una página de la plataforma en cada uno.
 
 ## Ejecución local
 
@@ -122,7 +123,7 @@ levanta la plataforma. Puedes repetir el comando para actualizar el proyecto con
 existentes. Reutiliza las dependencias de Composer si sus archivos de configuración no cambiaron y
 usa Node local cuando es compatible. Acepta dos modos:
 
-- `-Modo demo` (por defecto): en una base vacía carga los datos de demostración y levanta Mailpit.
+- `-Modo demo` (por defecto): en una base vacía carga los datos iniciales y levanta Mailpit.
 - `-Modo produccion`: si falta `.env`, lo crea con `APP_ENV=production` y `APP_DEBUG=false`. En una
   base vacía carga solo la malla y los docentes, no levanta Mailpit y pide los datos del
   administrador si aún no hay uno. Avisa si `APP_URL` apunta a `localhost` o si el correo sigue
@@ -135,7 +136,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\desplegar.ps1 -Mod
 El script se detiene si el modo no coincide con el `APP_ENV` del `.env` existente.
 
 Consulta la [guía de despliegue en PDF](docs/despliegue-en-un-comando.pdf) para ver qué hace cada
-paso del modo de demostración.
+paso del modo local.
 
 ### Arranque manual
 
@@ -158,9 +159,9 @@ docker compose up -d db app reverb scheduler mailpit
 docker compose exec app php artisan migrate --force
 ```
 
-Si la base es nueva, puedes cargar los datos con `docker compose exec app php artisan db:seed` (ver [Datos de demostración y de producción](#datos-de-demostración-y-de-producción)). En producción, crea después el administrador con `docker compose exec app php artisan admin:crear`. Usa `docker compose ps` para comprobar los servicios y `docker compose logs --tail=50 app db reverb scheduler mailpit` para revisar el arranque.
+Si la base es nueva, puedes cargar los datos con `docker compose exec app php artisan db:seed` (ver [Datos iniciales por entorno](#datos-iniciales-por-entorno)). En producción, crea después el administrador con `docker compose exec app php artisan admin:crear`. Usa `docker compose ps` para comprobar los servicios y `docker compose logs --tail=50 app db reverb scheduler mailpit` para revisar el arranque.
 
-Para poner al día una base de demostración que ya está en uso, ejecuta después de migrar, en este orden:
+Para poner al día una base local que ya está en uso, ejecuta después de migrar, en este orden:
 
 ```bash
 docker compose exec app php artisan db:seed --class=MallaSoftwareSeeder

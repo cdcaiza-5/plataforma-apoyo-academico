@@ -59,6 +59,9 @@
                                 @if ($esMensaje && $contenido->gif)
                                     <img src="{{ route('admin.reportes.gif', $reporte) }}" alt="GIF del mensaje reportado" loading="lazy" class="mt-3 max-h-60 max-w-full rounded object-contain">
                                 @endif
+                                @if ($esMensaje)
+                                    @include('chat.adjuntos', ['mensaje' => $contenido, 'rutaAdjunto' => 'admin.reportes.adjunto', 'contextoAdjunto' => $reporte])
+                                @endif
                                 @if ($contenido->texto !== null)
                                 <blockquote class="mt-3 rounded border-l-4 border-rose-200 bg-stone-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line text-stone-800">{{ $contenido->texto }}</blockquote>
                                 @endif

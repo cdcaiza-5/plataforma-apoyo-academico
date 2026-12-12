@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\ArchivoInvalidoException;
+use App\Models\AdjuntoMensaje;
 use finfo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -26,6 +27,8 @@ class ArchivoService
         'png' => 'image/png',
     ];
 
+    private const TIPOS_CHAT = ['gif' => 'image/gif', 'webp' => 'image/webp'] + self::TIPOS;
+
     /** Variantes del tipo declarado que envían algunos navegadores. */
     private const ALIAS_DECLARADOS = [
         'application/pdf' => ['application/pdf', 'application/x-pdf'],
@@ -36,7 +39,7 @@ class ArchivoService
     /**
      * Comprueba extensión, tipo declarado y contenido real del archivo.
      */
-    public function validar(UploadedFile $archivo): void
+    public function validar(UploadedFile $archivo, bool $paraChat = false): void
     {
         $nombre = $archivo->getClientOriginalName();
 
@@ -55,14 +58,16 @@ class ArchivoService
         // 1. Extensión
         $extension = strtolower($archivo->getClientOriginalExtension());
 
-        if (! isset(self::TIPOS[$extension])) {
-            throw new ArchivoInvalidoException($nombre, 'solo se permiten archivos PDF, JPG y PNG');
+        $tipos = $paraChat ? self::TIPOS_CHAT : self::TIPOS;
+        $esperado = $tipos[$extension] ?? null;
+
+        if ($esperado === null) {
+            $permitidos = $paraChat ? 'PDF, JPG, PNG, WebP y GIF' : 'PDF, JPG y PNG';
+            throw new ArchivoInvalidoException($nombre, 'solo se permiten archivos '.$permitidos);
         }
 
-        $esperado = self::TIPOS[$extension];
-
         // 2. Tipo declarado por el navegador
-        if (! in_array(strtolower((string) $archivo->getClientMimeType()), self::ALIAS_DECLARADOS[$esperado], true)) {
+        if (! in_array(strtolower((string) $archivo->getClientMimeType()), self::ALIAS_DECLARADOS[$esperado] ?? [$esperado], true)) {
             throw new ArchivoInvalidoException($nombre, 'el tipo declarado no coincide con la extensión');
         }
 
@@ -81,18 +86,20 @@ class ArchivoService
      * @param  array<int, UploadedFile>  $archivos
      * @return array<int, array{nombre_original: string, ruta: string, mime: string, tamano: int}>
      */
-    public function guardarTodos(array $archivos): array
+    public function guardarTodos(array $archivos, ?int $chatId = null): array
     {
         foreach ($archivos as $archivo) {
-            $this->validar($archivo);
+            $this->validar($archivo, paraChat: $chatId !== null);
         }
+
+        $directorio = $chatId === null ? 'archivos/'.now()->format('Y/m') : 'chats/'.$chatId;
 
         $guardados = [];
 
         try {
             foreach ($archivos as $archivo) {
                 // store() usa un nombre aleatorio de 40 caracteres; el nombre original solo se muestra.
-                $ruta = $archivo->store('archivos/'.now()->format('Y/m'), self::DISCO);
+                $ruta = $archivo->store($directorio, self::DISCO);
 
                 if ($ruta === false) {
                     throw new RuntimeException('No se pudo escribir el archivo en el almacenamiento');
@@ -112,6 +119,18 @@ class ArchivoService
         }
 
         return $guardados;
+    }
+
+    public function servirAdjuntoMensaje(AdjuntoMensaje $adjunto)
+    {
+        $disco = Storage::disk(self::DISCO);
+        abort_unless($disco->exists($adjunto->ruta), 404);
+
+        return $disco->response($adjunto->ruta, $adjunto->nombre_original, [
+            'Content-Type' => $adjunto->mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ], $adjunto->esImagen() ? 'inline' : 'attachment');
     }
 
     /**

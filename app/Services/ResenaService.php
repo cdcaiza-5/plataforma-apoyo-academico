@@ -9,7 +9,6 @@ use App\Exceptions\CalificacionInvalidaException;
 use App\Exceptions\ContenidoNoDisponibleException;
 use App\Exceptions\DocenteNoAsignadoException;
 use App\Exceptions\RegistroInactivoException;
-use App\Exceptions\TextoVacioException;
 use App\Models\Materia;
 use App\Models\Profesor;
 use App\Models\Resena;
@@ -39,14 +38,14 @@ class ResenaService
         User $autor,
         string $tipo,
         int $objetivoId,
-        string $texto,
+        ?string $texto,
         int $calificacion,
         bool $anonima = false,
         array $adjuntos = [],
         ?int $profesorId = null,
     ): Resena {
-        $texto = trim($texto);
-        $this->validarContenido($texto, $calificacion);
+        $texto = filled($texto) ? trim($texto) : null;
+        $this->validarCalificacion($calificacion);
 
         // Los archivos se escriben antes y fuera de la transacción: así el bloqueo dura poco.
         $guardados = $this->archivos->guardarTodos($adjuntos);
@@ -130,12 +129,12 @@ class ResenaService
         return $resena;
     }
 
-    public function editar(User $usuario, Resena $resena, string $texto, int $calificacion): Resena
+    public function editar(User $usuario, Resena $resena, ?string $texto, int $calificacion): Resena
     {
         $this->exigirAutor($usuario, $resena, 'editar');
 
-        $texto = trim($texto);
-        $this->validarContenido($texto, $calificacion);
+        $texto = filled($texto) ? trim($texto) : null;
+        $this->validarCalificacion($calificacion);
 
         [$resena, $objetivo] = DB::transaction(function () use ($resena, $texto, $calificacion) {
             [$objetivo, $resena, $profesor] = $this->bloquear($resena);
@@ -255,12 +254,8 @@ class ResenaService
         $this->difusion->difundir(new CalificacionActualizada($objetivo->canal(), $objetivo->promedio, $objetivo->total_resenas));
     }
 
-    private function validarContenido(string $texto, int $calificacion): void
+    private function validarCalificacion(int $calificacion): void
     {
-        if ($texto === '') {
-            throw new TextoVacioException('El texto de la reseña');
-        }
-
         if ($calificacion < 1 || $calificacion > 5) {
             throw new CalificacionInvalidaException($calificacion);
         }

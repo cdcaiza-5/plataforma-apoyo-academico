@@ -3,9 +3,8 @@
 namespace Database\Seeders;
 
 /**
- * Datos de demostración, sobre los datos base: cuentas (todas con la contraseña
- * «password»), docentes y asignaciones inventadas, recursos, reseñas de ejemplo
- * y casos de moderación. Nunca en producción (ver SeederDemostracion).
+ * Carga las cuentas iniciales y prepara el catálogo, las publicaciones y los
+ * casos de moderación del entorno local.
  */
 class DemostracionSeeder extends SeederDemostracion
 {

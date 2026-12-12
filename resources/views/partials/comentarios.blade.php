@@ -21,7 +21,11 @@
                         <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-stone-500">
                             <span class="text-sm font-semibold text-stone-800">{{ $comentario->nombreAutorPublico() }}</span>
                             @if ($usuario && ! $comentario->anonimo)
-                                <span hidden data-presencia-comentario="{{ $comentario->id }}" class="font-medium text-marca-700">● En línea</span>
+                                <span data-presencia-comentario="{{ $comentario->id }}" @class([
+                                    'font-medium',
+                                    'text-marca-700' => $comentario->autor_en_linea,
+                                    'text-stone-500' => ! $comentario->autor_en_linea,
+                                ])>● {{ $comentario->autor_en_linea ? 'En línea' : 'Offline' }}</span>
                             @endif
                             · <x-fecha :valor="$comentario->created_at" />
                         </p>

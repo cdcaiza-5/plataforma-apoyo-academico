@@ -56,7 +56,7 @@
                                 <p class="mt-1 text-sm font-semibold text-stone-900">
                                     {{ $objetivo?->nombre }} <x-estrellas :valor="$modelo->calificacion" tamano="sm" class="ml-1" />
                                 </p>
-                                <p class="mt-1 line-clamp-2 text-sm text-stone-600">{{ $modelo->texto }}</p>
+                                <p class="mt-1 line-clamp-2 text-sm text-stone-600">{{ $modelo->texto ?? 'Solo puntuación' }}</p>
                                 @unless ($retirado)
                                     <div class="mt-3 flex flex-wrap gap-2">
                                         <a href="{{ $objetivo->urlFicha() }}#resena-{{ $modelo->id }}" class="btn-secundario btn-chico"><x-icono nombre="ojo" class="size-3.5" /> Ver</a>

@@ -53,10 +53,10 @@
 
             <div>
                 <div class="flex items-end justify-between">
-                    <label for="texto" class="etiqueta">Tu reseña</label>
+                    <label for="texto" class="etiqueta">Tu reseña (opcional)</label>
                     <span id="contador-texto" class="mb-1.5 text-xs text-stone-400 tabular-nums"></span>
                 </div>
-                <textarea id="texto" name="texto" rows="7" required minlength="10" maxlength="3000" data-contador="contador-texto"
+                <textarea id="texto" name="texto" rows="7" minlength="10" maxlength="3000" data-contador="contador-texto"
                     @class(['campo leading-relaxed', 'campo-error' => $errors->has('texto')])
                     placeholder="¿Cómo explica? ¿Cómo evalúa? ¿Qué recomendarías a quien vaya a cursarla?">{{ old('texto') }}</textarea>
                 <x-error campo="texto" />

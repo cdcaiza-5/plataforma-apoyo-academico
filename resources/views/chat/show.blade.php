@@ -24,7 +24,9 @@
                     @if ($chat->resena && ! $chat->resena->anonima)
                         @php $objetivo = $chat->resena->objetivo(); @endphp
                         <a class="enlace" href="{{ route('resenas.show', $chat->resena) }}">Reseña sobre {{ $objetivo->nombre }}</a>
-                        <p class="mt-1 wrap-anywhere text-stone-700">{{ \Illuminate\Support\Str::limit($chat->resena->texto, 200) }}</p>
+                        @if ($chat->resena->texto !== null)
+                            <p class="mt-1 wrap-anywhere text-stone-700">{{ \Illuminate\Support\Str::limit($chat->resena->texto, 200) }}</p>
+                        @endif
                     @elseif ($chat->recurso)
                         <a class="enlace wrap-anywhere" href="{{ route('recursos.show', $chat->recurso) }}">{{ $chat->recurso->titulo }}</a>
                     @else
@@ -64,6 +66,7 @@
                                     <img src="{{ route('chat.gif', [$chat, $mensaje]) }}" alt="GIF compartido" loading="lazy" class="mt-2 max-h-60 max-w-full rounded object-contain">
                                 </details>
                             @endif
+                            @include('chat.adjuntos', ['rutaAdjunto' => 'chat.adjunto', 'contextoAdjunto' => $chat])
                             @unless ($propio)
                                 @include('partials.reportar', ['tipo' => 'mensaje', 'id' => $mensaje->id])
                             @endunless
@@ -82,11 +85,17 @@
                 <x-error campo="texto" />
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <label class="block min-w-0 max-w-full text-sm text-stone-700">
-                        Adjuntar GIF (hasta 10 MB)
-                        <input type="file" name="gif" accept=".gif,image/gif" class="mt-1 block max-w-full text-sm file:mr-2 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:font-semibold">
+                        Adjuntar fotos o archivos (hasta 5, de 10 MB cada uno)
+                        <input type="file" name="archivos[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif" class="mt-1 block max-w-full text-sm file:mr-2 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:font-semibold">
                     </label>
                     <button class="btn-primario">Enviar</button>
                 </div>
+                <x-error campo="archivos" />
+                @foreach ($errors->get('archivos.*') as $mensajesError)
+                    @foreach ($mensajesError as $mensajeError)
+                        <p class="text-sm text-rose-700">{{ $mensajeError }}</p>
+                    @endforeach
+                @endforeach
                 <x-error campo="gif" />
             </form>
             @else

@@ -23,7 +23,7 @@
                 ])>{{ $reporte->decision->etiqueta() }}</span>
             @endunless
         </p>
-        <p class="mt-1 line-clamp-1 text-sm text-stone-600">{{ $contenido?->texto ?? ($reporte->mensaje_id && $contenido?->gif ? 'GIF adjunto' : 'Contenido no disponible') }}</p>
+        <p class="mt-1 line-clamp-1 text-sm text-stone-600">{{ $contenido?->texto ?? ($reporte->mensaje_id ? 'Mensaje con adjuntos' : ($reporte->resena_id ? 'Reseña sin texto' : 'Contenido no disponible')) }}</p>
         <p class="mt-1 text-xs text-stone-500">
             Reportado por {{ $reporte->reportante->name }} · <x-fecha :valor="$reporte->created_at" />
             @if (! $reporte->estaPendiente() && $reporte->resolutor)

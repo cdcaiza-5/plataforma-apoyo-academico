@@ -310,10 +310,9 @@ function agregarComentario({ resenaId, comentarioId, autor, texto, anonimo }) {
     cabecera.append(nombre, ' · ahora mismo');
     if (document.body.dataset.presencia && !anonimo) {
         const estado = document.createElement('span');
-        estado.hidden = true;
         estado.dataset.presenciaComentario = comentarioId;
-        estado.className = 'font-medium text-marca-700';
-        estado.textContent = '● En línea';
+        estado.className = 'font-medium text-stone-500';
+        estado.textContent = '● Offline';
         cabecera.append(estado);
     }
 
@@ -327,6 +326,7 @@ function agregarComentario({ resenaId, comentarioId, autor, texto, anonimo }) {
     caja.append(cabecera, cuerpo);
     item.append(caja);
     lista.appendChild(item);
+    if (!anonimo) document.dispatchEvent(new Event('comentario:publicado'));
 
     const contador = document.querySelector(`[data-total-comentarios="${resenaId}"]`);
     if (contador) contador.textContent = Number(contador.textContent) + 1;
@@ -355,15 +355,15 @@ function presencia() {
                     },
                     body: JSON.stringify({ comentarios: ids.slice(inicio, inicio + 500) }),
                 });
-                if (!respuesta.ok) {
-                    indicadores.forEach((indicador) => { indicador.hidden = true; });
-                    return;
-                }
+                if (!respuesta.ok) return;
                 const datos = await respuesta.json();
                 datos.en_linea.forEach((id) => conectados.add(String(id)));
             }
             indicadores.forEach((indicador) => {
-                indicador.hidden = !conectados.has(indicador.dataset.presenciaComentario);
+                const enLinea = conectados.has(indicador.dataset.presenciaComentario);
+                indicador.classList.toggle('text-marca-700', enLinea);
+                indicador.classList.toggle('text-stone-500', !enLinea);
+                indicador.textContent = enLinea ? '● En línea' : '● Offline';
             });
 
             const directorio = document.querySelector('[data-directorio-presencia]');
@@ -377,7 +377,7 @@ function presencia() {
                 }
             }
         } catch {
-            indicadores.forEach((indicador) => { indicador.hidden = true; });
+            // Conserva el último estado recibido hasta que vuelva a responder el servidor.
         } finally {
             actualizando = false;
         }
@@ -386,6 +386,7 @@ function presencia() {
     actualizar();
     window.setInterval(actualizar, 30000);
     document.addEventListener('visibilitychange', actualizar);
+    document.addEventListener('comentario:publicado', actualizar);
 }
 
 export const tiempoReal = {

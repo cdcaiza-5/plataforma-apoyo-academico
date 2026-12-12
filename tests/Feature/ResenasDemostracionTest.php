@@ -30,7 +30,7 @@ class ResenasDemostracionTest extends TestCase
         $this->assertSame('Ing. Mauricio Campaña', $web->profesor->nombre);
         $this->assertMatchesRegularExpression('/^[a-z .,:()]+$/', $web->texto);
         $this->assertTrue((clone $ejemplos)->whereLike('texto', '%🙂%')->exists());
-        $this->get(route('resenas.show', $web))->assertOk()->assertSee('Reseña de demostración');
+        $this->get(route('resenas.show', $web))->assertOk()->assertDontSee('Reseña de demostración');
 
         $web->update(['texto' => 'Ejemplo editado desde la cuenta de prueba.']);
         $this->seed(ResenasSeeder::class);

@@ -69,7 +69,13 @@ class PresenciaTest extends TestCase
         $this->comoUsuario($lector)->get(route('resenas.show', $resena))->assertOk()
             ->assertSee('Comentario de prueba anónimo')->assertDontSee($autor->name)
             ->assertDontSee('data-presencia-comentario="'.$anonimo->id.'"', false);
-        $this->get(route('resenas.show', $publico->resena_id))->assertSee('data-presencia-comentario="'.$publico->id.'"', false);
+        $desconectado = Comentario::factory()->create(['resena_id' => $publico->resena_id]);
+        $this->get(route('resenas.show', $publico->resena_id))
+            ->assertSee('data-presencia-comentario="'.$publico->id.'" class="font-medium text-marca-700">● En línea', false)
+            ->assertSee('data-presencia-comentario="'.$desconectado->id.'" class="font-medium text-stone-500">● Offline', false);
+        $this->get($publico->resena->objetivo()->urlFicha())
+            ->assertSee('data-presencia-comentario="'.$publico->id.'" class="font-medium text-marca-700">● En línea', false)
+            ->assertSee('data-presencia-comentario="'.$desconectado->id.'" class="font-medium text-stone-500">● Offline', false);
         $this->postJson(route('presencia.actualizar'), ['comentarios' => [$anonimo->id, $publico->id]])
             ->assertExactJson(['en_linea' => [$publico->id]]);
 

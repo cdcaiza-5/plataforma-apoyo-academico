@@ -21,7 +21,7 @@
                             <p class="mt-1 flex items-center gap-2 text-xs text-stone-500">
                                 <x-estrellas :valor="$resena->calificacion" tamano="sm" /> {{ $resena->nombreAutorPublico() }}
                             </p>
-                            <p class="mt-2 line-clamp-3 flex-1 text-sm text-stone-600">{{ $resena->texto }}</p>
+                            <p class="mt-2 line-clamp-3 flex-1 text-sm text-stone-600">{{ $resena->texto ?? 'Solo puntuación' }}</p>
                         @else
                             @php $recurso = $favorito->recurso; @endphp
                             <p class="flex items-center gap-2 text-xs font-semibold text-violet-700"><x-icono nombre="carpeta" class="size-3.5" /> Recurso</p>

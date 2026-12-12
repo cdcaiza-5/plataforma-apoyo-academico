@@ -13,7 +13,7 @@
         <input type="hidden" name="id" value="{{ $id }}">
         <div>
             <p class="text-sm font-semibold text-stone-900">Reportar {{ $tipo === 'resena' ? 'reseña' : $tipo }}</p>
-            <p class="text-xs text-stone-500">{{ $tipo === 'mensaje' ? 'Un administrador podrá revisar este mensaje y su GIF adjunto.' : 'Un administrador lo revisará.' }}</p>
+            <p class="text-xs text-stone-500">{{ $tipo === 'mensaje' ? 'Un administrador podrá revisar este mensaje y sus adjuntos.' : 'Un administrador lo revisará.' }}</p>
         </div>
         <label class="block">
             <span class="sr-only">Motivo</span>

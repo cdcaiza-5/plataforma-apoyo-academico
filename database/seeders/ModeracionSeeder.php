@@ -13,7 +13,7 @@ use App\Models\Resena;
 use App\Models\User;
 
 /**
- * Favoritos del estudiante de demostración y reportes (pendientes y resueltos)
+ * Favoritos de la cuenta estudiante y reportes (pendientes y resueltos)
  * para que el panel de moderación tenga datos.
  */
 class ModeracionSeeder extends SeederDemostracion
@@ -24,7 +24,7 @@ class ModeracionSeeder extends SeederDemostracion
         $admin = $usuario('admin');
         $demo = $usuario('estudiante');
 
-        // Favoritos del estudiante de demostración.
+        // Favoritos de la cuenta estudiante.
         Resena::where('user_id', '!=', $demo->id)->where('calificacion', '>=', 4)->oldest('id')->limit(3)->get()
             ->each(fn ($r) => Favorito::create(['user_id' => $demo->id, 'resena_id' => $r->id, 'created_at' => now()->subDays(5), 'updated_at' => now()->subDays(5)]));
         Recurso::where('user_id', '!=', $demo->id)->oldest('id')->limit(2)->get()

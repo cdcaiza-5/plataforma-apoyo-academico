@@ -14,7 +14,7 @@ class ActualizarResenaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'texto' => ['required', 'string', 'min:10', 'max:3000'],
+            'texto' => ['nullable', 'string', 'min:10', 'max:3000'],
             'calificacion' => ['required', 'integer', 'between:1,5'],
         ];
     }

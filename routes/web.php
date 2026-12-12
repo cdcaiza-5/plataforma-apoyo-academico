@@ -66,6 +66,7 @@ Route::middleware(['auth', CuentaActiva::class])->group(function () {
         Route::get('/{chat}', [ChatController::class, 'show'])->whereNumber('chat')->name('show');
         Route::post('/{chat}', [ChatController::class, 'enviar'])->whereNumber('chat')->middleware('throttle:60,1')->name('enviar');
         Route::match(['put', 'delete'], '/{chat}/bloqueo', [ChatController::class, 'cambiarBloqueo'])->whereNumber('chat')->name('bloqueo');
+        Route::get('/{chat}/adjuntos/{adjunto}', [ChatController::class, 'adjunto'])->whereNumber(['chat', 'adjunto'])->name('adjunto');
         Route::get('/{chat}/gif/{mensaje}', [ChatController::class, 'gif'])->whereNumber(['chat', 'mensaje'])->name('gif');
     });
 
@@ -110,6 +111,7 @@ Route::middleware(['auth', CuentaActiva::class, 'admin'])->prefix('admin')->name
     Route::patch('/materias/{materia}/estado', [Admin\MateriaController::class, 'cambiarEstado'])->name('materias.estado');
 
     Route::get('/usuarios', [Admin\UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::get('/reportes/{reporte}/adjuntos/{adjunto}', [Admin\ReporteController::class, 'adjunto'])->whereNumber('adjunto')->name('reportes.adjunto');
     Route::get('/reportes/{reporte}/gif', [Admin\ReporteController::class, 'gif'])->name('reportes.gif');
     Route::get('/reportes', [Admin\ReporteController::class, 'index'])->name('reportes.index');
     Route::get('/reportes/{reporte}', [Admin\ReporteController::class, 'show'])->name('reportes.show');

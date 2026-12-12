@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ChatTest extends TestCase
@@ -31,7 +32,7 @@ class ChatTest extends TestCase
         $chat = $this->comoUsuario($lector)->post($ruta)->headers->get('Location');
         $this->assertNotSame($directo, $chat);
         $this->comoUsuario($lector)->post($ruta)->assertRedirect($chat);
-        $this->comoUsuario($lector)->get($chat)->assertOk()->assertSee($resena->texto);
+        $this->comoUsuario($lector)->get($chat)->assertOk()->assertSee(Str::limit($resena->texto, 200));
         $this->comoUsuario($lector)->get(route('resenas.show', $resena))->assertOk()->assertSee($resena->texto);
         $this->comoUsuario(User::factory()->create())->get($chat)->assertNotFound();
         $this->post($chat, ['texto' => 'Intento ajeno'])->assertNotFound();
@@ -48,6 +49,43 @@ class ChatTest extends TestCase
         $urlGif = route('chat.gif', [$mensaje->conversacion_id, $mensaje]);
         $this->comoUsuario($autor)->get($urlGif)->assertOk()->assertHeader('Content-Type', 'image/gif');
         $this->comoUsuario(User::factory()->create())->get($urlGif)->assertNotFound();
+    }
+
+    public function test_envia_fotos_y_pdf_sin_texto_y_protege_sus_adjuntos(): void
+    {
+        $disco = Storage::fake('local');
+        $autor = User::factory()->create();
+        $receptor = User::factory()->create();
+        $intruso = User::factory()->create();
+        $admin = User::factory()->administrador()->create();
+        $chat = $this->comoUsuario($autor)->post(route('chat.directo', $receptor))->headers->get('Location');
+        $otroChat = $this->post(route('chat.directo', $intruso))->headers->get('Location');
+
+        $this->post($chat, [])->assertSessionHasErrors('texto');
+        $this->post($chat, ['archivos' => [$this->pdfValido('falsa.png')]])->assertSessionHasErrors('archivos');
+        $this->assertDatabaseCount('mensajes', 0);
+        $this->post($chat, ['archivos' => [$this->pngValido(), $this->pdfValido()]])->assertRedirect($chat);
+        $mensaje = Mensaje::sole();
+        $foto = $mensaje->adjuntos()->where('mime', 'image/png')->sole();
+        $pdf = $mensaje->adjuntos()->where('mime', 'application/pdf')->sole();
+        $disco->assertExists([$foto->ruta, $pdf->ruta]);
+
+        $urlFoto = route('chat.adjunto', [$mensaje->conversacion_id, $foto]);
+        $urlPdf = route('chat.adjunto', [$mensaje->conversacion_id, $pdf]);
+        $this->get(route('chat.adjunto', [basename($otroChat), $foto]))->assertNotFound();
+        $this->comoUsuario($intruso)->get($urlPdf)->assertNotFound();
+        $this->comoUsuario($receptor)->get($chat)->assertOk()->assertSee($urlFoto)->assertSee($urlPdf);
+        $this->get($urlFoto)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get($urlPdf)->assertDownload('apuntes.pdf');
+
+        $this->post(route('reportes.store'), ['tipo' => 'mensaje', 'id' => $mensaje->id, 'motivo' => 'otro'])
+            ->assertSessionHas('exito');
+        $reporte = Reporte::sole();
+        $urlAdmin = route('admin.reportes.adjunto', [$reporte, $pdf]);
+        $this->get($urlAdmin)->assertForbidden();
+        $this->comoUsuario($admin)->get(route('admin.reportes.show', $reporte))->assertOk()->assertSee($urlAdmin);
+        $this->get($urlAdmin)->assertDownload('apuntes.pdf');
+        $this->get($urlPdf)->assertNotFound();
     }
 
     public function test_solo_el_receptor_puede_reportar_un_mensaje_y_admin_revisa_el_reporte(): void

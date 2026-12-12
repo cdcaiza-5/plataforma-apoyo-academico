@@ -33,7 +33,7 @@ class ProfesorController extends Controller
             'orden' => $orden,
             'materiaFiltro' => $materiaFiltro,
             'materiasResenadas' => $materiasResenadas,
-            'resenas' => $consultas->resenas($profesor, $orden, filtro: $materiaFiltro),
+            'resenas' => $consultas->resenas($profesor, $orden, filtro: $materiaFiltro, conPresencia: $request->user() !== null),
             'distribucion' => $consultas->distribucion($profesor),
             'favoritas' => $consultas->idsFavoritos($request->user(), 'resena'),
         ]);

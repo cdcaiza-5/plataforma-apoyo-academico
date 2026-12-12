@@ -3,11 +3,17 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Illuminate\Database\Seeder;
+use RuntimeException;
 
-class UsuariosSeeder extends SeederDemostracion
+class UsuariosSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new RuntimeException('UsuariosSeeder no se ejecuta con APP_ENV=production: las cuentas iniciales comparten una contraseña.');
+        }
+
         $this->crearCuenta('admin', now()->subMonths(9), administrador: true);
 
         $estudiantes = [

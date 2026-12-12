@@ -28,13 +28,12 @@
         <x-estrellas :valor="$resena->calificacion" tamano="sm" />
     </header>
 
-    <p class="mt-3 max-w-prose text-[15px] leading-relaxed whitespace-pre-line text-stone-700 sm:ml-10">{{ $resena->texto }}</p>
+    @if ($resena->texto !== null)
+        <p class="mt-3 max-w-prose text-[15px] leading-relaxed whitespace-pre-line text-stone-700 sm:ml-10">{{ $resena->texto }}</p>
+    @endif
 
     <p class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-600 sm:ml-10">
         <span class="insignia border-stone-200 bg-stone-50 text-stone-800">{{ $ambito }}</span>
-        @if ($resena->clave_demo)
-            <span class="insignia border-stone-200 text-stone-600">Reseña de demostración</span>
-        @endif
         @if ($conDocente)
             <a class="enlace" href="{{ $resena->profesor->urlFicha() }}">{{ $resena->profesor->nombre }}</a>
             <span>en</span>

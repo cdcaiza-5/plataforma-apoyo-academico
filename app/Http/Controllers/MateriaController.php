@@ -54,7 +54,7 @@ class MateriaController extends Controller
             'pestana' => $pestana,
             'orden' => $orden,
             'docente' => $docente,
-            'resenas' => $pestana === 'resenas' ? $consultas->resenas($materia, $orden, filtro: $docente) : null,
+            'resenas' => $pestana === 'resenas' ? $consultas->resenas($materia, $orden, filtro: $docente, conPresencia: $request->user() !== null) : null,
             'recursos' => $pestana === 'recursos' ? $consultas->recursos($materia) : null,
             'distribucion' => $consultas->distribucion($materia),
             'favoritas' => $consultas->idsFavoritos($request->user(), 'resena'),

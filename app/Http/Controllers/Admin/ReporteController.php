@@ -6,6 +6,7 @@ use App\Enums\DecisionReporte;
 use App\Enums\EstadoReporte;
 use App\Exceptions\PlataformaException;
 use App\Http\Controllers\Controller;
+use App\Models\AdjuntoMensaje;
 use App\Models\Reporte;
 use App\Services\ArchivoService;
 use App\Services\ModeracionService;
@@ -36,6 +37,7 @@ class ReporteController extends Controller
             'reportante:id,name',
             'resolutor:id,name',
             'mensaje.autor',
+            'mensaje.adjuntos',
             'resena' => fn ($q) => $q->with(['autor', 'profesor:id,nombre', 'materia:id,nombre', 'archivos']),
             'comentario' => fn ($q) => $q->with(['autor', 'resena' => fn ($r) => $r->withTrashed()->with(['profesor:id,nombre', 'materia:id,nombre'])]),
         ]);
@@ -50,6 +52,13 @@ class ReporteController extends Controller
                 ->latest()
                 ->get(),
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function adjunto(Reporte $reporte, AdjuntoMensaje $adjunto, ArchivoService $archivos)
+    {
+        abort_unless($reporte->mensaje_id === $adjunto->mensaje_id, 404);
+
+        return $archivos->servirAdjuntoMensaje($adjunto);
     }
 
     public function gif(Reporte $reporte)

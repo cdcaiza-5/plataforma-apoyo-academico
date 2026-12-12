@@ -37,7 +37,7 @@ class ResenaController extends Controller
     public function update(ActualizarResenaRequest $request, Resena $resena, ResenaService $servicio)
     {
         try {
-            $resena = $servicio->editar($request->user(), $resena, $request->validated('texto'), (int) $request->validated('calificacion'));
+            $resena = $servicio->editar($request->user(), $resena, $request->validated('texto', $resena->texto), (int) $request->validated('calificacion'));
         } catch (PlataformaException $e) {
             return response()->json(['message' => $e->getMessage()], $e->estadoHttp());
         }

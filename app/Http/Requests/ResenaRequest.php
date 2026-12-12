@@ -31,7 +31,7 @@ class ResenaRequest extends FormRequest
             'tipo' => ['required', 'in:profesor,materia'],
             'objetivo_id' => ['required', 'integer', 'min:1'],
             'profesor_id' => ['nullable', 'integer', 'min:1', 'prohibited_unless:tipo,materia'],
-            'texto' => ['required', 'string', 'min:10', 'max:3000'],
+            'texto' => ['nullable', 'string', 'min:10', 'max:3000'],
             'calificacion' => ['required', 'integer', 'between:1,5'],
             'anonima' => ['sometimes', 'boolean'],
             ...$this->reglasArchivos(obligatorio: false),

@@ -19,11 +19,11 @@ use Throwable;
 
 /**
  * Mensajería privada entre dos personas. Los logs guardan solo identificadores:
- * nunca el texto de un mensaje ni el nombre de un GIF.
+ * nunca el texto de un mensaje ni el nombre de un adjunto.
  */
 class ChatService
 {
-    public function __construct(private DifusionService $difusion) {}
+    public function __construct(private DifusionService $difusion, private ArchivoService $archivos) {}
 
     public function abrir(User $usuario, int $destinatario): Conversacion
     {
@@ -76,7 +76,7 @@ class ChatService
         }
     }
 
-    public function enviar(Conversacion $chat, User $usuario, ?string $texto, ?UploadedFile $gif): Mensaje
+    public function enviar(Conversacion $chat, User $usuario, ?string $texto, ?UploadedFile $gif, array $archivos = []): Mensaje
     {
         $this->exigirParticipante($chat, $usuario, 'escribir');
 
@@ -99,17 +99,22 @@ class ChatService
             }
         }
 
+        $guardados = [];
+
         try {
-            $mensaje = DB::transaction(function () use ($chat, $usuario, $texto, $ruta) {
+            $guardados = $this->archivos->guardarTodos($archivos, chatId: $chat->id);
+            $mensaje = DB::transaction(function () use ($chat, $usuario, $texto, $ruta, $guardados) {
                 $this->exigirComunicacion($usuario->id, $chat->interlocutor($usuario)->id);
                 // Serializa los envíos para mantener el orden de la conversación.
                 Conversacion::lockForUpdate()->findOrFail($chat->id);
                 $mensaje = $chat->mensajes()->create(['autor_id' => $usuario->id, 'texto' => $texto, 'gif' => $ruta]);
+                $mensaje->adjuntos()->createMany($guardados);
                 $chat->touch();
 
                 return $mensaje;
             });
         } catch (Throwable $e) {
+            $this->archivos->eliminar(array_column($guardados, 'ruta'));
             if ($ruta !== null) {
                 $disco->delete($ruta);
             }
@@ -122,6 +127,7 @@ class ChatService
             'mensaje' => $mensaje->id,
             'autor' => $usuario->id,
             'con_gif' => $ruta !== null,
+            'adjuntos' => count($guardados),
         ]);
 
         $this->difusion->difundir(new MensajePublicado($chat->id));

@@ -17,7 +17,12 @@ class ResenaController extends Controller
 {
     public function show(Request $request, Resena $resena, ConsultaService $consultas)
     {
-        $resena->load(['autor:id,name', 'archivos', 'reacciones', 'comentarios.autor:id,name']);
+        $resena->load([
+            'autor:id,name',
+            'archivos',
+            'reacciones',
+            'comentarios' => fn ($comentarios) => $consultas->cargarAutoresDeComentarios($comentarios, $request->user() !== null),
+        ]);
         $favoritas = $consultas->idsFavoritos($request->user(), 'resena');
 
         return view('resenas.show', compact('resena', 'favoritas'));
@@ -72,7 +77,7 @@ class ResenaController extends Controller
     public function update(ActualizarResenaRequest $request, Resena $resena, ResenaService $servicio)
     {
         try {
-            $servicio->editar($request->user(), $resena, $request->validated('texto'), (int) $request->validated('calificacion'));
+            $servicio->editar($request->user(), $resena, $request->validated('texto', $resena->texto), (int) $request->validated('calificacion'));
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

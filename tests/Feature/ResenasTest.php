@@ -42,6 +42,24 @@ class ResenasTest extends TestCase
         Event::assertDispatched(CalificacionActualizada::class, fn ($e) => $e->canal === "profesor.{$profesor->id}" && $e->total === 2);
     }
 
+    public function test_web_y_api_permiten_calificar_sin_texto(): void
+    {
+        $profesor = Profesor::factory()->create();
+        $autor = User::factory()->create();
+        $this->comoUsuario($autor)->post('/resenas', [
+            'objetivo' => "profesor-{$profesor->id}", 'calificacion' => 5,
+        ])->assertSessionHas('exito');
+        $resena = Resena::sole();
+        $this->assertNull($resena->texto);
+        $this->get(route('resenas.show', $resena))->assertOk();
+        $this->put(route('resenas.update', $resena), ['calificacion' => 3])->assertSessionHas('exito');
+
+        $this->conBearer(User::factory()->create())->postJson('/api/resenas', [
+            'tipo' => 'profesor', 'objetivo_id' => $profesor->id, 'calificacion' => 5,
+        ])->assertCreated()->assertJsonPath('data.texto', null);
+        $this->assertEqualsWithDelta(4.0, $profesor->fresh()->promedio, 0.001);
+    }
+
     public function test_editar_y_eliminar_mantienen_el_promedio_consistente(): void
     {
         $autor = User::factory()->create();

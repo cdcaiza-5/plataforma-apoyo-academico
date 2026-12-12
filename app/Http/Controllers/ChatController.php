@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ArchivoInvalidoException;
 use App\Exceptions\PlataformaException;
+use App\Models\AdjuntoMensaje;
 use App\Models\Conversacion;
 use App\Models\Mensaje;
 use App\Models\User;
@@ -59,7 +60,7 @@ class ChatController extends Controller
         $this->exigirParticipante($servicio, $chat, $request, 'leer');
 
         $otraPersona = $chat->interlocutor($usuario);
-        $mensajes = $chat->mensajes()->orderByDesc('id')->simplePaginate(30);
+        $mensajes = $chat->mensajes()->with('adjuntos')->orderByDesc('id')->simplePaginate(30);
 
         $bloqueoPersonal = $servicio->bloqueoPersonal($usuario, $otraPersona);
         $puedeEnviar = $servicio->comunicacionDisponible($usuario, $otraPersona);
@@ -81,19 +82,29 @@ class ChatController extends Controller
     {
         $this->exigirParticipante($servicio, $chat, $request, 'escribir');
         $datos = $request->validate([
-            'texto' => ['required_without:gif', 'nullable', 'string', 'max:2000'],
+            'texto' => ['required_without_all:gif,archivos', 'nullable', 'string', 'max:2000'],
             'gif' => ['nullable', 'file', 'max:10240'],
+            'archivos' => ['nullable', 'array', 'max:5'],
+            'archivos.*' => ['required', 'file', 'max:10240'],
         ]);
 
         try {
-            $servicio->enviar($chat, $request->user(), $datos['texto'] ?? null, $datos['gif'] ?? null);
+            $servicio->enviar($chat, $request->user(), $datos['texto'] ?? null, $datos['gif'] ?? null, $datos['archivos'] ?? []);
         } catch (ArchivoInvalidoException $e) {
-            return back()->withInput()->withErrors(['gif' => $e->getMessage()]);
+            return back()->withInput()->withErrors([(empty($datos['archivos']) ? 'gif' : 'archivos') => $e->getMessage()]);
         } catch (PlataformaException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
 
         return redirect()->route('chat.show', $chat);
+    }
+
+    public function adjunto(Request $request, Conversacion $chat, AdjuntoMensaje $adjunto, ChatService $servicio, ArchivoService $archivos)
+    {
+        $this->exigirParticipante($servicio, $chat, $request, 'ver adjunto');
+        abort_unless($chat->mensajes()->whereKey($adjunto->mensaje_id)->exists(), 404);
+
+        return $archivos->servirAdjuntoMensaje($adjunto);
     }
 
     public function gif(Request $request, Conversacion $chat, Mensaje $mensaje, ChatService $servicio)

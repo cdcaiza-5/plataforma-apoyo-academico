@@ -9,6 +9,7 @@ use App\Models\Recurso;
 use App\Models\Resena;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Pagination\LengthAwarePaginator as Paginador;
 use Illuminate\Support\Collection;
 
@@ -17,16 +18,18 @@ use Illuminate\Support\Collection;
  */
 class ConsultaService
 {
+    public function __construct(private PresenciaService $presencia) {}
+
     /**
      * Reseñas vigentes de un profesor o materia, con todo lo que muestra la tarjeta.
      */
-    public function resenas(Profesor|Materia $objetivo, OrdenResenas $orden, int $porPagina = 10, ?int $filtro = null): LengthAwarePaginator
+    public function resenas(Profesor|Materia $objetivo, OrdenResenas $orden, int $porPagina = 10, ?int $filtro = null, bool $conPresencia = false): LengthAwarePaginator
     {
         $consulta = $objetivo->resenas()->with([
             'autor:id,name',
             'archivos',
             'reacciones:id,resena_id,user_id,tipo',
-            'comentarios.autor:id,name',
+            'comentarios' => fn (HasMany $comentarios) => $this->cargarAutoresDeComentarios($comentarios, $conPresencia),
             'profesor:id,nombre',
             'materia:id,nombre',
         ]);
@@ -35,6 +38,20 @@ class ConsultaService
         }
 
         return $orden->aplicar($consulta)->paginate($porPagina)->withQueryString();
+    }
+
+    public function cargarAutoresDeComentarios(HasMany $comentarios, bool $conPresencia): void
+    {
+        $comentarios->with('autor:id,name');
+
+        if ($conPresencia) {
+            $comentarios->addSelect([
+                'autor_en_linea' => $this->presencia->usuariosEnLinea()
+                    ->whereColumn('users.id', 'comentarios.user_id')
+                    ->where('comentarios.anonimo', false)
+                    ->selectRaw('true'),
+            ])->withCasts(['autor_en_linea' => 'boolean']);
+        }
     }
 
     /**

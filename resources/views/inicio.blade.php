@@ -104,7 +104,9 @@
                                     <x-estrellas :valor="$resena->calificacion" tamano="sm" class="ml-auto" />
                                     <x-fecha :valor="$resena->created_at" class="shrink-0 text-sm text-stone-500" />
                                 </p>
-                                <p class="mt-3 line-clamp-2 text-[15px] leading-relaxed text-stone-700">{{ $resena->texto }}</p>
+                                @if ($resena->texto !== null)
+                                    <p class="mt-3 line-clamp-2 text-[15px] leading-relaxed text-stone-700">{{ $resena->texto }}</p>
+                                @endif
                                 <p class="mt-3 text-sm text-stone-500">
                                     sobre <span class="text-marca-700 underline decoration-marca-300 underline-offset-4">{{ $objetivo?->nombre }}</span>
                                 </p>

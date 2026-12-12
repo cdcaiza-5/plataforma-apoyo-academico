@@ -88,10 +88,10 @@ En una base nueva, `docker compose exec app php artisan db:seed` carga los datos
 | Malla de Software: 48 materias y prerrequisitos | Sí | Sí |
 | 104 docentes del directorio de la ESPE | Sí, más docentes ficticios y asignaciones de referencia | Sí, sin asignar a materias |
 | Cuentas | Usuarios iniciales con la contraseña `password` | Solo el administrador creado con `admin:crear` |
-| Reseñas, recursos y reportes | Ejemplos etiquetados | Ninguno |
+| Reseñas, recursos y reportes | Ejemplos | Ninguno |
 | Correo | Mailpit | SMTP propio |
 
-Los seeders de datos locales se ejecutan fuera de producción, incluso cuando se invocan individualmente con `db:seed --class=...`. Para crear el administrador, ejecuta `docker compose exec app php artisan admin:crear`: pide nombre, correo y contraseña, con las mismas reglas del registro. Con `--si-falta` no hace nada si ya existe un administrador.
+Los seeders de datos locales no se ejecutan con `APP_ENV=production`, ni siquiera cuando se invocan individualmente con `db:seed --class=...`. Para crear el administrador, ejecuta `docker compose exec app php artisan admin:crear`: pide nombre, correo y contraseña, con las mismas reglas del registro. Con `--si-falta` no hace nada si ya existe un administrador.
 
 ### Usuarios iniciales
 

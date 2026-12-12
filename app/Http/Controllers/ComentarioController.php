@@ -14,7 +14,7 @@ class ComentarioController extends Controller
     public function store(ComentarioRequest $request, Resena $resena, ComentarioService $servicio)
     {
         try {
-            $comentario = $servicio->comentar($request->user(), $resena, $request->validated('texto'));
+            $comentario = $servicio->comentar($request->user(), $resena, $request->validated('texto'), $request->boolean('anonimo'));
         } catch (PlataformaException $e) {
             return back()->with('error', $e->getMessage());
         }

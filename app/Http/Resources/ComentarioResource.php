@@ -12,7 +12,8 @@ class ComentarioResource extends JsonResource
         return [
             'id' => $this->id,
             'resena_id' => $this->resena_id,
-            'autor' => $this->autor?->name,
+            'autor' => $this->nombreAutorPublico(),
+            'anonimo' => (bool) $this->anonimo,
             'texto' => $this->texto,
             'publicado_en' => $this->created_at?->toIso8601String(),
             'es_mio' => $this->esDe($request->user('api')),

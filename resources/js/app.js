@@ -289,7 +289,7 @@ function avisoNovedad(texto) {
     banda.classList.remove('hidden');
 }
 
-function agregarComentario({ resenaId, comentarioId, autor, texto }) {
+function agregarComentario({ resenaId, comentarioId, autor, texto, anonimo }) {
     const lista = document.querySelector(`[data-comentarios="${resenaId}"]`);
 
     if (!lista || lista.querySelector(`[data-comentario="${comentarioId}"]`)) {
@@ -308,6 +308,14 @@ function agregarComentario({ resenaId, comentarioId, autor, texto }) {
     nombre.className = 'text-sm font-semibold text-stone-800';
     nombre.textContent = autor;
     cabecera.append(nombre, ' · ahora mismo');
+    if (document.body.dataset.presencia && !anonimo) {
+        const estado = document.createElement('span');
+        estado.hidden = true;
+        estado.dataset.presenciaComentario = comentarioId;
+        estado.className = 'font-medium text-marca-700';
+        estado.textContent = '● En línea';
+        cabecera.append(estado);
+    }
 
     const cuerpo = document.createElement('p');
     cuerpo.className = 'mt-1 text-sm whitespace-pre-line text-stone-700';
@@ -322,6 +330,62 @@ function agregarComentario({ resenaId, comentarioId, autor, texto }) {
 
     const contador = document.querySelector(`[data-total-comentarios="${resenaId}"]`);
     if (contador) contador.textContent = Number(contador.textContent) + 1;
+}
+
+function presencia() {
+    const endpoint = document.body.dataset.presencia;
+    if (!endpoint) return;
+    let actualizando = false;
+
+    async function actualizar() {
+        if (document.hidden || actualizando) return;
+        actualizando = true;
+        const indicadores = [...document.querySelectorAll('[data-presencia-comentario]')];
+        const ids = [...new Set(indicadores.map((indicador) => indicador.dataset.presenciaComentario))];
+        const conectados = new Set();
+
+        try {
+            for (let inicio = 0; inicio < Math.max(ids.length, 1); inicio += 500) {
+                const respuesta = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ comentarios: ids.slice(inicio, inicio + 500) }),
+                });
+                if (!respuesta.ok) {
+                    indicadores.forEach((indicador) => { indicador.hidden = true; });
+                    return;
+                }
+                const datos = await respuesta.json();
+                datos.en_linea.forEach((id) => conectados.add(String(id)));
+            }
+            indicadores.forEach((indicador) => {
+                indicador.hidden = !conectados.has(indicador.dataset.presenciaComentario);
+            });
+
+            const directorio = document.querySelector('[data-directorio-presencia]');
+            if (directorio && !directorio.contains(document.activeElement)) {
+                const respuesta = await fetch(window.location.href, { cache: 'no-store' });
+                if (!respuesta.ok) return;
+                const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+                const nuevo = pagina.querySelector('[data-directorio-presencia]');
+                if (nuevo && !directorio.contains(document.activeElement) && nuevo.innerHTML !== directorio.innerHTML) {
+                    directorio.replaceChildren(...nuevo.childNodes);
+                }
+            }
+        } catch {
+            indicadores.forEach((indicador) => { indicador.hidden = true; });
+        } finally {
+            actualizando = false;
+        }
+    }
+
+    actualizar();
+    window.setInterval(actualizar, 30000);
+    document.addEventListener('visibilitychange', actualizar);
 }
 
 export const tiempoReal = {
@@ -345,4 +409,5 @@ document.addEventListener('DOMContentLoaded', () => {
     selectorEstrellas();
     menus();
     abrirAncla();
+    presencia();
 });

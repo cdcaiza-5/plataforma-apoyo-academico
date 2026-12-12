@@ -62,6 +62,19 @@ class ModosDeDatosTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
+    public function test_el_seeder_agrega_las_cuentas_nuevas_sin_sobrescribir_cuentas_existentes(): void
+    {
+        $cuenta = User::factory()->create(['email' => 'mateo.r@apoyo.test', 'name' => 'mateo.actualizado']);
+        $this->seed(UsuariosSeeder::class);
+        $this->seed(UsuariosSeeder::class);
+
+        $this->assertDatabaseCount('users', 22);
+        $this->assertSame('mateo.actualizado', $cuenta->fresh()->name);
+        $this->assertTrue(User::where('email', 'admin@apoyo.test')->firstOrFail()->esAdministrador());
+        $nueva = User::where('email', 'lucia.m@apoyo.test')->firstOrFail();
+        $this->assertTrue(Hash::check('password', $nueva->password));
+    }
+
     public function test_admin_crear_crea_una_cuenta_de_administracion_que_puede_entrar(): void
     {
         $crear = fn (string $clave) => $this->artisan('admin:crear')

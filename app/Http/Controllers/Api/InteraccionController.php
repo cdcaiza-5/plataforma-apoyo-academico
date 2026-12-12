@@ -22,7 +22,7 @@ class InteraccionController extends Controller
     public function comentar(ComentarioRequest $request, Resena $resena, ComentarioService $servicio)
     {
         try {
-            $comentario = $servicio->comentar($request->user(), $resena, $request->validated('texto'));
+            $comentario = $servicio->comentar($request->user(), $resena, $request->validated('texto'), $request->boolean('anonimo'));
         } catch (PlataformaException $e) {
             return response()->json(['message' => $e->getMessage()], $e->estadoHttp());
         }

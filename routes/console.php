@@ -94,6 +94,8 @@ Artisan::command('tokens:purgar', function (JwtService $jwt) {
 })->purpose('Borra las revocaciones de JWT ya expirados');
 
 Schedule::command('tokens:purgar')->hourly();
+Schedule::call(fn () => DB::table('presencias')->where('visible_hasta', '<=', now())->delete())
+    ->name('presencias:purgar')->hourly();
 Schedule::call(fn () => DB::table('registros_pendientes')->where('expira_en', '<=', now())->delete())
     ->name('registros-pendientes:purgar')->hourly();
 

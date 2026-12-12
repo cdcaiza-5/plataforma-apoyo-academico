@@ -19,7 +19,7 @@ class ComentarioService
 {
     public function __construct(private DifusionService $difusion) {}
 
-    public function comentar(User $autor, Resena $resena, string $texto): Comentario
+    public function comentar(User $autor, Resena $resena, string $texto, bool $anonimo = false): Comentario
     {
         $texto = trim($texto);
 
@@ -27,7 +27,7 @@ class ComentarioService
             throw new TextoVacioException('El comentario');
         }
 
-        [$comentario, $resena] = DB::transaction(function () use ($autor, $resena, $texto) {
+        [$comentario, $resena] = DB::transaction(function () use ($autor, $resena, $texto, $anonimo) {
             // Bloqueo compartido (FOR SHARE): nadie puede eliminar la reseña mientras
             // se comenta, pero otros estudiantes sí pueden comentar a la vez.
             $resena = Resena::sharedLock()->find($resena->id);
@@ -37,6 +37,7 @@ class ComentarioService
             }
 
             $comentario = new Comentario(['texto' => $texto]);
+            $comentario->anonimo = $anonimo;
             $comentario->autor()->associate($autor);
             $comentario->resena()->associate($resena);
             $comentario->save();
@@ -54,8 +55,9 @@ class ComentarioService
             $resena->objetivo()->canal(),
             $resena->id,
             $comentario->id,
-            $autor->name,
+            $comentario->nombreAutorPublico(),
             $comentario->texto,
+            $anonimo,
         ));
 
         return $comentario;

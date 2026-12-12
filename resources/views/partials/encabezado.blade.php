@@ -49,6 +49,9 @@
                             <span class="block text-xs text-stone-500">{{ $usuario->rol->etiqueta() }}</span>
                         </p>
                         <hr class="my-1 border-stone-200">
+                        <a href="{{ route('presencia.index') }}" class="flex items-center gap-2.5 rounded px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 hover:no-underline">
+                            <x-icono nombre="usuarios" class="size-4" /> Usuarios en línea
+                        </a>
                         <a href="{{ route('perfil') }}" class="flex items-center gap-2.5 rounded px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 hover:no-underline">
                             <x-icono nombre="usuario" class="size-4" /> Mi cuenta
                         </a>

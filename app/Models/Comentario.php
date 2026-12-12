@@ -18,6 +18,7 @@ class Comentario extends Model
     protected function casts(): array
     {
         return [
+            'anonimo' => 'boolean',
             'retirado_por_moderacion' => 'boolean',
         ];
     }
@@ -30,6 +31,11 @@ class Comentario extends Model
     public function autor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function nombreAutorPublico(): string
+    {
+        return $this->anonimo ? Resena::NOMBRE_ANONIMO : ($this->autor?->name ?? 'Usuario');
     }
 
     public function esDe(?User $usuario): bool

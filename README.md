@@ -9,7 +9,7 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - Los visitantes pueden consultar el catálogo, las reseñas y los recursos públicos.
 - El registro envía un código de seis dígitos por correo. La cuenta se crea después de verificarlo. El código vence en 10 minutos y admite hasta cinco intentos.
 - El inicio de sesión usa JWT en una cookie `HttpOnly` para la web y un token Bearer para la API. El cierre de sesión revoca el token.
-- El estudiante administra su perfil, historial y favoritos. La cuenta de administración no se obtiene con el registro: se crea en el servidor con `php artisan admin:crear`.
+- En **Mi cuenta** se puede cambiar el nombre de usuario, la foto de perfil (JPG, PNG o WebP de hasta 2 MB) y la contraseña. El menú de cuenta también incluye el historial y los favoritos. La cuenta de administración no se obtiene con el registro: se crea en el servidor con `php artisan admin:crear`.
 
 ### Catálogo y publicaciones
 
@@ -19,7 +19,7 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - El catálogo inicial trae las 48 materias de la malla de Software y 104 docentes con sus áreas, tomados del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Los docentes se asignan a las materias desde Administración; solo los datos de demostración traen asignaciones hechas (al menos dos docentes activos por materia, marcadas como referencia).
 - Las reseñas se identifican como **Solo profesor**, **Solo materia** o **Profesor en una materia**.
 - La base de demostración incluye los tres tipos con docentes y materias del catálogo actual. Los ejemplos llevan la etiqueta **Reseña de demostración**.
-- Reseñas identificadas o anónimas, comentarios y reacciones.
+- Reseñas y comentarios con nombre o anónimos, y reacciones. Los comentarios con nombre muestran **En línea** a usuarios autenticados cuando su autor está conectado. Los comentarios anónimos ocultan la identidad y el estado de conexión.
 - Recursos académicos y adjuntos PDF, JPG y PNG de hasta 10 MB por archivo.
 
 ### Mensajería
@@ -27,10 +27,17 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - Inicio de chat desde el buscador de personas o desde una reseña publicada con nombre o un recurso.
 - Las conversaciones iniciadas desde una publicación muestran un enlace a ella.
 - Los participantes pueden enviar texto y GIF de hasta 10 MB. El canal WebSocket del chat es privado.
+- Desde una conversación puedes reportar mensajes recibidos y bloquear o desbloquear al contacto. El bloqueo personal se aplica de inmediato a nuevos mensajes en ambos sentidos y conserva el historial.
+- **Usuarios en línea** está disponible en Mensajes y en el menú de cuenta. La página visible confirma la presencia cada 30 segundos y el estado vence tras 90 segundos sin confirmación. Al cerrar sesión, se retira de inmediato la presencia de esa sesión. Si hay otra sesión activa, la cuenta sigue apareciendo.
 
 ### Administración y moderación
 
-El panel de [Administración](http://localhost:8000/admin) permite gestionar profesores y materias y resolver reportes. El administrador también puede retirar reseñas y comentarios ajenos y eliminar recursos académicos desde sus fichas. Las reseñas retiradas dejan de aparecer públicamente y se excluyen del promedio.
+El panel de [Administración](http://localhost:8000/admin) permite gestionar profesores y materias, consultar usuarios y resolver reportes.
+
+- En **Reportes** llegan las denuncias de reseñas, comentarios y mensajes privados. Un administrador puede ignorarlas, enviar una advertencia con un mensaje o bloquear una cuenta que ya recibió una advertencia. El autor ve la advertencia en la plataforma.
+- En los reportes de reseñas y comentarios anónimos, únicamente administración puede ver la cuenta real del autor. En un reporte de chat, administración puede consultar el mensaje reportado y su GIF adjunto.
+- En **Usuarios** se ven las cuentas **Sin novedad**, **Advertidas** o **Bloqueadas**, con el texto y la fecha de la advertencia cuando exista.
+- Los administradores pueden retirar reseñas y comentarios, y eliminar recursos académicos desde sus fichas. Las reseñas retiradas dejan de aparecer públicamente y se excluyen del promedio.
 
 ## Stack
 
@@ -40,11 +47,11 @@ El panel de [Administración](http://localhost:8000/admin) permite gestionar pro
 | Aplicación y API | Laravel 13, PHP 8.4 y JWT |
 | Datos | PostgreSQL 17 con migraciones, restricciones y transacciones |
 | Tiempo real | Laravel Reverb, con canales públicos para el catálogo y privados para el chat |
-| Tareas programadas | Laravel Scheduler para purgar revocaciones JWT y registros pendientes expirados |
+| Tareas programadas | Laravel Scheduler para purgar revocaciones JWT, presencias y registros pendientes expirados |
 | Correo local | Mailpit recibe los códigos enviados por SMTP |
 | Infraestructura | Docker Compose |
 
-Laravel guarda el cambio en PostgreSQL antes de difundirlo por WebSocket. Si Reverb deja de responder, los datos siguen disponibles por HTTP y el fallo de difusión queda registrado. PostgreSQL conserva su contenido en el volumen `pgdata`. Los adjuntos viven en `storage/app/private`.
+Laravel guarda el cambio en PostgreSQL antes de difundirlo por WebSocket. Si Reverb deja de responder, los datos siguen disponibles por HTTP y el fallo de difusión queda registrado. PostgreSQL conserva su contenido en el volumen `pgdata`. Los adjuntos y las fotos de perfil viven en `storage/app/private`.
 
 ## Estructura del proyecto
 
@@ -93,7 +100,10 @@ Estas cuentas ya vienen verificadas y todas usan la contraseña `password`.
 |---|---|
 | Administrador y moderador | `admin@apoyo.test` |
 | Estudiante con historial y favoritos | `estudiante@apoyo.test` |
-| Estudiantes para probar chat | `mateo.r@apoyo.test`, `valeria_g@apoyo.test`, `camila.v@apoyo.test` |
+| Estudiantes de demostración | `mateo.r@apoyo.test`, `valeria_g@apoyo.test`, `sebas.c@apoyo.test`, `dani.p@apoyo.test`, `camila.v@apoyo.test`, `joel.m@apoyo.test`, `ana.lu@apoyo.test`, `kevin_t@apoyo.test`, `majo.s@apoyo.test`, `andres.f@apoyo.test`, `nico.b@apoyo.test`, `sofi.e@apoyo.test` |
+| Estudiantes adicionales para probar presencia y chat | `lucia.m@apoyo.test`, `ivan.p@apoyo.test`, `ximena_r@apoyo.test`, `emilio.v@apoyo.test`, `renata.s@apoyo.test`, `pablo.g@apoyo.test`, `ines.c@apoyo.test`, `gabriel.t@apoyo.test` |
+
+Si tu base local ya contiene datos de ejemplo, ejecuta `docker compose exec app php artisan db:seed --class=UsuariosSeeder` para agregar las cuentas faltantes sin modificar las existentes. Para probar la presencia, inicia sesión en dos perfiles de navegador distintos y deja visible una página de la plataforma en cada uno.
 
 ## Ejecución local
 
@@ -194,9 +204,10 @@ Instala las dependencias con `docker compose run --rm --no-deps app composer ins
 | `/profesores`, `/materias`, `/buscar` | Consultar el catálogo |
 | `/materias/semestres`, `/malla-software` | Explorar el plan por semestre y abrir el PDF original |
 | `/registro`, `/registro/codigo`, `/login` | Solicitar código, confirmar registro e iniciar sesión |
-| `/mensajes` | Buscar personas y consultar conversaciones |
-| `/perfil`, `/perfil/historial`, `/perfil/favoritos` | Consultar información de la cuenta |
-| `/admin`, `/admin/reportes` | Administración y moderación |
+| `/mensajes` | Buscar personas, consultar conversaciones, reportar mensajes y bloquear contactos |
+| `/usuarios/en-linea` | Ver usuarios conectados e iniciar un chat |
+| `/perfil`, `/perfil/historial`, `/perfil/favoritos` | Editar nombre y foto, gestionar la cuenta y consultar historial y favoritos |
+| `/admin`, `/admin/reportes`, `/admin/usuarios` | Revisar reportes y estados de moderación |
 | `POST /api/auth/registro` | Solicitar un código. Devuelve `202` y `registro_id` |
 | `POST /api/auth/registro/codigo` | Enviar `registro_id` y `codigo` como texto. Devuelve `201` con JWT |
 | `POST /api/auth/login`, `GET /api/auth/yo`, `POST /api/auth/logout` | Iniciar, consultar o cerrar sesión en la API |

@@ -20,6 +20,7 @@ class ComentarioPublicado implements ShouldBroadcastNow
         public int $comentarioId,
         public string $autor,
         public string $texto,
+        public bool $anonimo = false,
     ) {}
 
 

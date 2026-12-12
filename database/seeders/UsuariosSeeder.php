@@ -8,24 +8,29 @@ class UsuariosSeeder extends SeederDemostracion
 {
     public function run(): void
     {
-        User::factory()->administrador()->create([
-            'name' => 'admin',
-            'email' => 'admin@apoyo.test',
-            'created_at' => now()->subMonths(9),
-        ]);
+        $this->crearCuenta('admin', now()->subMonths(9), administrador: true);
 
-        User::factory()->create([
-            'name' => 'estudiante',
-            'email' => 'estudiante@apoyo.test',
-            'created_at' => now()->subMonths(8),
-        ]);
+        $estudiantes = [
+            'estudiante', 'mateo.r', 'valeria_g', 'sebas.c', 'dani.p', 'camila.v',
+            'joel.m', 'ana.lu', 'kevin_t', 'majo.s', 'andres.f', 'nico.b', 'sofi.e',
+            'lucia.m', 'ivan.p', 'ximena_r', 'emilio.v', 'renata.s', 'pablo.g',
+            'ines.c', 'gabriel.t',
+        ];
 
-        foreach (['mateo.r', 'valeria_g', 'sebas.c', 'dani.p', 'camila.v', 'joel.m', 'ana.lu', 'kevin_t', 'majo.s', 'andres.f', 'nico.b', 'sofi.e'] as $i => $nombre) {
-            User::factory()->create([
-                'name' => $nombre,
-                'email' => "{$nombre}@apoyo.test",
-                'created_at' => now()->subMonths(8)->addDays($i * 6),
-            ]);
+        foreach ($estudiantes as $i => $nombre) {
+            $this->crearCuenta($nombre, now()->subMonths(8)->addDays($i * 6));
         }
+    }
+
+    private function crearCuenta(string $nombre, \DateTimeInterface $creado, bool $administrador = false): void
+    {
+        $fabrica = User::factory();
+        $datos = ($administrador ? $fabrica->administrador() : $fabrica)->raw([
+            'name' => $nombre,
+            'email' => "{$nombre}@apoyo.test",
+            'created_at' => $creado,
+        ]);
+
+        User::unguarded(fn () => User::firstOrCreate(['email' => $datos['email']], $datos));
     }
 }

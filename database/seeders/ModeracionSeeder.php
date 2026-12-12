@@ -41,6 +41,7 @@ class ModeracionSeeder extends SeederDemostracion
         $comentario = Comentario::create([
             'resena_id' => $web->id,
             'user_id' => $usuario('nico.b')->id,
+            'anonimo' => true,
             'texto' => '¿Alguien sabe dónde podemos conseguir apuntes para la próxima semana?',
             'created_at' => now()->subDay(),
             'updated_at' => now()->subDay(),

@@ -15,6 +15,7 @@ class ComentarioRequest extends FormRequest
     {
         return [
             'texto' => ['required', 'string', 'max:1000'],
+            'anonimo' => ['sometimes', 'boolean'],
         ];
     }
 }

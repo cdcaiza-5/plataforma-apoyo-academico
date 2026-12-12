@@ -5,10 +5,12 @@
 @php
     $contenido = $reporte->contenido();
     $esResena = (bool) $reporte->resena_id;
+    $esMensaje = (bool) $reporte->mensaje_id;
     $resena = $esResena ? $contenido : $contenido?->resena;
     $objetivo = $resena?->objetivo();
-    $esMensaje = (bool) $reporte->mensaje_id;
     $autor = $contenido?->autor;
+    $esAnonimo = $esResena ? $contenido?->anonima : (! $esMensaje && $contenido?->anonimo);
+    $nombrePublico = $esMensaje ? $autor?->name : $contenido?->nombreAutorPublico();
     $puedeSancionar = $autor && ! $autor->esAdministrador() && ! $autor->bloqueado_en;
 @endphp
 
@@ -39,21 +41,20 @@
                         @endif
 
                         <div class="mt-4 flex items-start gap-3">
-                            @if ($esResena)
-                                <x-avatar :nombre="$contenido->nombreAutorPublico()" :anonimo="$contenido->anonima" tamano="md" />
-                            @else
-                                <x-avatar :nombre="$contenido->autor->name" tamano="md" />
-                            @endif
+                            <x-avatar :nombre="$nombrePublico" :anonimo="$esAnonimo" tamano="md" />
                             <div class="min-w-0 flex-1">
                                 <p class="flex flex-wrap items-center gap-2 text-sm">
-                                    <span class="font-semibold text-stone-900">{{ $esResena ? $contenido->nombreAutorPublico() : $contenido->autor->name }}</span>
+                                    <span class="font-semibold text-stone-900">{{ $nombrePublico }}</span>
                                     @if ($esResena)
                                         <x-estrellas :valor="$contenido->calificacion" tamano="sm" />
                                     @endif
                                     <span class="text-xs text-stone-500">· <x-fecha :valor="$contenido->created_at" /></span>
                                 </p>
-                                @if ($esResena && $contenido->anonima)
-                                    <p class="mt-0.5 flex items-center gap-1 text-xs text-stone-500"><x-icono nombre="candado" class="size-3" /> Publicada como anónima: la identidad del autor no se muestra.</p>
+                                @if ($esAnonimo)
+                                    <p class="mt-1 flex items-center gap-1 text-sm text-stone-600">
+                                        <x-icono nombre="candado" class="size-3" />
+                                        Cuenta del autor (solo administración) <strong>{{ $autor?->name }}</strong>
+                                    </p>
                                 @endif
                                 @if ($esMensaje && $contenido->gif)
                                     <img src="{{ route('admin.reportes.gif', $reporte) }}" alt="GIF del mensaje reportado" loading="lazy" class="mt-3 max-h-60 max-w-full rounded object-contain">

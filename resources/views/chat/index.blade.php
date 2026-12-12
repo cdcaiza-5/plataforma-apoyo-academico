@@ -4,7 +4,10 @@
 
 @section('contenido')
     <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <h1 class="font-serif text-3xl font-semibold text-stone-900 sm:text-4xl">Mensajes</h1>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="font-serif text-3xl font-semibold text-stone-900 sm:text-4xl">Mensajes</h1>
+            <a href="{{ route('presencia.index') }}" class="btn-secundario"><x-icono nombre="usuarios" class="size-4" /> Usuarios en línea</a>
+        </div>
         <div class="mt-6 grid items-start gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <section class="tarjeta p-5" aria-labelledby="buscar-personas">
                 <h2 id="buscar-personas" class="font-serif text-xl font-semibold">Buscar personas</h2>

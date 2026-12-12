@@ -9,6 +9,7 @@ use App\Http\Controllers\FavoritoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MateriaController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\PresenciaController;
 use App\Http\Controllers\ProfesorController;
 use App\Http\Controllers\ReaccionController;
 use App\Http\Controllers\RecursoController;
@@ -52,6 +53,9 @@ Route::middleware('guest')->group(function () {
 */
 Route::middleware(['auth', CuentaActiva::class])->group(function () {
     Route::post('/logout', [AutenticacionController::class, 'cerrarSesion'])->withoutMiddleware(CuentaActiva::class)->name('logout');
+
+    Route::get('/usuarios/en-linea', [PresenciaController::class, 'index'])->name('presencia.index');
+    Route::post('/usuarios/en-linea/estado', [PresenciaController::class, 'actualizar'])->middleware('throttle:30,1')->name('presencia.actualizar');
 
     Route::prefix('mensajes')->name('chat.')->group(function () {
         Route::get('/', [ChatController::class, 'index'])->name('index');

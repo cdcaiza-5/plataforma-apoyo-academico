@@ -13,7 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('head')
     </head>
-    <body class="flex min-h-full flex-col bg-stone-50 font-sans text-stone-800 antialiased">
+    <body @if (auth()->check() && ! auth()->user()->bloqueado_en) data-presencia="{{ route('presencia.actualizar') }}" @endif class="flex min-h-full flex-col bg-stone-50 font-sans text-stone-800 antialiased">
         <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:outline-2 focus:outline-marca-600">
             Saltar al contenido
         </a>

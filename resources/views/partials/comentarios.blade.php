@@ -16,10 +16,13 @@
         <ol class="space-y-4" data-comentarios="{{ $resena->id }}">
             @forelse ($resena->comentarios as $comentario)
                 <li id="comentario-{{ $comentario->id }}" data-comentario="{{ $comentario->id }}" class="scroll-mt-24 flex gap-3 transition">
-                    <x-avatar :nombre="$comentario->autor?->name ?? 'Estudiante'" :anonimo="! $comentario->autor" tamano="sm" class="mt-0.5" />
+                    <x-avatar :nombre="$comentario->nombreAutorPublico()" :anonimo="$comentario->anonimo || ! $comentario->autor" tamano="sm" class="mt-0.5" />
                     <div class="min-w-0 flex-1">
                         <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-stone-500">
-                            <span class="text-sm font-semibold text-stone-800">{{ $comentario->autor?->name }}</span>
+                            <span class="text-sm font-semibold text-stone-800">{{ $comentario->nombreAutorPublico() }}</span>
+                            @if ($usuario && ! $comentario->anonimo)
+                                <span hidden data-presencia-comentario="{{ $comentario->id }}" class="font-medium text-marca-700">● En línea</span>
+                            @endif
                             · <x-fecha :valor="$comentario->created_at" />
                         </p>
                         <p class="mt-1 text-sm whitespace-pre-line text-stone-700">{{ $comentario->texto }}</p>
@@ -55,13 +58,17 @@
         </ol>
 
         @auth
-            <form method="POST" action="{{ route('comentarios.store', $resena) }}" class="mt-4 flex items-start gap-2">
+            <form method="POST" action="{{ route('comentarios.store', $resena) }}" class="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 @csrf
                 <label class="flex-1">
                     <span class="sr-only">Escribe un comentario</span>
                     <textarea name="texto" rows="1" maxlength="1000" required class="campo min-h-10 resize-y py-2" placeholder="Escribe un comentario…"></textarea>
                 </label>
                 <button class="btn-secundario">Comentar</button>
+                <label class="col-span-2 flex items-center gap-2 text-sm text-stone-600">
+                    <input type="checkbox" name="anonimo" value="1" @checked(old('anonimo'))>
+                    Publicar como anónimo
+                </label>
             </form>
         @else
             <p class="mt-4 text-sm text-stone-500"><a href="{{ route('login') }}" class="enlace">Inicia sesión</a> para comentar.</p>

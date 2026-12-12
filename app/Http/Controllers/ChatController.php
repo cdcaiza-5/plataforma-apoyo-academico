@@ -8,6 +8,7 @@ use App\Http\Controllers\Concerns\SirveAdjuntosDeMensajes;
 use App\Models\AdjuntoMensaje;
 use App\Models\Conversacion;
 use App\Models\Mensaje;
+use App\Models\Reporte;
 use App\Models\User;
 use App\Services\ArchivoService;
 use App\Services\ChatService;
@@ -64,11 +65,15 @@ class ChatController extends Controller
 
         $otraPersona = $chat->interlocutor($usuario);
         $mensajes = $chat->mensajes()->with('adjuntos')->orderByDesc('id')->simplePaginate(30);
+        // Mensajes de esta página que el usuario ya reportó: id => si pidió ocultarlo.
+        $reportados = Reporte::where('user_id', $usuario->id)
+            ->whereIn('mensaje_id', $mensajes->getCollection()->modelKeys())
+            ->pluck('oculta_mensaje', 'mensaje_id');
 
         $bloqueoPersonal = $servicio->bloqueoPersonal($usuario, $otraPersona);
         $puedeEnviar = $servicio->comunicacionDisponible($usuario, $otraPersona);
 
-        return response()->view('chat.show', compact('chat', 'usuario', 'otraPersona', 'mensajes', 'bloqueoPersonal', 'puedeEnviar'))
+        return response()->view('chat.show', compact('chat', 'usuario', 'otraPersona', 'mensajes', 'reportados', 'bloqueoPersonal', 'puedeEnviar'))
             ->header('Cache-Control', 'private, no-store');
     }
 

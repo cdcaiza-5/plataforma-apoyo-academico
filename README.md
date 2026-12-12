@@ -28,7 +28,7 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - Inicio de chat desde el buscador de personas o desde una reseña publicada con nombre o un recurso.
 - Las conversaciones iniciadas desde una publicación muestran un enlace a ella.
 - Los participantes pueden enviar texto y hasta 5 archivos PDF, JPG, PNG, WebP o GIF de 10 MB cada uno. Pueden enviarlos sin texto y ver las fotos dentro del chat. El canal WebSocket es privado.
-- Desde una conversación puedes reportar mensajes recibidos y bloquear o desbloquear al contacto. El bloqueo personal se aplica de inmediato a nuevos mensajes en ambos sentidos y conserva el historial.
+- Desde una conversación puedes reportar mensajes recibidos y bloquear o desbloquear al contacto. Al reportar un mensaje puedes ocultarlo en tu chat (opción marcada por defecto): no se borra, sigue disponible tras **Ver**, y el autor y administración lo siguen viendo. El bloqueo personal se aplica de inmediato a nuevos mensajes en ambos sentidos y conserva el historial.
 - **Usuarios en línea** está disponible en Mensajes y en el menú de cuenta. La página visible confirma la presencia cada 30 segundos y el estado vence tras 90 segundos sin confirmación. Al cerrar sesión, se retira de inmediato la presencia de esa sesión. Si hay otra sesión activa, la cuenta sigue apareciendo.
 
 ### Administración y moderación

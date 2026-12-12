@@ -115,6 +115,40 @@ class ChatTest extends TestCase
             ->assertJsonPath('data.0.contenido.tipo', 'mensaje');
     }
 
+    public function test_quien_reporta_un_mensaje_puede_ocultarlo_solo_en_su_chat(): void
+    {
+        $autor = User::factory()->create();
+        $lector = User::factory()->create();
+        $admin = User::factory()->administrador()->create();
+        $chat = $this->comoUsuario($autor)->post(route('chat.directo', $lector))->headers->get('Location');
+        $this->post($chat, ['texto' => 'Mensaje ofensivo para ocultar'])->assertRedirect($chat);
+        $this->post($chat, ['texto' => 'Mensaje reportado sin ocultar'])->assertRedirect($chat);
+        [$ofensivo, $visible] = Mensaje::orderBy('id')->get()->all();
+
+        $this->comoUsuario($lector)->get($chat)->assertSee('Ocultar este mensaje en mi chat');
+        $this->post(route('reportes.store'), ['tipo' => 'mensaje', 'id' => $ofensivo->id, 'motivo' => 'ofensivo', 'ocultar' => '1'])
+            ->assertSessionHas('exito', fn ($m) => str_contains($m, 'ya no se muestra en tu chat'));
+        $this->post(route('reportes.store'), ['tipo' => 'mensaje', 'id' => $visible->id, 'motivo' => 'spam'])
+            ->assertSessionHas('exito', fn ($m) => ! str_contains($m, 'ya no se muestra'));
+
+        // Queda tras «Ver», sin borrarse, y ya no se ofrece reportarlo otra vez.
+        $this->get($chat)->assertOk()
+            ->assertSeeInOrder(['Ocultaste este mensaje al reportarlo', 'Mensaje ofensivo para ocultar', 'Mensaje reportado sin ocultar', 'Reportaste este mensaje.'])
+            ->assertDontSee('Reportar mensaje', false);
+        $this->assertSame(1, substr_count($this->get($chat)->getContent(), 'Ocultaste este mensaje'));
+
+        // El autor y administración lo siguen viendo.
+        $this->comoUsuario($autor)->get($chat)->assertSee('Mensaje ofensivo para ocultar')->assertDontSee('Ocultaste este mensaje');
+        $this->comoUsuario($admin)->get(route('admin.reportes.show', Reporte::where('mensaje_id', $ofensivo->id)->sole()))
+            ->assertOk()->assertSee('Mensaje ofensivo para ocultar')->assertSee('Quien lo reportó lo ocultó en su chat.');
+
+        // Ocultar solo aplica a mensajes.
+        $resena = Resena::factory()->create();
+        $this->comoUsuario($lector)->post(route('reportes.store'), ['tipo' => 'resena', 'id' => $resena->id, 'motivo' => 'spam', 'ocultar' => '1'])
+            ->assertSessionHas('exito');
+        $this->assertFalse(Reporte::where('resena_id', $resena->id)->sole()->oculta_mensaje);
+    }
+
     public function test_el_bloqueo_personal_detiene_envios_en_ambos_sentidos_y_es_reversible(): void
     {
         $primero = User::factory()->create();

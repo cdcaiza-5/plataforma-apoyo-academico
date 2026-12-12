@@ -23,7 +23,11 @@ class ReporteService
 {
     public const TIPOS = ['resena', 'comentario', 'mensaje'];
 
-    public function reportar(User $usuario, string $tipo, int $id, MotivoReporte $motivo, ?string $detalle = null): Reporte
+    /**
+     * Con $ocultar, el mensaje reportado deja de mostrarse en el chat de quien lo
+     * reporta (solo para mensajes; no se borra ni cambia para el autor).
+     */
+    public function reportar(User $usuario, string $tipo, int $id, MotivoReporte $motivo, ?string $detalle = null, bool $ocultar = false): Reporte
     {
         $contenido = match ($tipo) {
             'resena' => Resena::find($id),
@@ -51,6 +55,7 @@ class ReporteService
         $reporte->reportante()->associate($usuario);
         $reporte->setAttribute($tipo.'_id', $contenido->id);
         $reporte->estado = EstadoReporte::Pendiente;
+        $reporte->oculta_mensaje = $ocultar && $contenido instanceof Mensaje;
 
         // El índice único (usuario + contenido) decide los duplicados, incluso
         // con dos envíos simultáneos. La transacción propia hace que el rechazo
@@ -66,6 +71,7 @@ class ReporteService
             $tipo => $contenido->id,
             'usuario' => $usuario->id,
             'motivo' => $motivo->value,
+            'oculta_mensaje' => $reporte->oculta_mensaje,
         ]);
 
         return $reporte;

@@ -63,6 +63,12 @@
                                 @if ($esMensaje)
                                     @include('chat.adjuntos', ['mensaje' => $contenido, 'rutaAdjunto' => 'admin.reportes.adjunto', 'contextoAdjunto' => $reporte])
                                 @endif
+                                @if ($esMensaje && $reporte->oculta_mensaje)
+                                    <p class="mt-3 flex items-center gap-2 text-sm text-stone-600">
+                                        <x-icono nombre="ojo-tachado" class="size-4" />
+                                        Quien lo reportó lo ocultó en su chat. El autor lo sigue viendo.
+                                    </p>
+                                @endif
                                 @if ($contenido->texto !== null)
                                 <blockquote class="mt-3 rounded border-l-4 border-rose-200 bg-stone-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line text-stone-800">{{ $contenido->texto }}</blockquote>
                                 @endif

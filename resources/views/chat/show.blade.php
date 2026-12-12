@@ -57,19 +57,24 @@
                             <p class="text-xs font-semibold wrap-anywhere text-stone-600">
                                 {{ $propio ? 'Tú' : $otraPersona->name }} · <x-fecha :valor="$mensaje->created_at" />
                             </p>
-                            @if ($mensaje->texto !== null)
-                                <p class="mt-1 whitespace-pre-wrap wrap-anywhere text-stone-900">{{ $mensaje->texto }}</p>
-                            @endif
-                            @if ($mensaje->gif)
-                                <details class="mt-2">
-                                    <summary class="btn-secundario btn-chico">Ver GIF animado</summary>
-                                    <img src="{{ route('chat.gif', [$chat, $mensaje]) }}" alt="GIF compartido" loading="lazy" class="mt-2 max-h-60 max-w-full rounded object-contain">
+                            @if ($reportados->get($mensaje->id) === true)
+                                <details class="mt-1">
+                                    <summary class="cursor-pointer text-sm text-stone-500">
+                                        <x-icono nombre="ojo-tachado" class="inline size-4 align-text-bottom" />
+                                        Ocultaste este mensaje al reportarlo · <span class="enlace">Ver</span>
+                                    </summary>
+                                    @include('chat.contenido')
                                 </details>
+                            @else
+                                @include('chat.contenido')
                             @endif
-                            @include('chat.adjuntos', ['rutaAdjunto' => 'chat.adjunto', 'contextoAdjunto' => $chat])
-                            @unless ($propio)
+                            @if ($reportados->has($mensaje->id))
+                                @unless ($reportados->get($mensaje->id))
+                                    <p class="mt-1 text-xs text-stone-500">Reportaste este mensaje.</p>
+                                @endunless
+                            @elseif (! $propio)
                                 @include('partials.reportar', ['tipo' => 'mensaje', 'id' => $mensaje->id])
-                            @endunless
+                            @endif
                         </li>
                     @empty
                         <li class="text-sm text-stone-600">Aún no hay mensajes.</li>

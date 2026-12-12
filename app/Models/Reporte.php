@@ -23,6 +23,7 @@ class Reporte extends Model
             'estado' => EstadoReporte::class,
             'decision' => DecisionReporte::class,
             'resuelto_en' => 'datetime',
+            'oculta_mensaje' => 'boolean',
         ];
     }
 

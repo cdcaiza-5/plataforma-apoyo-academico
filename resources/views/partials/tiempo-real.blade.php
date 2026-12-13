@@ -7,7 +7,7 @@
             broadcaster: 'reverb',
             key: '{{ config('broadcasting.connections.reverb.key') }}',
             wsHost: window.location.hostname,
-            wsPort: 8080,
+            wsPort: @json(config('services.reverb.puerto_publico')),
             forceTLS: false,
             enabledTransports: ['ws'],
         });

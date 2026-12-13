@@ -46,8 +46,9 @@ services:
     volumes:
       - .:/var/www/html
     command: php artisan reverb:start --host=0.0.0.0 --port=8080 --debug
+    # El navegador se conecta a este puerto del host. Si está ocupado, pon REVERB_PUBLIC_PORT en .env.
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${REVERB_PUBLIC_PORT:-8080}:8080"
     depends_on:
       - app
 
@@ -65,8 +66,9 @@ services:
 
   mailpit:
     image: axllent/mailpit:v1.27
+    # Bandeja web. Si el 8025 del host está ocupado, pon MAILPIT_PORT en .env.
     ports:
-      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
   # Compila Tailwind/JS con Vite una vez y termina (public/build).
   assets:

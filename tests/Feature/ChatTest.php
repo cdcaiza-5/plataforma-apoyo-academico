@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Mensaje;
+use App\Models\Profesor;
 use App\Models\Reporte;
 use App\Models\Resena;
 use App\Models\Recurso;
@@ -256,5 +257,15 @@ class ChatTest extends TestCase
         $recurso->delete();
         $this->get($chat)->assertOk()->assertSee('Gracias por el material')
             ->assertSee('La publicación ya no está disponible.');
+    }
+
+    public function test_el_navegador_busca_a_reverb_en_el_puerto_configurado(): void
+    {
+        config(['services.reverb.puerto_publico' => 8081]);
+        $lector = User::factory()->create();
+        $chat = $this->comoUsuario($lector)->post(route('chat.directo', User::factory()->create()))->headers->get('Location');
+
+        $this->get(route('profesores.show', Profesor::factory()->create()))->assertOk()->assertSee('wsPort: 8081', false);
+        $this->comoUsuario($lector)->get($chat)->assertOk()->assertSee('wsPort: 8081', false);
     }
 }

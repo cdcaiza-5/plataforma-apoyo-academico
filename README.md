@@ -76,14 +76,21 @@ docker-compose.yml   Servicios locales
 
 | Servicio | URL o puerto |
 |---|---|
-| Aplicación | [localhost:8000](http://localhost:8000) |
+| Aplicación | [localhost:8000](http://localhost:8000) (`APP_PORT`) |
 | Estado de Laravel y PostgreSQL (enlazado desde el panel de administración) | [localhost:8000/estado](http://localhost:8000/estado) |
 | API | [localhost:8000/api](http://localhost:8000/api) |
-| Reverb | `ws://localhost:8080` |
-| Bandeja de correo | [localhost:8025](http://localhost:8025) |
+| Reverb | `ws://localhost:8080` (`REVERB_PUBLIC_PORT`) |
+| Bandeja de correo | [localhost:8025](http://localhost:8025) (`MAILPIT_PORT`) |
 | PostgreSQL y SMTP | `db:5432` y `mailpit:1025` en la red de Docker |
 
-La aplicación se publica en el puerto `APP_PORT` de `.env` (8000 si no está definido). Todos los puertos quedan atados a `127.0.0.1`.
+La aplicación se publica en el puerto `APP_PORT` de `.env`, Reverb en `REVERB_PUBLIC_PORT` y la bandeja en `MAILPIT_PORT`. Sin esas variables se usan 8000, 8080 y 8025. Todos los puertos quedan atados a `127.0.0.1`. Si uno está ocupado, elige otro libre en `.env`; con `APP_PORT`, ajusta también `APP_URL`:
+
+```dotenv
+APP_PORT=8010
+APP_URL=http://localhost:8010
+REVERB_PUBLIC_PORT=8081
+MAILPIT_PORT=8026
+```
 
 ## Datos iniciales por entorno
 
@@ -179,12 +186,7 @@ El primero agrega la malla y los docentes del directorio; el segundo, los docent
 asignaciones de referencia; el tercero, las reseñas de ejemplo. Puedes repetirlos sin duplicar datos
 y conservan las reseñas existentes. En una base de producción, ejecuta solo el primero.
 
-Si el puerto 8000 está ocupado, elige otro en `.env` y ajusta `APP_URL` a la par:
-
-```dotenv
-APP_PORT=8010
-APP_URL=http://localhost:8010
-```
+Si un puerto está ocupado, cámbialo en `.env` como se indica en [Puertos locales](#puertos-locales) y vuelve a ejecutar `docker compose up -d`.
 
 #### 3. Probar el correo de registro
 

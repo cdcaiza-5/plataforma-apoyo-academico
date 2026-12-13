@@ -39,7 +39,7 @@
                 broadcaster: 'reverb',
                 key: clave,
                 wsHost: window.location.hostname,
-                wsPort: 8080,
+                wsPort: @json(config('services.reverb.puerto_publico')),
                 wssPort: 443,
                 forceTLS: seguro,
                 enabledTransports: [seguro ? 'wss' : 'ws'],

@@ -1,4 +1,4 @@
-% Informe revisado el 12/12/2026. Evidencia histórica diferenciada de revisión actual.
+% Informe revisado el 13/12/2026 sobre la revisión 80fc88b. Evidencia anterior diferenciada de la actual.
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
 
 \section{Introducción}
@@ -9,15 +9,16 @@ y notificaciones mediante WebSockets. De esta manera se aplican contenidos de la
 Aplicaciones Distribuidas en un sistema con varias responsabilidades comunicadas por red.
 
 El objetivo de este informe es explicar la implementación existente y relacionarla con la
-Especificación de Requisitos de Software (ERS v1.2). La revisión del 12 de diciembre de 2026
-comprendió rutas, validaciones, servicios, modelos, migraciones, vistas, configuración y pruebas.
-La ERS actualizada contiene 25 requisitos funcionales y 11 no funcionales. Su descripción se
-ajustó al código; esto no significa que todos sus criterios de aceptación hayan sido aprobados.
+Especificación de Requisitos de Software (ERS v1.3). La revisión del 13 de diciembre de 2026
+comprendió rutas, validaciones, servicios, modelos, migraciones, vistas, configuración y pruebas
+de la revisión \texttt{80fc88b}. La ERS actualizada contiene 27 requisitos funcionales y 11 no
+funcionales. Su descripción se ajustó al código y la sección 6 resume su verificación.
 
 La aplicación permite registro con código de correo, perfiles, catálogo y malla de Software,
 calificaciones con texto opcional, comentarios anónimos, recursos, favoritos, chat privado,
-presencia y moderación con sanciones. La mensajería y los filtros de semestre forman parte de
-la implementación actual y, por tanto, ya no se presentan como funciones futuras.
+presencia y moderación con sanciones. Las cuentas nuevas reciben una guía de primeros pasos y
+una página pública reúne las normas de la comunidad. La mensajería y los filtros de semestre
+forman parte de la implementación actual y ya no se presentan como funciones futuras.
 
 \section{Arquitectura y entorno de ejecución}
 El archivo \texttt{docker-compose.yml} define seis servicios. Cinco pueden permanecer activos
@@ -30,9 +31,9 @@ red local de Docker y usan nombres internos para comunicarse.
 \textbf{Servicio} & \textbf{Tecnología} & \textbf{Responsabilidad}\\\hline
 app & Laravel 13, PHP 8.4 & Páginas Blade, API JSON y reglas de negocio; puerto local 8000 configurable.\\\hline
 db & PostgreSQL 17 & Datos, restricciones y transacciones; puerto interno 5432; volumen pgdata.\\\hline
-reverb & Laravel Reverb & Canales públicos del catálogo y privados de chat; puerto local 8080.\\\hline
+reverb & Laravel Reverb & Canales públicos del catálogo y privados de chat; puerto local 8080 configurable.\\\hline
 scheduler & Laravel Scheduler & Limpieza horaria de revocaciones vencidas, presencias y registros pendientes expirados.\\\hline
-mailpit & Mailpit & Recepción SMTP local de códigos; bandeja en 8025 y SMTP interno en 1025.\\\hline
+mailpit & Mailpit & Recepción SMTP local de códigos; bandeja en 8025 configurable y SMTP interno en 1025.\\\hline
 assets & Node 22 y Vite & Compilación de CSS y JavaScript en public/build; termina al concluir.\\\hline
 \end{tabularx}
 \caption{Servicios definidos para el entorno local.}
@@ -52,8 +53,9 @@ si se utiliza fuera de una demostración.
 
 El script \texttt{scripts/desplegar.ps1} prepara configuración, dependencias, recursos y
 migraciones. Ofrece modos demo y produccion y comprueba su coherencia con \texttt{APP\_ENV}.
-En producción se excluyen cuentas y publicaciones de ejemplo; el administrador se crea con
-\texttt{php artisan admin:crear}. El servicio app sigue usando \texttt{php artisan serve};
+Antes de construir comprueba que los puertos publicados estén libres y, si no lo están,
+sugiere otro. En producción se excluyen cuentas y publicaciones de ejemplo; el administrador
+se crea con \texttt{php artisan admin:crear}. El servicio app sigue usando \texttt{php artisan serve};
 el nombre del modo no acredita un despliegue público preparado para operación continua.
 
 \section{Organización del código y seguridad de acceso}
@@ -94,6 +96,9 @@ Cada petición válida consulta la cuenta en la base de datos y comprueba revoca
 cambio de contraseña. El rol de administración se toma de la cuenta vigente, no solo del token.
 Al cerrar sesión se registra la revocación y se elimina la presencia de ese token. Cambiar la
 contraseña establece \texttt{tokens\_validos\_desde} y entrega un JWT nuevo al dispositivo actual.
+Como el JWT mide el tiempo en segundos, la marca se fija en el segundo siguiente al cambio y
+ningún token nuevo se emite antes de ella; así también deja de valer un token emitido en el
+mismo segundo del cambio.
 La web mantiene sesiones auxiliares para CSRF, mensajes y registro pendiente; por ello la
 aplicación completa no se describe como totalmente sin estado.
 
@@ -107,8 +112,8 @@ del repositorio; la revisión documental no valida su vigencia institucional.
 
 Administración mantiene docentes, materias, asociaciones y secuencia curricular. CatalogoService
 exige que los prerrequisitos estén en semestres anteriores y las materias habilitadas en
-posteriores. Las asignaciones de referencia del entorno demo y sus reseñas no representan
-distributivos oficiales ni opiniones reales de estudiantes.
+posteriores. Las asignaciones de ejemplo del entorno demo, marcadas «(de ejemplo)» en las
+fichas, y sus reseñas no representan distributivos oficiales ni opiniones reales de estudiantes.
 
 Las reseñas distinguen Solo profesor, Solo materia y Profesor en una materia. La combinación
 requiere docente activo asignado y se consulta en ambas fichas.
@@ -143,9 +148,16 @@ de presencia. Cerrar una sesión conserva el estado en línea si otra sigue vige
 Los reportes abarcan reseñas, comentarios y mensajes recibidos. Administración puede identificar
 al autor anónimo para moderar y consultar el mensaje reportado con sus adjuntos. La decisión
 de conservar o retirar contenido se registra separada de la sanción; los mensajes privados
-se conservan. Las advertencias duran 30 días y no restringen. Los bloqueos duran 1, 7 o 30 días
+se conservan. Quien reporta un mensaje puede ocultarlo en su propio chat, opción marcada por
+defecto, y bloquear al contacto; el autor y administración lo siguen viendo. Las advertencias duran 30 días y no restringen. Los bloqueos duran 1, 7 o 30 días
 o hasta levantamiento, con motivo visible para el sancionado. No se exige advertencia previa.
 Levantar una advertencia y levantar un bloqueo son operaciones separadas y conservan historial.
+
+La página pública de normas explica qué se puede publicar, cómo funciona el anonimato y cómo
+se modera. Sus motivos de reporte y plazos de sanción se leen de las mismas enumeraciones que
+usa la moderación, por lo que no pueden contradecir lo que se aplica. Las cuentas nuevas ven en
+el inicio cuatro primeros pasos, deducidos de su actividad, y pueden cerrar la guía de forma
+permanente.
 
 \section{Consistencia, archivos y tiempo real}
 \subsection{Transacciones e integridad}
@@ -187,9 +199,8 @@ Las publicaciones y los promedios se difunden después de confirmar los cambios.
 
 DifusionService captura fallos de envío para que la caída de Reverb no revierta datos ya
 guardados. Esta estrategia conserva las operaciones HTTP, pero no garantiza entrega ni
-reproducción posterior de los eventos perdidos. Los comentarios y reacciones de una reseña
-combinada usan el canal de su objetivo principal; la actualización inmediata de ambas fichas
-debe comprobarse específicamente.
+reproducción posterior de los eventos perdidos. Los comentarios y reacciones de una reseña de
+profesor en una materia se difunden en los canales de las dos fichas.
 
 La configuración define cuatro logs diarios: autenticación, publicaciones, moderación y
 mensajería, con retención de 30 días. El log de mensajería guarda identificadores y no el
@@ -198,62 +209,62 @@ registros ayudan a seguir acciones y rechazos, sin sustituir la evidencia de pru
 
 \section{Verificación y observaciones}
 \subsection{Pruebas actuales y entorno}
-Se ejecutaron los 73 métodos de prueba presentes en 11 archivos de integración. Todos aprobaron,
-con 588 aserciones y cero fallos. La duración informada por Artisan fue de 204,51 segundos.
-La tabla identifica las áreas cubiertas; aprobarlas no demuestra cumplimiento de todos los RNF. La prueba de reseñas sin texto aprobó la creación web y API, la edición y su contribución al promedio.
+La verificación corresponde a Git \texttt{80fc88b}, instalada desde un clon limpio con
+\texttt{desplegar.ps1 -Modo demo} en Linux con Docker Engine, PHP 8.4.26 y PostgreSQL 17.12.
+\texttt{php artisan test} aprobó las 85 pruebas de 12 archivos de integración, con 706
+aserciones y cero fallos, en 4,54 segundos. La tabla identifica las áreas cubiertas; aprobarlas
+no demuestra el cumplimiento de todos los RNF.
 
 \begin{table}[!htbp]\centering\small\setstretch{1.05}
 \renewcommand{\arraystretch}{1.12}
 \begin{tabularx}{\textwidth}{|L{6cm}|L{1.7cm}|Y|}\hline
 \textbf{Archivo de prueba} & \textbf{Métodos} & \textbf{Área}\\\hline
-AutenticacionJwtTest & 13 & Registro, códigos, JWT y perfil.\\\hline
-CatalogoTest & 6 & Consultas, búsqueda y privacidad.\\\hline
+AutenticacionJwtTest & 14 & Registro, códigos, JWT y perfil.\\\hline
+BienvenidaTest & 4 & Primeros pasos y normas.\\\hline
+CatalogoTest & 9 & Consultas, búsqueda, privacidad y estado.\\\hline
 ResenasTest & 9 & Texto opcional, autoría y promedios.\\\hline
-InteraccionesTest & 7 & Comentarios, reacciones, favoritos.\\\hline
+InteraccionesTest & 8 & Comentarios, reacciones, favoritos y difusión.\\\hline
 ArchivosTest & 6 & Tipos, tamaño y compensación.\\\hline
 ModeracionTest & 11 & Roles, reportes y sanciones.\\\hline
-ChatTest & 8 & Conversaciones y acceso privado.\\\hline
+ChatTest & 11 & Conversaciones, reportes y acceso privado.\\\hline
 MallaSoftwareTest & 5 & Semestres y docente-materia.\\\hline
 ModosDeDatosTest & 4 & Seeders y administrador.\\\hline
 PresenciaTest & 3 & Sesiones y anonimato.\\\hline
 ResenasDemostracionTest & 1 & Reseñas de ejemplo.\\\hline
-\textbf{Total} & \textbf{73} & \textbf{73 aprobadas; 588 aserciones.}\\\hline
+\textbf{Total} & \textbf{85} & \textbf{85 aprobadas; 706 aserciones.}\\\hline
 \end{tabularx}
-\caption{Métodos de prueba presentes en tests/Feature al 12/12/2026.}
+\caption{Métodos de prueba presentes en tests/Feature al 13/12/2026.}
 \end{table}
 
-La ejecución usó PHP 8.4.26 y PostgreSQL 17.11 en un proyecto Docker aislado, con la base
-\texttt{plataforma\_pruebas}. La demostración se publicó en \texttt{localhost:18080}. Se
-reutilizaron dependencias de composer.lock idéntico en solo lectura y se compiló la interfaz
-actual. El XML JUnit y las salidas se guardaron en resultados con fecha 12/12/2026.
-La verificación corresponde a Git \texttt{f0e3d27669c7}; no se extiende a cambios posteriores del repositorio.
+La prueba de carga ejecutó 1000 consultas con 20 usuarios concurrentes y cero errores. El
+percentil 95 fue de 0,346 segundos desde el equipo y de 0,339 desde el contenedor de la
+aplicación; cumple RNF-02. En Chromium 158 y Firefox 161 se recorrieron 34 páginas de visitante,
+estudiante y administración a 375 y 1366 píxeles, 68 comprobaciones por navegador. Todas
+respondieron HTTP 200, sin desplazamiento horizontal ni errores de JavaScript, y ambos
+navegadores conectaron con Reverb. Con Reverb detenido, un mensaje de chat se guardó y quedó
+registrada la falla parcial. Tras reiniciar los contenedores se conservaron datos y archivos.
+Las salidas se guardaron en \texttt{docs/informe/resultados} con fecha 13/12/2026.
 
-La prueba de carga ejecutó 1000 consultas con 20 usuarios concurrentes: percentil 95 de 4,563 segundos, máximo de 5,831 segundos y 0 errores. El 51,8 por ciento respondió en hasta 3 segundos; no cumplió RNF-02 en este entorno.
+\subsection{Revisión anterior y pendientes}
+La revisión del 12/12/2026, sobre \texttt{f0e3d27} y en otro equipo, registró las 73 pruebas de
+entonces en 204,51 segundos y una carga con percentil 95 de 4,563 segundos, que no cumplía
+RNF-02. Repetida en el entorno actual, esa misma revisión aprobó sus pruebas en 9,58 segundos y
+dio un percentil 95 de 0,364 segundos. La diferencia proviene del entorno: allí, las pruebas que
+escriben archivos o generan vistas fueron unas cien veces más lentas, lo que apunta a un sistema
+de archivos compartido lento entre Docker y la carpeta del proyecto. Por eso cada medición de
+RNF-02 se conserva junto con el equipo donde se tomó.
 
-Se realizaron 52 comprobaciones en Google Chrome 158.0.8127.108 a 375 y 1366 píxeles. Todas devolvieron HTTP 200; tres presentaron desbordamiento horizontal a 375 píxeles: alta de profesores (540 píxeles), alta de materias (409) y usuarios (405). Se registraron cuatro errores JavaScript en los dos formularios administrativos. La conexión pública de Reverb mostró estado connected. Firefox no se evaluó.
+Esa revisión también encontró defectos que ya se corrigieron: desbordamientos a 375 píxeles y
+un contador sin elemento de salida en los formularios de administración; un JWT emitido en el
+mismo segundo del cambio de contraseña que seguía siendo aceptado; la ruta \texttt{/estado},
+que mostraba la versión de PostgreSQL o el mensaje de error; y comentarios y reacciones de una
+reseña combinada que solo se actualizaban en una ficha. Las correcciones tienen pruebas en la
+batería actual; la interfaz móvil se comprobó además con los recorridos de navegador.
 
-\subsection{Evidencia histórica y pendientes}
-Los archivos conservados en \texttt{docs/informe/resultados} registran una ejecución anterior
-de 43 pruebas aprobadas y 223 aserciones en 1,74 segundos. La prueba de carga del 09/12/2026
-registra 1000 consultas con 20 usuarios concurrentes, percentil 95 de 0,422 segundos, máximo
-de 0,534 segundos y cero errores. La revisión de Chromium del 08/12/2026 informa 46 vistas
-a 375 y 1366 píxeles sin desplazamiento horizontal. Se conservan como antecedentes, porque
-no cubren automáticamente chat, malla, presencia y sanciones de la versión actual.
-
-La ejecución en navegador detectó tres incumplimientos móviles de RNF-05 y cuatro errores
-de JavaScript en formularios. Los campos de descripción declaran \texttt{data-contador} sin
-identificar el elemento de salida que busca \texttt{contadores()}; el acceso a
-\texttt{textContent} sobre un valor nulo interrumpe esa inicialización.
-
-También se confirmó, mediante una cuenta temporal y transacción revertida, que un JWT emitido
-en el mismo segundo del cambio de contraseña continúa siendo aceptado. La ruta pública
-\texttt{/estado} mantiene la exposición de información interna observada en el código.
-Estos hallazgos se documentan sin corregir el código funcional dentro de esta revisión.
-
-Quedan pendientes las correcciones y sus verificaciones, Firefox, la prueba con cinco
-estudiantes, persistencia tras reinicios y escenarios concurrentes adicionales. Los resultados
-deben interpretarse dentro del entorno y alcance registrados, sin extender los éxitos de
-PHPUnit a rendimiento, interfaz o cobertura completa de seguridad.
+Los archivos de versiones anteriores, con 43 pruebas, la carga del 09/12/2026 y la revisión de
+Chromium del 08/12/2026, se conservan como antecedentes. Quedan pendientes la prueba de
+usabilidad con cinco estudiantes, escenarios concurrentes reales y la preparación de un
+despliegue público. Los resultados deben interpretarse dentro del entorno y alcance registrados.
 
 \section{Conclusiones}
 El proyecto reúne las funciones de apoyo académico con mecanismos de autenticación, control
@@ -263,16 +274,17 @@ La ampliación a chat, presencia, malla y sanciones hizo necesaria la actualizac
 de sus modelos, ya que el documento anterior describía un alcance menor.
 
 La revisión deja una especificación alineada con el código y criterios verificables para las
-funciones incorporadas. La ejecución actual respalda 73 pruebas funcionales, mientras que el navegador y el escenario
-límite JWT muestran aspectos que todavía deben corregirse. Los resultados de carga se
-interpretan para el entorno local evaluado. La aceptación completa exige resolver estos
-pendientes; no se concluye conformidad total ni preparación para un despliegue público.
+funciones incorporadas. La revisión \texttt{80fc88b} aprobó 85 pruebas funcionales, cumplió
+RNF-02 con un percentil 95 de 0,35 segundos y no presentó desbordamientos en Chromium ni en
+Firefox. Comparar dos entornos mostró que una medición de rendimiento solo tiene sentido junto
+con el equipo donde se tomó. La aceptación completa todavía exige la prueba con usuarios; no se
+concluye preparación para un despliegue público.
 
 \section*{Referencias}
 \addcontentsline{toc}{section}{Referencias}
 \begingroup\small\setstretch{1.1}\setlength{\parindent}{0pt}\setlength{\parskip}{0.15cm}
 Caiza, Frias y Medina. (2026). \textit{Plataforma de Reseñas y Apoyo Académico Estudiantil}.
-Código fuente, README, pruebas y ERS v1.2. Proyecto de Aplicaciones Distribuidas, ESPE.
+Código fuente, README, pruebas y ERS v1.3. Proyecto de Aplicaciones Distribuidas, ESPE.
 
 Fette, I., y Melnikov, A. (2011). \textit{The WebSocket Protocol} (RFC 6455). IETF.
 

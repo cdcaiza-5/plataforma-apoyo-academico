@@ -6,7 +6,7 @@ actor "Estudiante" as A1
 actor "Administrador" as A2
 rectangle "Vista general de funciones" {
   usecase "Registro y código de correo" as U0
-  usecase "Consultar catálogo, malla y publicaciones" as U1
+  usecase "Consultar catálogo, malla, publicaciones y normas" as U1
   usecase "Gestionar cuenta, historial y favoritos" as U2
   usecase "Publicar reseñas, comentarios y recursos" as U3
   usecase "Conversar, bloquear contacto y ver presencia" as U4

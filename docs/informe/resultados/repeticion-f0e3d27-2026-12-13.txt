@@ -1,0 +1,59 @@
+Repetición de la revisión f0e3d27 (la verificada el 12/12/2026) en el entorno del 13/12/2026
+Entorno: clon limpio de GitHub instalado con scripts/desplegar.ps1 -Modo demo (proyecto Docker
+apoyo-evidencia). Linux 7.3.6 con Docker Engine 29.10.1 (sin Docker Desktop), Intel Core i5-1135G7
+(8 hilos), 16 GB de RAM. PHP 8.4.26, PostgreSQL 17.12.
+Mismo clon con git checkout f0e3d27 y php artisan migrate:fresh --seed.
+
+== Pruebas (php artisan test tests/Feature) ==
+  Tests:    73 passed (588 assertions)
+  Duration: 9.58s
+(en la revisión del 12/12/2026: 73 aprobadas, 588 aserciones, 204,51 s)
+
+== Carga desde el equipo (http://localhost:8040) ==
+Prueba de carga RNF-02 — 2026-12-13 16:21
+Destino: http://localhost:8040 · 20 usuarios concurrentes · 1000 peticiones
+
+Ruta                                    n  p50 (s)  p95 (s)  max (s)
+/                                      20    0.315    0.351    0.362
+/api/materias                          22    0.232    0.338    0.365
+/api/profesores                        17    0.244    0.351    0.351
+/api/profesores/{id}/resenas          193    0.230    0.341    0.549
+/buscar (con filtros)                  47    0.261    0.333    0.390
+/materias                              23    0.265    0.392    0.489
+/materias/{id}                        183    0.276    0.375    0.598
+/materias/{id} (con filtros)           28    0.262    0.377    0.394
+/profesores                            27    0.272    0.387    0.549
+/profesores/{id}                      235    0.260    0.400    0.562
+/profesores/{id} (con filtros)        205    0.259    0.354    0.539
+----------------------------------------------------------------------
+TOTAL                                1000    0.258    0.364    0.598
+
+Errores (HTTP ≥ 400 o red): 0
+Rendimiento: 77.5 peticiones/s en 12.9 s
+Respuestas ≤ 3 s: 100.0 % (requisito: ≥ 95 %)
+Resultado: CUMPLE RNF-02
+
+== Carga desde el contenedor app (http://app:8000) ==
+Prueba de carga RNF-02 — 2026-12-13 16:21
+Destino: http://app:8000 · 20 usuarios concurrentes · 1000 peticiones
+
+Ruta                                    n  p50 (s)  p95 (s)  max (s)
+/                                      28    0.353    0.456    0.481
+/api/materias                          22    0.298    0.346    0.431
+/api/profesores                        19    0.290    0.431    0.431
+/api/profesores/{id}/resenas          192    0.295    0.431    0.476
+/buscar (con filtros)                  48    0.293    0.411    0.702
+/materias                              11    0.287    0.344    0.344
+/materias/{id}                        204    0.337    0.457    0.554
+/materias/{id} (con filtros)           20    0.363    0.410    0.419
+/profesores                            23    0.313    0.406    0.488
+/profesores/{id}                      204    0.322    0.462    0.529
+/profesores/{id} (con filtros)        229    0.314    0.443    0.637
+----------------------------------------------------------------------
+TOTAL                                1000    0.316    0.447    0.702
+
+Errores (HTTP ≥ 400 o red): 0
+Rendimiento: 59.0 peticiones/s en 16.9 s
+Respuestas ≤ 3 s: 100.0 % (requisito: ≥ 95 %)
+Resultado: CUMPLE RNF-02
+(en la revisión del 12/12/2026, desde el contenedor: p95 4,563 s, 6,4 peticiones/s, NO CUMPLE)

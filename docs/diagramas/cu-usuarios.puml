@@ -9,10 +9,14 @@ rectangle "Usuarios y cuenta" {
   usecase "CU-03\nCerrar sesión" as U2
   usecase "CU-04 a CU-06\nConsultar perfil, cambiar nombre y clave" as U3
   usecase "CU-07, CU-43\nHistorial propio y fotografía" as U4
+  usecase "CU-47\nSeguir u ocultar los primeros pasos" as U5
+  usecase "CU-48\nConsultar las normas de la comunidad" as U6
 }
 A0 -- U0
 A0 -- U1
 A1 -- U2
 A1 -- U3
 A1 -- U4
+A1 -- U5
+A0 -- U6
 @enduml

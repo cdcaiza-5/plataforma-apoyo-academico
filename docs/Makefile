@@ -21,14 +21,13 @@ all: $(ERS) $(INFORME)
 ers: $(ERS)
 informe: $(INFORME)
 
-# La fecha interna de cada PDF es la del último commit de su fuente, para que
-# volver a dibujar sin cambios produzca exactamente los mismos bytes.
+# Fecha interna fija en los PDF: volver a dibujar sin cambios produce
+# exactamente los mismos bytes y git no los marca como modificados.
 diagramas:
 	@for f in diagramas/*.puml; do \
 	  echo "$$f"; \
 	  plantuml -tsvg "$$f" || exit 1; \
-	  fecha=$$(git log -1 --format=%ct -- "$$f" diagramas/estilo.iuml 2>/dev/null); \
-	  SOURCE_DATE_EPOCH=$${fecha:-0} rsvg-convert -f pdf -o "$${f%.puml}.pdf" "$${f%.puml}.svg" || exit 1; \
+	  SOURCE_DATE_EPOCH=0 rsvg-convert -f pdf -o "$${f%.puml}.pdf" "$${f%.puml}.svg" || exit 1; \
 	done
 
 # Tres pasadas: índice, referencias cruzadas y «Página X de Y».

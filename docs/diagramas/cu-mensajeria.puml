@@ -7,7 +7,7 @@ rectangle "Mensajería y presencia" {
   usecase "CU-40\nEnviar texto, GIF y adjuntos" as U1
   usecase "CU-41\nBloquear o desbloquear contacto" as U2
   usecase "CU-42\nConsultar y confirmar presencia" as U3
-  usecase "CU-28\nReportar un mensaje recibido" as U4
+  usecase "CU-28\nReportar un mensaje recibido;\nocultarlo y bloquear al contacto" as U4
 }
 A0 -- U0
 A0 -- U1

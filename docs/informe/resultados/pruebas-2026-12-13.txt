@@ -1,0 +1,119 @@
+Pruebas funcionales — revisión 80fc88b, 13/12/2026
+Comando: docker compose exec app php artisan test --log-junit storage/phpunit.xml
+Entorno: clon limpio de GitHub instalado con scripts/desplegar.ps1 -Modo demo (proyecto Docker
+apoyo-evidencia). Linux 7.3.6 con Docker Engine 29.10.1 (sin Docker Desktop), Intel Core i5-1135G7
+(8 hilos), 16 GB de RAM. PHP 8.4.26, PostgreSQL 17.12.
+
+
+   PASS  Tests\Feature\ArchivosTest
+  ✓ un recurso con pdf y png validos se guarda en el disco privado       0.35s  
+  ✓ rechaza extensiones no permitidas                                    0.03s  
+  ✓ rechaza archivos de mas de 10 mb                                     0.03s  
+  ✓ detecta contenido falsificado aunque la extension sea valida         0.03s  
+  ✓ si la transaccion falla se borran los archivos ya guardados          0.02s  
+  ✓ los adjuntos de una resena eliminada ya no se sirven                 0.04s  
+
+   PASS  Tests\Feature\AutenticacionJwtTest
+  ✓ se puede cambiar el nombre y reemplazar la foto de perfil            0.06s  
+  ✓ el registro crea un estudiante y entrega el jwt en cookie httponly   0.03s  
+  ✓ credenciales invalidas no entregan token                             0.02s  
+  ✓ la api rechaza codigos expirados y no permite reutilizarlos          0.03s  
+  ✓ los intentos de codigo quedan en el log sin el codigo ni el correo   0.03s  
+  ✓ si el correo no sale no queda un registro pendiente                  0.03s  
+  ✓ la api emite un bearer que identifica al usuario                     0.02s  
+  ✓ sin token o con firma alterada no hay acceso                         0.02s  
+  ✓ un token expirado es rechazado                                       0.02s  
+  ✓ el logout revoca el jti y el token deja de servir                    0.02s  
+  ✓ el logout web borra la cookie y revoca el token                      0.02s  
+  ✓ cambiar la contrasena invalida los tokens anteriores                 0.02s  
+  ✓ un token del mismo segundo tampoco sirve tras cambiar la contrasena  0.03s  
+  ✓ el scheduler purga solo las revocaciones vencidas                    0.02s  
+
+   PASS  Tests\Feature\BienvenidaTest
+  ✓ los primeros pasos se marcan con la actividad de la cuenta y desapa… 0.08s  
+  ✓ ocultar los primeros pasos es permanente y conserva la fecha         0.03s  
+  ✓ administracion cuentas bloqueadas y visitantes no ven los primeros…  0.05s  
+  ✓ las normas son publicas y usan los motivos y plazos de moderacion    0.03s  
+
+   PASS  Tests\Feature\CatalogoTest
+  ✓ la busqueda por nombre ignora mayusculas y tildes                    0.03s  
+  ✓ una busqueda sin resultados muestra un aviso                         0.02s  
+  ✓ los comodines de like se buscan literalmente                         0.03s  
+  ✓ la ficha muestra solo sus resenas y el promedio con un decimal       0.05s  
+  ✓ el catalogo de materias muestra cuantos recursos tiene cada una      0.02s  
+  ✓ sin resenas se muestra sin calificaciones                            0.03s  
+  ✓ la api publica no expone correos de los usuarios                     0.04s  
+  ✓ los contadores de los formularios de administracion tienen donde es… 0.05s  
+  ✓ la pagina de estado no revela detalles de la base                    0.05s  
+
+   PASS  Tests\Feature\ChatTest
+  ✓ busqueda y publicacion abren conversaciones privadas                 0.10s  
+  ✓ envia fotos y pdf sin texto y protege sus adjuntos                   0.09s  
+  ✓ solo el receptor puede reportar un mensaje y admin revisa el report… 0.08s  
+  ✓ quien reporta un mensaje puede ocultarlo solo en su chat             0.10s  
+  ✓ al reportar un mensaje se puede bloquear al contacto                 0.06s  
+  ✓ el bloqueo personal detiene envios en ambos sentidos y es reversibl… 0.07s  
+  ✓ no se puede iniciar chat desde una resena anonima                    0.03s  
+  ✓ la mensajeria registra eventos sin guardar el contenido              0.05s  
+  ✓ no se puede conversar consigo mismo                                  0.02s  
+  ✓ el chat conserva su historial si se elimina el recurso               0.05s  
+  ✓ el navegador busca a reverb en el puerto configurado                 0.04s  
+
+   PASS  Tests\Feature\InteraccionesTest
+  ✓ cada estudiante tiene como maximo una reaccion por resena            0.03s  
+  ✓ la reaccion desde el navegador responde json para fetch              0.03s  
+  ✓ comentar difunde el comentario y solo el autor lo elimina            0.03s  
+  ✓ no se puede comentar ni reaccionar en una resena eliminada           0.02s  
+  ✓ favoritos se alternan y no se duplican                               0.04s  
+  ✓ reportes propios o duplicados son rechazados                         0.03s  
+  ✓ el historial solo muestra lo propio                                  0.04s  
+  ✓ comentarios y reacciones de una resena de profesor en materia llega… 0.03s  
+
+   PASS  Tests\Feature\MallaSoftwareTest
+  ✓ el panel lateral combina nombre y semestre                           0.03s  
+  ✓ malla publica importa los ocho semestres y preserva las fichas       0.20s  
+  ✓ administrador configura requisitos en ambos sentidos                 0.04s  
+  ✓ resena de materia con docente aparece en ambas fichas                0.09s  
+  ✓ un estudiante ve la malla y sobre que es cada resena                 0.10s  
+
+   PASS  Tests\Feature\ModeracionTest
+  ✓ un estudiante no accede a la administracion                          0.04s  
+  ✓ el rol se lee de la base y no solo del token                         0.02s  
+  ✓ retirar una resena reportada recalcula y cierra todos sus reportes   0.05s  
+  ✓ un reporte no se resuelve dos veces                                  0.03s  
+  ✓ se puede retirar y bloquear sin advertencia previa y el bloqueo ven… 0.07s  
+  ✓ la advertencia no restringe y deja de mostrarse a los treinta dias   0.04s  
+  ✓ una sancion exige motivo y duracion y no aplica a administradores    0.03s  
+  ✓ administracion levanta bloqueos y advertencias por separado          0.06s  
+  ✓ retirar un comentario lo oculta de la ficha                          0.05s  
+  ✓ el catalogo no admite nombres duplicados sin importar mayusculas     0.03s  
+  ✓ desactivar un profesor conserva sus resenas y bloquea las nuevas     0.05s  
+
+   PASS  Tests\Feature\ModosDeDatosTest
+  ✓ en produccion solo se cargan los datos base                          0.22s  
+  ✓ ningun seeder de demostracion corre en produccion                    0.01s  
+  ✓ el seeder agrega las cuentas nuevas sin sobrescribir cuentas existe… 0.06s  
+  ✓ admin crear crea una cuenta de administracion que puede entrar       0.02s  
+
+   PASS  Tests\Feature\PresenciaTest
+  ✓ el directorio solo muestra sesiones vigentes y cuentas activas       0.05s  
+  ✓ cerrar una sesion conserva la presencia de la otra                   0.05s  
+  ✓ un comentario anonimo oculta presencia e identidad fuera de moderac… 0.10s  
+
+   PASS  Tests\Feature\ResenasDemostracionTest
+  ✓ el seeder completo incluye los tres tipos y repetir resenas no dupl… 0.32s  
+
+   PASS  Tests\Feature\ResenasTest
+  ✓ publicar recalcula el promedio y difunde eventos                     0.03s  
+  ✓ web y api permiten calificar sin texto                               0.05s  
+  ✓ editar y eliminar mantienen el promedio consistente                  0.04s  
+  ✓ solo el autor puede editar o eliminar su resena                      0.02s  
+  ✓ no se puede resenar un profesor inactivo                             0.03s  
+  ✓ valida calificacion y longitud del texto                             0.03s  
+  ✓ una resena anonima no revela al autor en ninguna salida              0.05s  
+  ✓ la falla del nodo de websockets no impide publicar                   0.06s  
+  ✓ el orden de las resenas se puede elegir                              0.06s  
+
+  Tests:    85 passed (706 assertions)
+  Duration: 4.54s
+

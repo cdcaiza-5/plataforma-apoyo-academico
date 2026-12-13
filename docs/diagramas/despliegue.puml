@@ -6,9 +6,9 @@ node "Cliente API" as API
 node "Docker Compose (equipo local)" {
   node "app: Laravel 13 / PHP 8.4\nHTTP :8000 configurable" as APP
   database "db: PostgreSQL 17\n:5432 interno / pgdata" as DB
-  node "reverb: WebSocket :8080\nCanales públicos y chat privado" as REV
+  node "reverb: WebSocket :8080 configurable\nCanales públicos y chat privado" as REV
   node "scheduler: limpieza horaria" as SCH
-  node "mailpit: SMTP :1025\nBandeja :8025" as MAIL
+  node "mailpit: SMTP :1025\nBandeja :8025 configurable" as MAIL
   node "assets: Node 22 / Vite\nCompila y termina" as ASSETS
   folder "storage/app/private" as FILES
 }

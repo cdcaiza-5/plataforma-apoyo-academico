@@ -1,0 +1,22 @@
+Comprobaciones de operación — revisión 80fc88b, 13/12/2026
+Entorno: clon limpio de GitHub instalado con scripts/desplegar.ps1 -Modo demo (proyecto Docker
+apoyo-evidencia). Linux 7.3.6 con Docker Engine 29.10.1 (sin Docker Desktop), Intel Core i5-1135G7
+(8 hilos), 16 GB de RAM. PHP 8.4.26, PostgreSQL 17.12.
+
+RNF-10, mensajería con Reverb detenido
+  docker compose stop reverb; ChatService::enviar sobre la conversación 1 (estudiante -> mateo.r).
+  Mensajes en la conversación: 2 antes, 3 después; el mensaje quedó guardado y se consulta por HTTP.
+  Log publicaciones: «Falla parcial: no se pudo difundir en tiempo real» {"evento":"MensajePublicado", ...};
+  el registro no incluye el texto del mensaje. Reverb se volvió a iniciar después.
+
+RNF-11, persistencia tras reiniciar
+  docker compose down (sin -v) y docker compose up -d --wait.
+  Antes:   22 usuarios, 21 reseñas, 3 mensajes, 9 archivos; /archivos/1 sha256 6d20f26cc9c11d29…
+  Después: 22 usuarios, 21 reseñas, 3 mensajes, 9 archivos; /archivos/1 HTTP 200, sha256 6d20f26cc9c11d29…
+
+Navegadores (RNF-05): navegador-chromium-2026-12-13.json y navegador-firefox-2026-12-13.json.
+  34 páginas (visitante 14, estudiante 10, administrador 10) a 375 y 1366 px = 68 comprobaciones por navegador.
+  Se mide document.documentElement.scrollWidth frente a clientWidth, el estado HTTP, redirecciones,
+  errores de JavaScript, la conexión pública con Reverb en una ficha y la autorización del canal privado del chat.
+  El latido de presencia admite 30 peticiones por minuto por cuenta; cada navegador se ejecutó una sola vez,
+  con pausas, para no superar ese límite (superarlo solo produce respuestas 429 inocuas en la consola).

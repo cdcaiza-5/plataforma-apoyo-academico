@@ -1,37 +1,18 @@
 @startuml cu-usuarios
 !include estilo.iuml
 left to right direction
-
-actor "Visitante" as V
-actor "Estudiante" as E
-E -up-|> V
-
-rectangle "Gestión de usuarios" {
-  usecase "CU-01\nRegistrarse" as CU01
-  usecase "CU-02\nIniciar sesión" as CU02
-  usecase "CU-03\nCerrar sesión" as CU03
-  usecase "CU-04\nConsultar perfil" as CU04
-  usecase "CU-05\nActualizar nombre\nde usuario" as CU05
-  usecase "CU-06\nCambiar contraseña" as CU06
-  usecase "CU-07\nConsultar historial\nde publicaciones" as CU07
-  usecase "Emitir token\nJWT" as JWT
-  usecase "Revocar token\nJWT" as REV
+actor "Visitante" as A0
+actor "Estudiante" as A1
+rectangle "Usuarios y cuenta" {
+  usecase "CU-01, CU-35\nRegistro y confirmación de correo" as U0
+  usecase "CU-02\nIniciar sesión" as U1
+  usecase "CU-03\nCerrar sesión" as U2
+  usecase "CU-04 a CU-06\nConsultar perfil, cambiar nombre y clave" as U3
+  usecase "CU-07, CU-43\nHistorial propio y fotografía" as U4
 }
-
-V --> CU01
-V --> CU02
-E --> CU03
-E --> CU04
-E --> CU07
-CU05 .up.> CU04 : <<extend>>
-CU06 .up.> CU04 : <<extend>>
-CU01 ..> JWT : <<include>>
-CU02 ..> JWT : <<include>>
-CU06 ..> JWT : <<include>>
-CU03 ..> REV : <<include>>
-
-note right of CU06
-  Invalida los tokens emitidos
-  antes del cambio
-end note
+A0 -- U0
+A0 -- U1
+A1 -- U2
+A1 -- U3
+A1 -- U4
 @enduml

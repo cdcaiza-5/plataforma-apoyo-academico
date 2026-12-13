@@ -1,0 +1,582 @@
+{
+  "fecha": "2026-12-12",
+  "navegador": "Google Chrome",
+  "version": "158.0.8127.108",
+  "base": "http://localhost:18080",
+  "casos": [
+    {
+      "rol": "visitante",
+      "ruta": "/",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/profesores",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/profesores",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias/semestres",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias/semestres",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/malla-software",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/malla-software",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/buscar?q=software",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/buscar?q=software",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/profesores/1",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/profesores/1",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias/1",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias/1",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias/1?pestana=recursos",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias/1?pestana=recursos",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/login",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/login",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/registro",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/registro",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/profesores",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/profesores",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias/semestres",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias/semestres",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/malla-software",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/malla-software",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/buscar?q=software",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/buscar?q=software",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/profesores/1",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/profesores/1",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias/1",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias/1",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/materias/1?pestana=recursos",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/materias/1?pestana=recursos",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/login",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/login",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "visitante",
+      "ruta": "/registro",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/registro",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/perfil",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/perfil",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/perfil/historial",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/perfil/historial",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/perfil/favoritos",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/perfil/favoritos",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/mensajes",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/mensajes",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/usuarios/en-linea",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/usuarios/en-linea",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/resenas/crear",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/resenas/crear",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/recursos/crear",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/recursos/crear",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/perfil",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/perfil",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/perfil/historial",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/perfil/historial",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/perfil/favoritos",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/perfil/favoritos",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/mensajes",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/mensajes",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/usuarios/en-linea",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/usuarios/en-linea",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/resenas/crear",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/resenas/crear",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/recursos/crear",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/recursos/crear",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/mensajes/1",
+      "ancho": 375,
+      "estado": 200,
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "estudiante",
+      "ruta": "/mensajes/1",
+      "ancho": 1366,
+      "estado": 200,
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/profesores",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/profesores",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/profesores/crear",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/profesores/crear",
+      "contenido": 540,
+      "ventana": 375,
+      "desbordamiento": true
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/materias",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/materias",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/materias/crear",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/materias/crear",
+      "contenido": 409,
+      "ventana": 375,
+      "desbordamiento": true
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/reportes",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/reportes",
+      "contenido": 375,
+      "ventana": 375,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/usuarios",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/usuarios",
+      "contenido": 405,
+      "ventana": 375,
+      "desbordamiento": true
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/profesores",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/profesores",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/profesores/crear",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/profesores/crear",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/materias",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/materias",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/materias/crear",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/materias/crear",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/reportes",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/reportes",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/usuarios",
+      "ancho": 1366,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/usuarios",
+      "contenido": 1366,
+      "ventana": 1366,
+      "desbordamiento": false
+    }
+  ],
+  "erroresJS": [
+    {
+      "rol": "administrador",
+      "mensaje": "Cannot set properties of null (setting 'textContent')"
+    },
+    {
+      "rol": "administrador",
+      "mensaje": "Cannot set properties of null (setting 'textContent')"
+    },
+    {
+      "rol": "administrador",
+      "mensaje": "Cannot set properties of null (setting 'textContent')"
+    },
+    {
+      "rol": "administrador",
+      "mensaje": "Cannot set properties of null (setting 'textContent')"
+    }
+  ],
+  "canales": [
+    [
+      "connected"
+    ]
+  ],
+  "total": 52,
+  "fallos": [
+    {
+      "rol": "administrador",
+      "ruta": "/admin/profesores/crear",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/profesores/crear",
+      "contenido": 540,
+      "ventana": 375,
+      "desbordamiento": true
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/materias/crear",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/materias/crear",
+      "contenido": 409,
+      "ventana": 375,
+      "desbordamiento": true
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/usuarios",
+      "ancho": 375,
+      "estado": 200,
+      "urlFinal": "http://localhost:18080/admin/usuarios",
+      "contenido": 405,
+      "ventana": 375,
+      "desbordamiento": true
+    }
+  ]
+}

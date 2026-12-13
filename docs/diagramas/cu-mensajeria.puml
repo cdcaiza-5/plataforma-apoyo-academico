@@ -1,0 +1,17 @@
+@startuml cu-mensajeria
+!include estilo.iuml
+left to right direction
+actor "Estudiante" as A0
+rectangle "Mensajería y presencia" {
+  usecase "CU-39\nIniciar o consultar conversación privada" as U0
+  usecase "CU-40\nEnviar texto, GIF y adjuntos" as U1
+  usecase "CU-41\nBloquear o desbloquear contacto" as U2
+  usecase "CU-42\nConsultar y confirmar presencia" as U3
+  usecase "CU-28\nReportar un mensaje recibido" as U4
+}
+A0 -- U0
+A0 -- U1
+A0 -- U2
+A0 -- U3
+A0 -- U4
+@enduml

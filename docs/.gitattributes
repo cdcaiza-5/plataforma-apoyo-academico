@@ -1,0 +1,2 @@
+# Evita normalización de saltos de línea dentro de los PDF generados.
+*.pdf binary

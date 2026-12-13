@@ -1,32 +1,24 @@
 @startuml despliegue
 !include estilo.iuml
 left to right direction
-skinparam node {
-  BorderColor #1A7354
-  BackgroundColor #EEF7F2
-  FontStyle bold
+node "Navegador web" as NAV
+node "Cliente API" as API
+node "Docker Compose (equipo local)" {
+  node "app: Laravel 13 / PHP 8.4\nHTTP :8000 configurable" as APP
+  database "db: PostgreSQL 17\n:5432 interno / pgdata" as DB
+  node "reverb: WebSocket :8080\nCanales públicos y chat privado" as REV
+  node "scheduler: limpieza horaria" as SCH
+  node "mailpit: SMTP :1025\nBandeja :8025" as MAIL
+  node "assets: Node 22 / Vite\nCompila y termina" as ASSETS
+  folder "storage/app/private" as FILES
 }
-skinparam database {
-  BorderColor #1A7354
-  BackgroundColor #EEF7F2
-}
-
-node "Navegador\n(Chrome / Firefox)" as NAV
-node "Cliente de la API\n(curl, app móvil)" as CLI
-
-node "Docker Compose" {
-  node "app\nphp artisan serve :8000\nLaravel 13 · PHP 8.4" as APP
-  node "reverb\nWebSocket :8080" as REV
-  node "scheduler\nschedule:work" as SCH
-  database "db\nPostgreSQL 17" as DB
-  folder "Disco privado\nstorage/app/private" as DISCO
-}
-
-NAV --> APP : HTTP · cookie jwt (HttpOnly)
-CLI --> APP : HTTP JSON · Authorization: Bearer
-NAV <.. REV : WebSocket (pusher)\ncanales profesor.{id} / materia.{id}
-APP --> DB : SQL · transacciones
-APP --> REV : difusión de eventos (HTTP)
-APP --> DISCO : archivos adjuntos
-SCH --> DB : purga de tokens revocados
+NAV --> APP : HTTP / cookie JWT / CSRF
+API --> APP : HTTP JSON / Bearer
+NAV --> REV : WebSocket
+APP --> DB : SQL / transacciones
+APP --> REV : difusión HTTP tras guardar
+APP --> MAIL : SMTP
+APP --> FILES : adjuntos y fotografías
+SCH --> DB : purga de tokens, presencias y registros
+ASSETS --> APP : CSS y JavaScript compilados
 @enduml

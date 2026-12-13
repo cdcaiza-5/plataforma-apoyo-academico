@@ -1,0 +1,22 @@
+Prueba de carga RNF-02 — 2026-12-12 18:58
+Destino: http://app:8000 · 20 usuarios concurrentes · 1000 peticiones
+
+Ruta                                    n  p50 (s)  p95 (s)  max (s)
+/                                      25    3.272    3.761    4.263
+/api/materias                          27    2.593    3.749    4.169
+/api/profesores                        21    2.703    4.707    4.873
+/api/profesores/{id}/resenas          190    2.711    4.229    5.046
+/buscar (con filtros)                  46    3.021    4.886    5.363
+/materias                              21    3.063    3.689    4.757
+/materias/{id}                        200    3.071    4.435    5.831
+/materias/{id} (con filtros)           21    3.201    4.734    5.650
+/profesores                            26    2.967    4.576    5.049
+/profesores/{id}                      220    3.029    4.696    5.787
+/profesores/{id} (con filtros)        203    2.980    4.608    5.810
+----------------------------------------------------------------------
+TOTAL                                1000    2.976    4.563    5.831
+
+Errores (HTTP ≥ 400 o red): 0
+Rendimiento: 6.4 peticiones/s en 157.0 s
+Respuestas ≤ 3 s: 51.8 % (requisito: ≥ 95 %)
+Resultado: NO CUMPLE RNF-02

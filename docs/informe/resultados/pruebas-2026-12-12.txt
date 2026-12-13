@@ -1,0 +1,97 @@
+PASS  Tests\Feature\ArchivosTest
+  ✓ un recurso con pdf y png validos se guarda en el disco privado      40.80s
+  ✓ rechaza extensiones no permitidas                                    1.10s
+  ✓ rechaza archivos de mas de 10 mb                                     1.21s
+  ✓ detecta contenido falsificado aunque la extension sea valida         0.50s
+  ✓ si la transaccion falla se borran los archivos ya guardados          0.86s
+  ✓ los adjuntos de una resena eliminada ya no se sirven                 4.74s
+
+   PASS  Tests\Feature\AutenticacionJwtTest
+  ✓ se puede cambiar el nombre y reemplazar la foto de perfil            8.65s
+  ✓ el registro crea un estudiante y entrega el jwt en cookie httponly   6.01s
+  ✓ credenciales invalidas no entregan token                             0.22s
+  ✓ la api rechaza codigos expirados y no permite reutilizarlos          0.35s
+  ✓ los intentos de codigo quedan en el log sin el codigo ni el correo   0.30s
+  ✓ si el correo no sale no queda un registro pendiente                  2.91s
+  ✓ la api emite un bearer que identifica al usuario                     0.13s
+  ✓ sin token o con firma alterada no hay acceso                         0.16s
+  ✓ un token expirado es rechazado                                       0.30s
+  ✓ el logout revoca el jti y el token deja de servir                    0.13s
+  ✓ el logout web borra la cookie y revoca el token                      0.18s
+  ✓ cambiar la contrasena invalida los tokens anteriores                 0.13s
+  ✓ el scheduler purga solo las revocaciones vencidas                    0.16s
+
+   PASS  Tests\Feature\CatalogoTest
+  ✓ la busqueda por nombre ignora mayusculas y tildes                    2.40s
+  ✓ una busqueda sin resultados muestra un aviso                         0.58s
+  ✓ los comodines de like se buscan literalmente                         0.51s
+  ✓ la ficha muestra solo sus resenas y el promedio con un decimal       6.92s
+  ✓ sin resenas se muestra sin calificaciones                            1.27s
+  ✓ la api publica no expone correos de los usuarios                     0.34s
+
+   PASS  Tests\Feature\ChatTest
+  ✓ busqueda y publicacion abren conversaciones privadas                 4.27s
+  ✓ envia fotos y pdf sin texto y protege sus adjuntos                   5.54s
+  ✓ solo el receptor puede reportar un mensaje y admin revisa el report… 4.55s
+  ✓ el bloqueo personal detiene envios en ambos sentidos y es reversibl… 0.56s
+  ✓ no se puede iniciar chat desde una resena anonima                    0.19s
+  ✓ la mensajeria registra eventos sin guardar el contenido              0.30s
+  ✓ no se puede conversar consigo mismo                                  1.00s
+  ✓ el chat conserva su historial si se elimina el recurso               0.54s
+
+   PASS  Tests\Feature\InteraccionesTest
+  ✓ cada estudiante tiene como maximo una reaccion por resena            0.51s
+  ✓ la reaccion desde el navegador responde json para fetch              0.29s
+  ✓ comentar difunde el comentario y solo el autor lo elimina            0.31s
+  ✓ no se puede comentar ni reaccionar en una resena eliminada           0.28s
+  ✓ favoritos se alternan y no se duplican                               1.70s
+  ✓ reportes propios o duplicados son rechazados                         0.39s
+  ✓ el historial solo muestra lo propio                                  2.54s
+
+   PASS  Tests\Feature\MallaSoftwareTest
+  ✓ el panel lateral combina nombre y semestre                           1.60s
+  ✓ malla publica importa los ocho semestres y preserva las fichas       2.21s
+  ✓ administrador configura requisitos en ambos sentidos                 0.52s
+  ✓ resena de materia con docente aparece en ambas fichas                0.93s
+  ✓ un estudiante ve la malla y distingue los tres tipos de resena       1.03s
+
+   PASS  Tests\Feature\ModeracionTest
+  ✓ un estudiante no accede a la administracion                          2.22s
+  ✓ el rol se lee de la base y no solo del token                         0.42s
+  ✓ retirar una resena reportada recalcula y cierra todos sus reportes   0.45s
+  ✓ un reporte no se resuelve dos veces                                  0.32s
+  ✓ se puede retirar y bloquear sin advertencia previa y el bloqueo ven… 0.83s
+  ✓ la advertencia no restringe y deja de mostrarse a los treinta dias   0.65s
+  ✓ una sancion exige motivo y duracion y no aplica a administradores    0.25s
+  ✓ administracion levanta bloqueos y advertencias por separado          1.07s
+  ✓ retirar un comentario lo oculta de la ficha                          1.20s
+  ✓ el catalogo no admite nombres duplicados sin importar mayusculas     0.22s
+  ✓ desactivar un profesor conserva sus resenas y bloquea las nuevas     2.78s
+
+   PASS  Tests\Feature\ModosDeDatosTest
+  ✓ en produccion solo se cargan los datos base                          0.78s
+  ✓ ningun seeder de demostracion corre en produccion                    0.52s
+  ✓ el seeder agrega las cuentas nuevas sin sobrescribir cuentas existe… 0.42s
+  ✓ admin crear crea una cuenta de administracion que puede entrar       0.53s
+
+   PASS  Tests\Feature\PresenciaTest
+  ✓ el directorio solo muestra sesiones vigentes y cuentas activas       1.17s
+  ✓ cerrar una sesion conserva la presencia de la otra                   1.21s
+  ✓ un comentario anonimo oculta presencia e identidad fuera de moderac… 2.21s
+
+   PASS  Tests\Feature\ResenasDemostracionTest
+  ✓ el seeder completo incluye los tres tipos y repetir resenas no dupl… 1.78s
+
+   PASS  Tests\Feature\ResenasTest
+  ✓ publicar recalcula el promedio y difunde eventos                     0.38s
+  ✓ web y api permiten calificar sin texto                               0.79s
+  ✓ editar y eliminar mantienen el promedio consistente                  0.36s
+  ✓ solo el autor puede editar o eliminar su resena                      0.34s
+  ✓ no se puede resenar un profesor inactivo                             0.36s
+  ✓ valida calificacion y longitud del texto                             0.39s
+  ✓ una resena anonima no revela al autor en ninguna salida              0.81s
+  ✓ la falla del nodo de websockets no impide publicar                   3.91s
+  ✓ el orden de las resenas se puede elegir                              1.82s
+
+  Tests:    73 passed (588 assertions)
+  Duration: 204.51s

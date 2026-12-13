@@ -1,36 +1,18 @@
 @startuml cu-catalogo-resenas
 !include estilo.iuml
 left to right direction
-
-actor "Visitante" as V
-actor "Estudiante" as E
-actor "Servidor\nWebSocket" as WS <<sistema>>
-E -up-|> V
-
-rectangle "Catálogo y reseñas" {
-  usecase "CU-08\nBuscar profesor\no materia" as CU08
-  usecase "CU-09\nConsultar ficha\ny reseñas" as CU09
-  usecase "CU-10\nOrdenar reseñas" as CU10
-  usecase "CU-11\nPublicar reseña" as CU11
-  usecase "CU-12\nPublicar de forma\nanónima" as CU12
-  usecase "CU-13\nEditar reseña propia" as CU13
-  usecase "CU-14\nEliminar reseña propia" as CU14
-  usecase "CU-15\nRecalcular promedio" as CU15
-  usecase "CU-16\nDifundir en\ntiempo real" as CU16
-  usecase "CU-20\nAdjuntar archivos" as CU20
+actor "Visitante" as A0
+actor "Estudiante" as A1
+rectangle "Catálogo, malla y reseñas" {
+  usecase "CU-08, CU-36\nBuscar y consultar por semestre" as U0
+  usecase "CU-09, CU-10\nConsultar ficha, ordenar y seleccionar reseñas" as U1
+  usecase "CU-11, CU-38\nPublicar reseña y seleccionar docente" as U2
+  usecase "CU-12\nElegir anonimato al publicar" as U3
+  usecase "CU-13, CU-14\nEditar o eliminar reseña propia" as U4
 }
-
-V --> CU08
-V --> CU09
-E --> CU11
-E --> CU13
-E --> CU14
-CU10 .up.> CU09 : <<extend>>
-CU12 .up.> CU11 : <<extend>>
-CU20 .up.> CU11 : <<extend>>
-CU11 ..> CU15 : <<include>>
-CU13 ..> CU15 : <<include>>
-CU14 ..> CU15 : <<include>>
-CU15 ..> CU16 : <<include>>
-CU16 --> WS
+A0 -- U0
+A0 -- U1
+A1 -- U2
+A1 -- U3
+A1 -- U4
 @enduml

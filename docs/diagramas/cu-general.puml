@@ -1,49 +1,23 @@
 @startuml cu-general
 !include estilo.iuml
 left to right direction
-
-actor "Visitante" as V
-actor "Estudiante" as E
-actor "Administrador" as A
-actor "Servidor\nWebSocket" as WS <<sistema>>
-
-E -up-|> V
-A -up-|> E
-
-rectangle "Plataforma de Reseñas y Apoyo Académico" {
-  package "Gestión de usuarios" {
-    usecase "Registrarse" as U1
-    usecase "Iniciar / cerrar sesión" as U2
-    usecase "Gestionar perfil\ne historial" as U3
-  }
-  package "Catálogo y reseñas" {
-    usecase "Buscar y consultar\nprofesores y materias" as C1
-    usecase "Publicar y gestionar\nreseñas" as C2
-  }
-  package "Interacciones y recursos" {
-    usecase "Comentar y reaccionar" as I1
-    usecase "Compartir y consultar\nrecursos académicos" as I2
-    usecase "Gestionar favoritos" as I3
-    usecase "Reportar contenido" as I4
-  }
-  package "Administración" {
-    usecase "Administrar profesores\ny materias" as AD1
-    usecase "Moderar reportes" as AD2
-  }
+actor "Visitante" as A0
+actor "Estudiante" as A1
+actor "Administrador" as A2
+rectangle "Vista general de funciones" {
+  usecase "Registro y código de correo" as U0
+  usecase "Consultar catálogo, malla y publicaciones" as U1
+  usecase "Gestionar cuenta, historial y favoritos" as U2
+  usecase "Publicar reseñas, comentarios y recursos" as U3
+  usecase "Conversar, bloquear contacto y ver presencia" as U4
+  usecase "Mantener catálogo y prerrequisitos" as U5
+  usecase "Resolver reportes y gestionar sanciones" as U6
 }
-
-V --> U1
-V --> U2
-V --> C1
-V --> I2
-E --> U3
-E --> C2
-E --> I1
-E --> I3
-E --> I4
-A --> AD1
-A --> AD2
-
-C2 --> WS
-I1 --> WS
+A0 -- U0
+A0 -- U1
+A1 -- U2
+A1 -- U3
+A1 -- U4
+A2 -- U5
+A2 -- U6
 @enduml

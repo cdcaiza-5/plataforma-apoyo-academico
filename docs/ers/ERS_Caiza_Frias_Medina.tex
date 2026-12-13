@@ -40,6 +40,7 @@
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{ragged2e}
+\usepackage{needspace}
 
 % --------------------------------------------------------------- Colores
 \usepackage{xcolor}
@@ -52,9 +53,9 @@
 % -------------------------------------------------------------- Metadatos
 % Complete estos valores; el resto del documento se arma solo.
 \newcommand{\tituloDocumento}{Especificación de Requisitos de Software}   % encabezado izquierdo, p. ej. Actividad 2: ...
-\newcommand{\versionDocumento}{Plataforma de Apoyo Académico --- ERS v1.1}  % encabezado derecho, p. ej. TurnoSalud v1.0
+\newcommand{\versionDocumento}{Plataforma de Apoyo Académico --- ERS v1.2}  % encabezado derecho, p. ej. TurnoSalud v1.0
 \newcommand{\portadaActividad}{Especificación de Requisitos de Software}  % línea grande de la portada
-\newcommand{\portadaSubtitulo}{Plataforma de Reseñas y Apoyo Académico Estudiantil --- Versión 1.1}  % línea bajo el título de la portada
+\newcommand{\portadaSubtitulo}{Plataforma de Reseñas y Apoyo Académico Estudiantil --- Versión 1.2}  % línea bajo el título de la portada
 \newcommand{\tituloInforme}{ERS de la Plataforma de Reseñas y Apoyo Académico Estudiantil (IEEE Std 830-1998)}     % fila «Título» de la tabla de portada
 \newcommand{\autor}{Caiza, Frias, Medina}
 \newcommand{\carrera}{Software}
@@ -65,10 +66,11 @@
 % ------------------------------------------------------ Encabezado y pie
 \usepackage{fancyhdr}
 \usepackage{lastpage}
+\setlength{\headheight}{15pt}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textit{\tituloDocumento}}
-\fancyhead[R]{\small\textit{\versionDocumento}}
+\fancyhead[L]{\scriptsize\textit{\tituloDocumento}}
+\fancyhead[R]{\scriptsize\textit{\versionDocumento}}
 \fancyfoot[C]{\small Página \thepage\ de \pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -107,7 +109,7 @@
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.5}
-    \begin{tabular}{|L{5cm}|L{10cm}|}
+    \begin{tabularx}{\textwidth}{|L{3.8cm}|>{\RaggedRight\arraybackslash}X|}
         \hline
         \textbf{Título:} & \tituloInforme \\ \hline
         \textbf{Autor:} & \autor \\ \hline
@@ -115,7 +117,7 @@
         \textbf{Asignatura:} & \asignatura \\ \hline
         \textbf{Docente:} & \docente \\ \hline
         \textbf{Fecha de entrega:} & \fechaEntrega \\ \hline
-    \end{tabular}
+    \end{tabularx}
 \end{table}
 
 \newpage

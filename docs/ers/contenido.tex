@@ -1,835 +1,458 @@
-% =====================================================================
-%  Contenido de la ERS v1.1 (IEEE Std 830-1998)
-%  Los identificadores y textos de RF/RNF son los de la versión 1.0.
-% =====================================================================
-
-% ---- Formatos locales de este documento (no modifican la plantilla) ----
+% ERS v1.2. Línea base documental contrastada con el código el 12/12/2026.
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
-
-% \requisito{ID}{Nombre}{Tipo}{Fuente}{Prioridad}{Descripción}{Criterio}
 \newcommand{\requisito}[7]{%
-  \par\noindent
-  {\small\setstretch{1.1}\renewcommand{\arraystretch}{1.25}%
-  \begin{tabularx}{\textwidth}{|L{4.1cm}|Y|}
-    \hline
-    \multicolumn{2}{|l|}{\textbf{#1 -- #2}} \\ \hline
-    Número de requisito & #1 \\ \hline
-    Nombre de requisito & #2 \\ \hline
-    Tipo & #3 \\ \hline
-    Fuente del requisito & #4 \\ \hline
-    Prioridad & #5 \\ \hline
-    Descripción & #6 \\ \hline
-    Criterio de aceptación & #7 \\ \hline
-  \end{tabularx}}\par\vspace{0.45cm}}
-
-% \casodeuso{ID}{Nombre}{Actores}{Requisitos}{Precondición}{Flujo principal}{Flujos alternos}{Postcondición}
+ \Needspace{17\baselineskip}\par
+ {\small\setstretch{1.05}\renewcommand{\arraystretch}{1.18}
+ \noindent\begin{tabularx}{\textwidth}{|L{3.1cm}|Y|}\hline
+ \textbf{#1} & \textbf{#2}\\\hline
+ Tipo & #3 \\\hline Fuente & #4 \\\hline Prioridad & #5 \\\hline
+ Descripción & #6 \\\hline Criterio de aceptación & #7 \\\hline
+ \end{tabularx}}\par\vspace{0.4cm}}
 \newcommand{\casodeuso}[8]{%
-  \par\noindent
-  {\small\setstretch{1.1}\renewcommand{\arraystretch}{1.25}%
-  \begin{tabularx}{\textwidth}{|L{3.4cm}|Y|}
-    \hline
-    \multicolumn{2}{|l|}{\textbf{#1 -- #2}} \\ \hline
-    Actores & #3 \\ \hline
-    Requisitos & #4 \\ \hline
-    Precondición & #5 \\ \hline
-    Flujo principal & \vspace{-0.6\baselineskip}\begin{enumerate}[nosep,leftmargin=*]#6\end{enumerate}\vspace{-0.6\baselineskip} \\ \hline
-    Flujos alternos & \vspace{-0.6\baselineskip}\begin{itemize}[nosep,leftmargin=*]#7\end{itemize}\vspace{-0.6\baselineskip} \\ \hline
-    Postcondición & #8 \\ \hline
-  \end{tabularx}}\par\vspace{0.45cm}}
-
-\newcommand{\diagrama}[3]{%
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=#2\textwidth]{diagramas/#1.pdf}
-    \caption{#3}
-    \label{fig:#1}
-  \end{figure}}
-
+ \Needspace{17\baselineskip}\par
+ {\small\setstretch{1.05}\renewcommand{\arraystretch}{1.18}
+ \noindent\begin{tabularx}{\textwidth}{|L{2.8cm}|Y|}\hline
+ \textbf{#1} & \textbf{#2}\\\hline
+ Actor & #3 \\\hline Requisitos & #4 \\\hline Precondición & #5 \\\hline
+ Flujo principal & #6 \\\hline Alternativas & #7 \\\hline Resultado & #8 \\\hline
+ \end{tabularx}}\par\vspace{0.4cm}}
+\newcommand{\diagrama}[3]{\begin{figure}[H]\centering
+ \includegraphics[width=#2\textwidth]{diagramas/#1.pdf}\caption{#3}\label{fig:#1}\end{figure}}
 \tableofcontents
 \newpage
-
 \section*{Historial de versiones}
 \addcontentsline{toc}{section}{Historial de versiones}
+\noindent\begin{tabularx}{\textwidth}{|L{1.7cm}|L{2.6cm}|Y|}\hline
+\textbf{Versión} & \textbf{Fecha} & \textbf{Descripción}\\\hline
+1.0 & Segundo parcial & Definición inicial de 17 RF y 8 RNF.\\\hline
+1.1 & Diciembre de 2026 & Organización con la estructura de IEEE 830, casos de uso y trazabilidad.\\\hline
+1.2 & 12/12/2026 & Actualización según el código: corrección de RF-01 a RF-17; incorporación de RF-18 a RF-25 y RNF-09 a RNF-11; revisión de interfaces, datos, casos de uso y evidencia de validación.\\\hline
+\end{tabularx}
 
-\begin{table}[H]
-  \centering\small
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabularx}{\textwidth}{|L{1.5cm}|L{2.7cm}|Y|}
-    \hline
-    \textbf{Versión} & \textbf{Fecha} & \textbf{Cambios} \\ \hline
-    1.0 & Segundo parcial & Versión inicial: 17 requisitos funcionales y 8 no funcionales. \\ \hline
-    1.1 & Diciembre de 2026 &
-      Adecuación a la estructura de IEEE Std 830-1998: referencias, visión general del
-      documento, interfaces externas (usuario, hardware, software y comunicaciones),
-      requisitos de base de datos lógica, restricciones de diseño, atributos del sistema y
-      requisitos futuros. Se agregan los diagramas y la especificación de casos de uso, el
-      diagrama de despliegue y la matriz de trazabilidad. Los identificadores, descripciones
-      y criterios de aceptación de RF-01 a RF-17 y de RNF-01 a RNF-08 no cambian. \\ \hline
-  \end{tabularx}
-\end{table}
-
-% =====================================================================
 \section{Introducción}
-% =====================================================================
-
-La presente Especificación de Requisitos de Software (ERS) define las funcionalidades y
-características de calidad de una plataforma web orientada a compartir experiencias y
-recursos académicos entre estudiantes universitarios. La propuesta surge de la necesidad de
-disponer de un espacio organizado donde sea posible consultar opiniones sobre profesores y
-materias, además de acceder a materiales que apoyen el aprendizaje.
-
 \subsection{Propósito}
+Esta Especificación de Requisitos de Software (ERS o SRS) describe la Plataforma de Reseñas y
+Apoyo Académico Estudiantil desarrollada para la asignatura Aplicaciones Distribuidas.
+Su propósito es establecer una base comprensible para el equipo y los evaluadores, con
+funciones, restricciones y criterios que puedan comprobarse.
 
-Establecer de manera clara y verificable los requisitos que guiarán el análisis, diseño,
-implementación y pruebas del sistema. El documento está dirigido al equipo de desarrollo y a
-los responsables de la evaluación académica del proyecto.
-
-La versión 1.1 organiza el contenido según la práctica recomendada IEEE Std 830-1998 y
-agrega los modelos de casos de uso que acompañan a los requisitos funcionales.
+La versión 1.2 se contrastó con rutas, servicios, validaciones, modelos, migraciones, vistas,
+configuración y pruebas presentes en el repositorio el 12 de diciembre de 2026. Adopta la
+organización de IEEE Std 830-1998 utilizada en el proyecto; esto no constituye una
+certificación de conformidad con la norma. Se diferencia la presencia de una función en el
+código de su aprobación mediante una prueba ejecutada.
 
 \subsection{Alcance}
+El producto permite consultar profesores, materias y malla de Software; publicar calificaciones
+con texto opcional, comentarios y recursos; gestionar favoritos y perfil; conversar en privado;
+consultar presencia y reportar contenido. Administración mantiene el catálogo, revisa reportes
+y gestiona sanciones. La web usa la denominación \textit{Apoyo Académico}.
 
-El producto se denomina \textbf{Plataforma de Reseñas y Apoyo Académico Estudiantil}
-(en la interfaz, «Apoyo Académico»).
+La mensajería privada, la búsqueda por código y semestre, las reseñas de docente en una materia,
+la verificación por correo y las fotografías pertenecen al alcance implementado. Quedan fuera
+los comparadores, insignias, respuestas anidadas, modificación del
+correo y recuperación autónoma de contraseña. No se incluye una aplicación móvil nativa.
 
-La primera versión permitirá registrar usuarios, consultar profesores y materias, publicar
-reseñas con calificaciones, comentar, reaccionar mediante emojis y compartir imágenes y
-documentos PDF. Incluirá una sección básica de recursos por materia y herramientas
-administrativas para mantener el catálogo y moderar publicaciones.
-
-No se desarrollarán comparadores de profesores, insignias, mensajería privada, búsquedas
-avanzadas ni funciones de inteligencia artificial.
-
-El beneficio esperado es que el estudiante pueda tomar decisiones informadas sobre las
-materias y docentes, a partir de la experiencia de otros estudiantes y de material de estudio
-compartido y organizado por materia.
-
-\subsection{Definiciones, acrónimos y abreviaturas}
-
-\begin{table}[H]
-  \centering\small
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabularx}{\textwidth}{|L{3.6cm}|Y|}
-    \hline
-    \textbf{Término} & \textbf{Definición} \\ \hline
-    ERS & Especificación de Requisitos de Software. \\ \hline
-    RF / RNF & Requisito funcional / requisito no funcional. \\ \hline
-    CU & Caso de uso. \\ \hline
-    Reseña & Opinión escrita y calificación publicada sobre un profesor o materia. \\ \hline
-    Recurso académico & Material de estudio compartido y asociado a una materia. \\ \hline
-    PDF & Formato de Documento Portátil. \\ \hline
-    Ficha & Página de un profesor o de una materia con su información, calificación promedio y reseñas. \\ \hline
-    Registro desactivado & Profesor o materia que ya no admite nuevas publicaciones, pero conserva su historial. \\ \hline
-    API & Interfaz de programación de aplicaciones; aquí, servicios HTTP que intercambian JSON. \\ \hline
-    HTTP & Protocolo de transferencia de hipertexto. \\ \hline
-    JSON & Notación de objetos de JavaScript, formato de intercambio de datos. \\ \hline
-    JWT & JSON Web Token (RFC 7519): credencial firmada que identifica al usuario en cada petición. \\ \hline
-    Bearer & Esquema de la cabecera \texttt{Authorization} con el que un cliente de la API envía el JWT. \\ \hline
-    Cookie HttpOnly & Cookie que el navegador envía al servidor pero que no puede leer JavaScript. \\ \hline
-    WebSocket & Protocolo de comunicación bidireccional y persistente entre navegador y servidor (RFC 6455). \\ \hline
-    ACID & Atomicidad, Consistencia, Aislamiento y Durabilidad: propiedades de una transacción de base de datos. \\ \hline
-    Nodo & Proceso o contenedor que cumple una función del sistema distribuido (aplicación, base de datos, WebSocket, tareas programadas). \\ \hline
-  \end{tabularx}
-\end{table}
+\subsection{Definiciones y abreviaturas}
+\noindent\begin{tabularx}{\textwidth}{|L{3cm}|Y|}\hline
+ERS / SRS & Especificación de requisitos de software.\\\hline
+RF / RNF / CU & Requisito funcional, requisito no funcional y caso de uso.\\\hline
+Reseña & Calificación de 1 a 5 estrellas, con texto opcional, sobre profesor, materia o ambos.\\\hline
+Recurso & Publicación de material de estudio asociada a una materia, con archivos obligatorios.\\\hline
+Anonimato & Ocultamiento público del autor; la relación interna se conserva para gestión y moderación.\\\hline
+JWT / Bearer & Credencial firmada y esquema de envío mediante Authorization en la API.\\\hline
+HttpOnly / CSRF & Restricción de lectura de cookies desde JavaScript y protección contra solicitudes web no autorizadas.\\\hline
+WebSocket & Comunicación persistente para notificaciones en tiempo real.\\\hline
+Presencia & Estimación de conexión a partir de confirmaciones recientes de una sesión válida.\\\hline
+Advertencia / bloqueo & Aviso temporal sin restricción y sanción que limita operaciones, respectivamente.\\\hline
+ACID & Atomicidad, consistencia, aislamiento y durabilidad en transacciones.\\\hline
+MiB & 1\,048\,576 bytes; los límites que la interfaz denomina MB usan esta unidad en el código.\\\hline
+\end{tabularx}
 
 \subsection{Referencias}
-
-\begin{enumerate}[label={[\arabic*]}]
-  \item IEEE Computer Society, \textit{IEEE Recommended Practice for Software Requirements
-        Specifications}, IEEE Std 830-1998, 1998.
-  \item Caiza, Frias, Medina, \textit{Especificación de Requisitos de Software: Plataforma de
-        Reseñas y Apoyo Académico Estudiantil}, versión 1.0, ESPE, 2026.
-  \item M. Jones, J. Bradley y N. Sakimura, \textit{JSON Web Token (JWT)}, RFC 7519, IETF, 2015.
-  \item I. Fette y A. Melnikov, \textit{The WebSocket Protocol}, RFC 6455, IETF, 2011.
-  \item Material del curso Aplicaciones Distribuidas, NRC 36882, Universidad de las Fuerzas
-        Armadas ESPE.
+\begin{enumerate}[nosep]
+\item IEEE Computer Society. (1998). \textit{IEEE Recommended Practice for Software Requirements Specifications}. IEEE Std 830-1998.
+\item Jones, M., Bradley, J., y Sakimura, N. (2015). \textit{JSON Web Token (JWT)}. RFC 7519, IETF.
+\item Fette, I., y Melnikov, A. (2011). \textit{The WebSocket Protocol}. RFC 6455, IETF.
+\item Caiza, Frias y Medina. (2026). Código fuente, README, migraciones y pruebas de la Plataforma de Reseñas y Apoyo Académico Estudiantil. Revisión local: 12/12/2026.
+\item Evidencia conservada en \texttt{docs/informe/resultados/}: pruebas funcionales, carga y adaptabilidad de una versión anterior.
 \end{enumerate}
 
-\subsection{Visión general del documento}
+\subsection{Organización del documento}
+La sección 2 presenta contexto, usuarios y dependencias. La sección 3 define interfaces,
+25 requisitos funcionales, casos de uso, datos y 11 requisitos no funcionales. La sección 4
+establece las condiciones de aceptación. Los anexos relacionan requisitos, componentes,
+pruebas y pendientes.
 
-La sección 2 describe el producto en su contexto: perspectiva, funciones, usuarios,
-restricciones, dependencias y requisitos que se postergan. La sección 3 detalla los requisitos
-específicos: interfaces externas, requisitos funcionales agrupados por módulo con sus casos de
-uso, rendimiento, base de datos lógica, restricciones de diseño y atributos de calidad. La
-sección 4 resume las consideraciones de aceptación. Los apéndices contienen la matriz de
-trazabilidad y el estado de verificación de cada requisito.
-
-% =====================================================================
 \section{Descripción general}
-% =====================================================================
-
 \subsection{Perspectiva del producto}
-
-El sistema será una aplicación web independiente, organizada en módulos de usuarios,
-catálogo académico, reseñas, interacciones, recursos y administración. Utilizará una base de
-datos para almacenar la información de usuarios, profesores, materias y publicaciones, así
-como las referencias de los archivos adjuntos.
-
-El producto no forma parte de un sistema mayor. Se despliega como un conjunto de nodos que
-cooperan (Figura~\ref{fig:despliegue}): el nodo de aplicación atiende las páginas web y la
-API, el nodo de base de datos conserva la información, un nodo WebSocket notifica los cambios
-a los navegadores conectados y un nodo de tareas programadas realiza el mantenimiento
-periódico.
-
-\diagrama{despliegue}{1}{Diagrama de despliegue: nodos del sistema y sus comunicaciones.}
+La plataforma es una aplicación web independiente. Utiliza Laravel para páginas Blade y una
+API JSON parcial, PostgreSQL para persistencia y Reverb para notificaciones. Docker Compose
+organiza los servicios en un mismo equipo. Esta separación permite estudiar comunicación por
+red y fallos parciales; no implementa por sí sola replicación ni alta disponibilidad.
+\diagrama{despliegue}{1}{Servicios del entorno local y comunicaciones.}
 
 \subsection{Funciones del producto}
-
-La plataforma permitirá encontrar profesores o materias mediante una búsqueda por nombre,
-consultar sus reseñas, registrar opiniones y calificaciones, comentar publicaciones, expresar
-reacciones mediante emojis y compartir materiales de estudio.
-
-El administrador podrá mantener la información del catálogo y revisar contenidos reportados.
-
-La Figura~\ref{fig:cu-general} resume estas funciones como casos de uso de alto nivel,
-agrupados por módulo; la sección 3.2 los detalla.
-
-\diagrama{cu-general}{0.78}{Diagrama general de casos de uso.}
+Las funciones se agrupan en usuarios, catálogo y malla, reseñas e interacciones, recursos,
+mensajería y administración. La API comparte reglas con la web en sus operaciones expuestas;
+no ofrece todos los módulos de la interfaz, especialmente chat, fotos, favoritos y sanciones.
+\diagrama{cu-general}{0.95}{Funciones principales por actor.}
 
 \subsection{Características de los usuarios}
-
-\begin{table}[H]
-  \centering\small
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabularx}{\textwidth}{|L{3.2cm}|Y|}
-    \hline
-    \textbf{Usuario} & \textbf{Características y actividades} \\ \hline
-    Visitante & Consulta el catálogo y las reseñas públicas, sin permiso para publicar. \\ \hline
-    Estudiante & Cuenta registrada; crea y gestiona sus reseñas, comentarios, reacciones y archivos de apoyo. \\ \hline
-    Administrador & Cuenta autorizada para gestionar profesores, materias y contenido reportado. \\ \hline
-  \end{tabularx}
-\end{table}
-
-En los diagramas de casos de uso, el Estudiante especializa al Visitante (puede hacer todo lo
-que hace un visitante) y el Administrador especializa al Estudiante. No se requiere formación
-técnica: basta con saber usar un navegador web.
+\noindent\begin{tabularx}{\textwidth}{|L{3.2cm}|Y|}\hline
+Visitante & Consulta catálogo, malla, reseñas, recursos y adjuntos públicos. Puede solicitar registro e iniciar sesión.\\\hline
+Estudiante & Cuenta autenticada sin bloqueo: publica, interactúa, usa chat y gestiona su información.\\\hline
+Administrador & Cuenta con rol asignado en servidor: además mantiene catálogo, modera contenido y gestiona sanciones.\\\hline
+Cuenta bloqueada & Puede iniciar sesión, consultar páginas públicas, ver su perfil y sanción y cerrar sesión. Las demás rutas sujetas a CuentaActiva se deniegan.\\\hline
+Responsable técnico & Configura el entorno, ejecuta migraciones y crea el administrador por consola.\\\hline
+\end{tabularx}
+Los roles de estudiante y administrador no se eligen libremente en el registro público.
+La advertencia no cambia los permisos; el bloqueo administrativo sí lo hace. El bloqueo de
+contacto solo afecta la comunicación entre dos cuentas.
 
 \subsection{Restricciones}
-
-El proyecto será desarrollado por tres integrantes dentro del período académico y se
-limitará a una aplicación web. Los archivos permitidos serán PDF, JPG y PNG, con un máximo
-de 10 MB por archivo.
-
-La búsqueda será únicamente por nombre y no se integrarán servicios externos de inteligencia
-artificial o mensajería.
-
-Además, por tratarse del proyecto final de Aplicaciones Distribuidas:
-\begin{itemize}[nosep]
-  \item La autenticación debe usar \textbf{JSON Web Tokens} (JWT).
-  \item La solución debe aplicar los temas del curso: arquitectura en nodos, capa de servicios,
-        excepciones propias, registro de eventos (logs), transacciones ACID y comunicación en
-        tiempo real mediante WebSockets.
-\end{itemize}
+El proyecto es un trabajo académico de tres integrantes y requiere navegador, Docker y
+configuración de aplicación y correo. Emplea JWT, servicios de negocio, excepciones propias,
+logs, transacciones y WebSockets. Las publicaciones admiten PDF e imágenes; chat y fotografía
+tienen reglas específicas descritas en RF-20 y RF-23. El despliegue proporcionado usa
+\texttt{php artisan serve}, adecuado para demostración local.
 
 \subsection{Suposiciones y dependencias}
+PostgreSQL, almacenamiento privado y aplicación deben estar disponibles para guardar datos.
+El registro público depende del envío SMTP; Mailpit recibe los mensajes en demostración y
+un entorno público requiere un proveedor SMTP configurado. La carga base incluye 48 materias
+y 104 docentes según los archivos del repositorio. Las asociaciones y reseñas de demostración
+son ejemplos y no deben interpretarse como asignaciones docentes oficiales o valoraciones reales.
 
-Se supone que los usuarios dispondrán de un navegador moderno y conexión a internet. El
-funcionamiento dependerá de la disponibilidad del servidor, la base de datos y el
-almacenamiento de archivos.
+La difusión depende de Reverb y la limpieza horaria de registros depende del scheduler. La
+presencia aproxima disponibilidad reciente, no garantiza que una persona esté atendiendo el
+navegador. El volumen de PostgreSQL y la carpeta privada son persistentes, pero no sustituyen
+una política de copias de seguridad.
 
-La información inicial de profesores y materias será registrada por el administrador.
+\subsection{Evolución prevista}
+Se podrán evaluar recuperación de contraseña, cambio de correo con verificación, comparadores,
+respuestas anidadas y mejores opciones de consulta. La aceptación actual no exige estas funciones.
 
-La notificación en tiempo real depende del nodo WebSocket; si este no está disponible, las
-operaciones se completan igualmente y el usuario ve los cambios al recargar la página.
-
-\subsection{Requisitos futuros}
-
-Quedan fuera de esta versión y podrán considerarse en versiones posteriores: comparador de
-profesores, insignias, mensajería privada, búsqueda avanzada (filtros por departamento,
-calificación o fecha), funciones de inteligencia artificial, respuestas anidadas en los
-comentarios y cambio del correo electrónico de la cuenta.
-
-% =====================================================================
 \section{Requisitos específicos}
-% =====================================================================
-
 \subsection{Interfaces externas}
+\subsubsection{Interfaz de usuario}
+La web contiene inicio y búsqueda, listados de docentes y materias, vista por semestre y malla,
+fichas con reseñas, distribución de estrellas y recursos, formularios de publicación, perfil,
+historial, favoritos, mensajes y usuarios en línea. Administración dispone de panel, catálogo,
+reportes y usuarios. Los formularios presentan errores de validación y la interfaz muestra
+avisos de sanción y controles según permisos.
 
-\subsubsection{Interfaces de usuario}
+\subsubsection{Hardware y software}
+Se requiere un equipo capaz de ejecutar los contenedores y clientes con navegador moderno.
+El Dockerfile emplea PHP 8.4; Composer exige PHP compatible desde 8.3. El proyecto utiliza
+Laravel 13, PostgreSQL 17, Reverb, Blade, Tailwind, Vite y Node 22 para compilación de recursos.
+Las versiones concretas deben reproducirse con los archivos de dependencias bloqueadas.
 
-La interfaz es un sitio web adaptable con navegación común en todas las páginas: encabezado
-con acceso a Profesores, Materias, búsqueda por nombre y menú de cuenta; pie con enlace al
-estado de los nodos. Las pantallas principales son:
+\subsubsection{Comunicaciones y límites de la API}
+El navegador usa HTTP con JWT en cookie HttpOnly y SameSite=Lax, además de CSRF en formularios.
+La API autentica mediante Authorization: Bearer. El entorno local expone aplicación en 8000
+(configurable), Reverb en 8080 y bandeja Mailpit en 8025, unidos a 127.0.0.1. PostgreSQL y SMTP
+se usan internamente en 5432 y 1025. Un despliegue público deberá definir transporte seguro y
+configuración de servidor adecuados; el Compose local no los configura.
 
-\begin{itemize}[nosep]
-  \item Inicio: buscador, totales, profesores y materias mejor valorados y reseñas recientes.
-  \item Listados de profesores y materias, y resultados de búsqueda.
-  \item Ficha de profesor o materia: datos, calificación promedio, distribución de estrellas,
-        reseñas ordenables con comentarios, reacciones y adjuntos; en las materias, una pestaña
-        de recursos de estudio. Un indicador «en vivo» muestra la conexión en tiempo real.
-  \item Formularios de reseña y de recurso, con selector de estrellas, contador de caracteres
-        y zona para arrastrar archivos.
-  \item Cuenta: datos y contraseña, historial de publicaciones y favoritos.
-  \item Administración: panel con indicadores, catálogo de profesores y materias, y reportes
-        pendientes y resueltos.
-\end{itemize}
+{\small\setstretch{1.05}
+\begin{longtable}{|L{9.1cm}|L{4.9cm}|}\hline
+\textbf{Ruta de API} & \textbf{Acceso y propósito}\\\hline\endhead
+\path{POST /api/auth/registro} & Público; devuelve solicitud pendiente (202), sin token.\\\hline
+\path{POST /api/auth/registro/codigo} & Público; confirma código y entrega cuenta y token (201).\\\hline
+\path{POST /api/auth/login} & Público; autentica y entrega token.\\\hline
+\path{GET /api/auth/yo}, \path{POST /api/auth/logout} & JWT; cuenta propia y revocación.\\\hline
+\path{GET /api/profesores}, \path{GET /api/materias} y fichas por identificador & Público; catálogo.\\\hline
+\path{GET /api/profesores/\{id\}/resenas}, \path{GET /api/materias/\{id\}/resenas} & Público; reseñas.\\\hline
+\path{GET /api/materias/\{id\}/recursos} & Público; recursos de materia.\\\hline
+\path{POST /api/resenas}, \path{PUT /api/resenas/\{id\}}, \path{DELETE /api/resenas/\{id\}} & JWT sin bloqueo; autor en edición y eliminación.\\\hline
+\path{POST /api/resenas/\{id\}/comentarios}, \path{DELETE /api/comentarios/\{id\}} & JWT sin bloqueo; autor para eliminar.\\\hline
+\path{PUT /api/resenas/\{id\}/reaccion}, \path{DELETE /api/resenas/\{id\}/reaccion} & JWT sin bloqueo; reacción propia.\\\hline
+\path{GET /api/admin/reportes} & Administrador; reportes pendientes.\\\hline
+\end{longtable}}
+Las rutas de mensajería, presencia, fotografía y administración ampliada son web. Los errores
+pueden responder con 401, 403, 404, 409, 422 o 429 según autenticación, permiso, disponibilidad,
+conflicto, validación o tasa de solicitudes. Las rutas web también usan redirecciones con avisos.
 
-Los formularios muestran etiquetas visibles y mensajes de validación junto a cada campo; las
-acciones destructivas piden confirmación (RNF-01, RNF-05).
+Las fichas escuchan canales públicos \texttt{profesor.\{id\}} y \texttt{materia.\{id\}}.
+El chat usa \texttt{chat.\{id\}} privado, sujeto a autenticación y participación. Los eventos
+incluyen publicación de reseñas, promedios, comentarios, reacciones, recursos y mensajes.
+\texttt{MensajePublicado} notifica la conversación; el contenido se vuelve a consultar por HTTP
+con autorización. No hay cifrado de extremo a extremo implementado.
 
-\subsubsection{Interfaces de hardware}
-
-No se requiere hardware específico. El cliente es cualquier computadora o teléfono con un
-navegador moderno. El servidor es un equipo capaz de ejecutar contenedores Docker.
-
-\subsubsection{Interfaces de software}
-
-\begin{table}[H]
-  \centering\small
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabularx}{\textwidth}{|L{3.8cm}|Y|}
-    \hline
-    \textbf{Componente} & \textbf{Uso} \\ \hline
-    Navegador web & Chrome y Firefox recientes; ejecuta la interfaz y el cliente WebSocket. \\ \hline
-    PostgreSQL 17 & Sistema de gestión de base de datos relacional: datos, restricciones de integridad y transacciones. \\ \hline
-    Laravel 13 (PHP 8.4) & Marco de la aplicación web y de la API JSON. \\ \hline
-    Laravel Reverb & Servidor WebSocket compatible con el protocolo de Pusher. \\ \hline
-    Docker Compose & Orquestación de los nodos en un mismo equipo. \\ \hline
-  \end{tabularx}
-\end{table}
-
-\subsubsection{Interfaces de comunicaciones}
-
-\textbf{HTTP.} El navegador y los clientes de la API se comunican con el nodo de aplicación
-por HTTP. Toda operación protegida exige un JWT válido:
-
-\begin{itemize}[nosep]
-  \item \textbf{Navegador:} el JWT viaja en la cookie \texttt{jwt}, marcada \textit{HttpOnly}
-        y \textit{SameSite=Lax}. Los formularios incluyen además un token CSRF.
-  \item \textbf{API JSON} (prefijo \texttt{/api}): el cliente envía
-        \texttt{Authorization: Bearer} seguido del token. Los errores se devuelven como JSON
-        con el código HTTP correspondiente (401, 403, 404, 409, 422).
-\end{itemize}
-
-El token está firmado con HS256 y contiene el identificador del usuario, su nombre público,
-su rol, las fechas de emisión y de expiración, y un identificador único (\texttt{jti}) que
-permite revocarlo al cerrar sesión. No contiene el correo ni otros datos privados.
-
-\begin{table}[H]
-  \centering\small
-  \renewcommand{\arraystretch}{1.2}
-  \begin{tabularx}{\textwidth}{|Y|L{2.5cm}|L{3.4cm}|}
-    \hline
-    \textbf{Operación de la API} & \textbf{Acceso} & \textbf{RF} \\ \hline
-    \texttt{POST /api/auth/registro}, \texttt{POST /api/auth/login} & Público & RF-01, RF-02 \\ \hline
-    \texttt{GET /api/auth/yo}, \texttt{POST /api/auth/logout} & Token & RF-02, RF-03 \\ \hline
-    \texttt{GET /api/profesores}, \texttt{/api/materias} (filtro \texttt{q}) y sus fichas & Público & RF-04, RF-07 \\ \hline
-    \texttt{GET /api/\{profesores|materias\}/\{id\}/resenas} & Público & RF-04, RF-14, \mbox{RF-16} \\ \hline
-    \texttt{GET /api/materias/\{id\}/recursos} & Público & RF-11 \\ \hline
-    \texttt{POST /api/resenas}, \texttt{PUT|DELETE /api/resenas/\{id\}} & Token (autor) & RF-05, RF-06, \mbox{RF-10}, RF-14 \\ \hline
-    \texttt{POST /api/resenas/\{id\}/comentarios}, \texttt{DELETE /api/comentarios/\{id\}} & Token & RF-08 \\ \hline
-    \texttt{PUT|DELETE /api/resenas/\{id\}/reaccion} & Token & RF-09 \\ \hline
-    \texttt{GET /api/admin/reportes} & Administrador & RF-13 \\ \hline
-  \end{tabularx}
-\end{table}
-
-\textbf{WebSocket.} Las fichas se suscriben al canal público \texttt{profesor.\{id\}} o
-\texttt{materia.\{id\}} del nodo Reverb (puerto 8080). Los eventos difundidos son
-\textit{ResenaPublicada}, \textit{CalificacionActualizada}, \textit{ComentarioPublicado},
-\textit{ReaccionesActualizadas} y \textit{RecursoPublicado}. Los eventos solo llevan datos
-públicos; en una reseña anónima el autor se difunde como «Estudiante anónimo».
-
-% ---------------------------------------------------------------------
 \subsection{Requisitos funcionales}
-% ---------------------------------------------------------------------
-
-Los siguientes requisitos describen las acciones que el sistema deberá permitir. Las
-prioridades se clasifican como Alta/Esencial o Media/Deseado. Cada módulo inicia con su
-diagrama de casos de uso; la Tabla~\ref{tab:cu} relaciona cada caso de uso con sus actores y
-requisitos.
-
-\begin{longtable}{|L{1.4cm}|L{6.2cm}|L{3.3cm}|L{3.6cm}|}
-  \caption{Catálogo de casos de uso.}\label{tab:cu}\\
-  \hline
-  \textbf{CU} & \textbf{Nombre} & \textbf{Actor principal} & \textbf{Requisitos} \\ \hline
-  \endfirsthead
-  \hline
-  \textbf{CU} & \textbf{Nombre} & \textbf{Actor principal} & \textbf{Requisitos} \\ \hline
-  \endhead
-  CU-01 & Registrarse & Visitante & RF-01 \\ \hline
-  CU-02 & Iniciar sesión & Visitante & RF-02 \\ \hline
-  CU-03 & Cerrar sesión & Estudiante & RF-02 \\ \hline
-  CU-04 & Consultar perfil & Estudiante & RF-03 \\ \hline
-  CU-05 & Actualizar nombre de usuario & Estudiante & RF-03 \\ \hline
-  CU-06 & Cambiar contraseña & Estudiante & RF-03, RNF-03 \\ \hline
-  CU-07 & Consultar historial de publicaciones & Estudiante & RF-03, RF-17 \\ \hline
-  CU-08 & Buscar profesor o materia & Visitante & RF-04 \\ \hline
-  CU-09 & Consultar ficha y reseñas & Visitante & RF-04, RF-07 \\ \hline
-  CU-10 & Ordenar reseñas & Visitante & RF-16 \\ \hline
-  CU-11 & Publicar reseña & Estudiante & RF-05 \\ \hline
-  CU-12 & Publicar de forma anónima & Estudiante & RF-14 \\ \hline
-  CU-13 & Editar reseña propia & Estudiante & RF-06 \\ \hline
-  CU-14 & Eliminar reseña propia & Estudiante & RF-06 \\ \hline
-  CU-15 & Recalcular promedio & Sistema & RF-07 \\ \hline
-  CU-16 & Difundir en tiempo real & Sistema & RF-07, RF-08, RF-09 \\ \hline
-  CU-17 & Comentar reseña & Estudiante & RF-08 \\ \hline
-  CU-18 & Eliminar comentario propio & Estudiante & RF-08 \\ \hline
-  CU-19 & Reaccionar con emoji (cambiar o retirar) & Estudiante & RF-09 \\ \hline
-  CU-20 & Adjuntar archivos & Estudiante & RF-10 \\ \hline
-  CU-21 & Validar archivo & Sistema & RF-10, RNF-06 \\ \hline
-  CU-22 & Abrir o descargar archivo & Visitante & RF-10, RF-11 \\ \hline
-  CU-23 & Publicar recurso académico & Estudiante & RF-11 \\ \hline
-  CU-24 & Consultar recursos de una materia & Visitante & RF-11 \\ \hline
-  CU-25 & Eliminar recurso propio & Estudiante & RF-11 \\ \hline
-  CU-26 & Guardar o quitar favorito & Estudiante & RF-15 \\ \hline
-  CU-27 & Consultar favoritos & Estudiante & RF-15 \\ \hline
-  CU-28 & Reportar reseña o comentario & Estudiante & RF-13 \\ \hline
-  CU-29 & Registrar o editar profesor & Administrador & RF-12 \\ \hline
-  CU-30 & Registrar o editar materia & Administrador & RF-12 \\ \hline
-  CU-31 & Activar o desactivar registro & Administrador & RF-12 \\ \hline
-  CU-32 & Consultar reportes & Administrador & RF-13 \\ \hline
-  CU-33 & Resolver reporte (conservar o retirar) & Administrador & RF-13 \\ \hline
-  CU-34 & Retirar reseña o comentario & Administrador & RF-06, RF-08, RF-13 \\ \hline
-\end{longtable}
-
-% ---------------------------------------------------------------------
+Se conserva la numeración inicial RF-01 a RF-17 y se actualizan sus reglas cuando el código
+ha evolucionado. RF-18 a RF-25 describen funciones incorporadas. Alta/Esencial y Media/Deseado
+expresan prioridad académica, no una prueba de cumplimiento. La fuente de los requisitos es
+la necesidad funcional del módulo y su contraste con la implementación local.
 \subsubsection{Gestión de usuarios}
+\diagrama{cu-usuarios}{0.95}{Casos de uso: gestión de usuarios.}
+\requisito{RF-01}{Registro de estudiantes con verificación de correo}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El sistema deberá solicitar un nombre de usuario único de 3 a 40 caracteres, correo único y contraseña confirmada de al menos 8 caracteres con letras y números. Enviará un código de seis dígitos y creará la cuenta de estudiante únicamente después de validarlo. El código vencerá a los 10 minutos y admitirá hasta cinco intentos incorrectos.}{Antes de confirmar el código no existe una cuenta ni se entrega JWT. Un código correcto y vigente crea una sola cuenta verificada; uno incorrecto, vencido, agotado o reutilizado se rechaza. Un fallo de envío informa el problema y elimina la solicitud pendiente.}
+\requisito{RF-02}{Autenticación y cierre de sesión}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El sistema deberá autenticar por correo y contraseña a estudiantes y administradores. Emitirá un JWT firmado en cookie HttpOnly para la web o como Bearer para la API. Al cerrar sesión revocará el token utilizado y retirará su presencia. El acceso aplicará un límite de cinco intentos por minuto.}{Las credenciales válidas permiten acceder según el rol actual de la cuenta; las incorrectas no emiten token. Un token revocado, vencido o alterado no autoriza operaciones. Cerrar una sesión no revoca las otras sesiones de la cuenta.}
+\requisito{RF-03}{Consulta y actualización del perfil}{Funcional}{Necesidad del módulo y código fuente}{Media/Deseado}{El usuario autenticado podrá consultar su cuenta, cambiar su nombre público y su contraseña. El cambio de contraseña exigirá la clave actual, invalidará los tokens emitidos con anterioridad a la marca de cambio y entregará un token nuevo al dispositivo actual. El correo no será editable.}{Los cambios válidos se guardan sobre la cuenta autenticada. Un nombre duplicado o una contraseña actual incorrecta se rechazan. Un token emitido antes de la marca de cambio deja de ser válido.}
+\subsubsection{Catálogo, reseñas e interacciones}
+\diagrama{cu-catalogo-resenas}{0.95}{Casos de uso: catálogo, reseñas e interacciones.}
+\requisito{RF-04}{Consulta de profesores y materias}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El sistema deberá ofrecer listados y fichas de profesores y materias, búsqueda por nombre sin distinguir mayúsculas ni tildes, reseñas relacionadas, promedio y distribución de estrellas. En el catálogo de materias también permitirá buscar por código y combinar la consulta con un filtro de semestre.}{La consulta muestra coincidencias o un aviso sin resultados. Las fichas presentan las reseñas del elemento elegido; los caracteres de comodín escritos en la búsqueda se tratan como texto. El filtro de semestre se conserva al cambiar de vista del catálogo.}
+\requisito{RF-05}{Publicación de reseñas y calificaciones}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{Un usuario autenticado y sin bloqueo podrá calificar con un entero de 1 a 5 estrellas a un profesor, una materia o un profesor en una materia. El texto y los adjuntos serán opcionales: se podrá publicar solo la calificación. Si se escribe texto, tendrá de 10 a 3000 caracteres; un campo vacío o compuesto solo por espacios se tratará como ausencia de texto. Se conservarán autor y fecha. La selección de docente en una materia seguirá RF-19.}{Se admite una calificación válida sin texto ni adjuntos, tanto por web como por API. Se rechazan las solicitudes sin calificación, las puntuaciones no enteras o fuera de rango, el texto no vacío fuera de los límites, los objetivos inexistentes o inactivos y las asociaciones docentes inválidas. No se crea contenido parcial al fallar la operación.}
+\requisito{RF-06}{Edición y eliminación de reseñas}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El autor sin bloqueo podrá modificar el texto opcional y la calificación de sus reseñas vigentes, o eliminarlas mediante borrado lógico. La edición mantendrá los límites de 1 a 5 estrellas y de 10 a 3000 caracteres cuando haya texto; se podrá retirar el texto y conservar la calificación. La administración podrá retirarlas por moderación. La edición no cambiará el objetivo ni la condición de anonimato.}{Una cuenta ajena no puede editar ni eliminar la reseña como autor. Al editar, omitir el campo texto conserva el contenido previo; enviarlo vacío o nulo lo retira sin eliminar la calificación. La reseña eliminada o retirada deja de verse públicamente y se excluye de los promedios de todas las fichas relacionadas.}
+\requisito{RF-07}{Cálculo de calificaciones promedio}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El sistema deberá calcular la media de las calificaciones de todas las reseñas vigentes de cada profesor y materia, incluidas las que no contienen texto, y mostrarla con un decimal junto con su cantidad. Una reseña de profesor en una materia participará en ambas fichas. El recálculo se realizará en la transacción de creación, edición o retiro.}{Los promedios y totales incluyen las reseñas vigentes con texto y sin texto. Quitar únicamente el texto no elimina la calificación del cálculo. Una reseña combinada se cuenta una vez en cada ficha relacionada. Cuando no hay calificaciones, se muestra Sin calificaciones.}
+\requisito{RF-08}{Comentarios en reseñas}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{Los usuarios autenticados y sin bloqueo podrán agregar comentarios de hasta 1000 caracteres a reseñas vigentes, con nombre o de forma anónima, y eliminar los propios. Se mostrarán cronológicamente, sin respuestas anidadas. Administración podrá retirar comentarios ajenos.}{Se rechazan textos vacíos y reseñas no disponibles. El comentario anónimo oculta la identidad y la presencia de su autor en las salidas públicas. Solo su autor puede eliminarlo como propietario y administración puede retirarlo.}
+\requisito{RF-09}{Reacciones mediante emojis}{Funcional}{Necesidad del módulo y código fuente}{Media/Deseado}{El usuario autenticado y sin bloqueo podrá elegir una reacción por reseña entre Útil, Me encanta, Divertido, Sorprendente y En desacuerdo. Podrá cambiarla o retirarla. El sistema mostrará los totales por tipo.}{No existe más de una reacción del mismo usuario sobre la misma reseña. Cambiar o retirar actualiza el contador sin duplicados. No se aceptan reacciones sobre reseñas eliminadas.}
+\subsubsection{Archivos, recursos y administración}
+\diagrama{cu-interacciones-recursos}{0.95}{Casos de uso: archivos, recursos y administración.}
+\requisito{RF-10}{Adjuntos de reseñas y recursos}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El usuario sin bloqueo podrá adjuntar hasta cinco archivos PDF, JPG/JPEG o PNG a una publicación, con un máximo de 10 MiB por archivo. Se almacenarán en disco privado con nombres internos generados. Los visitantes podrán abrir o descargar los adjuntos de publicaciones públicas vigentes.}{Los archivos válidos se vinculan a su publicación. Se rechazan formatos, contenido o tamaños no admitidos. Los adjuntos de una reseña eliminada dejan de servirse por su ruta pública.}
+\requisito{RF-11}{Publicación y consulta de recursos académicos}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El estudiante sin bloqueo podrá publicar un recurso en una materia activa, con título de hasta 150 caracteres, descripción opcional de hasta 2000 y entre uno y cinco adjuntos permitidos. Los recursos serán consultables públicamente. El autor o un administrador podrá eliminarlos.}{Un recurso sin título, materia activa o archivo válido se rechaza. Al eliminarlo se eliminan sus registros de archivos y favoritos y se solicita el borrado de los archivos físicos tras confirmar la transacción.}
+\requisito{RF-12}{Administración de profesores y materias}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{Administración podrá registrar, consultar, editar, activar o desactivar profesores y materias y mantener sus asociaciones. Se evitarán nombres duplicados sin distinguir mayúsculas y códigos de materia duplicados. La desactivación impedirá nuevas publicaciones sobre el elemento y conservará el historial.}{Una cuenta sin rol administrador no accede a estas operaciones. Los duplicados se rechazan y la desactivación conserva las reseñas existentes. Los cambios de la malla cumplen RF-18.}
+\requisito{RF-13}{Reportes y moderación de contenido}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El usuario sin bloqueo podrá reportar reseñas o comentarios ajenos y mensajes que haya recibido, con motivo y detalle opcional. Administración revisará reportes pendientes y resueltos, podrá conservar o retirar contenido público y aplicar RF-24. Los mensajes privados reportados se conservarán.}{Se rechazan reportes propios, duplicados o de mensajes ajenos a la conversación del reportante. La resolución registra administrador, decisión y fecha, y cierra los reportes pendientes del mismo contenido. Una segunda resolución se rechaza; retirar un mensaje privado no se permite.}
+\requisito{RF-14}{Publicación anónima de reseñas}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El estudiante podrá elegir el anonimato al crear la reseña. La interfaz, API y eventos públicos mostrarán Estudiante anónimo y ocultarán el identificador de la cuenta. La relación interna con su autor se conservará para autoría y moderación. Una reseña anónima no permitirá iniciar chat con su autor desde la publicación.}{Un visitante u otro estudiante no obtiene la identidad del autor desde la reseña o su evento. El propietario conserva su gestión y administración puede identificar al autor en el reporte. El intento de iniciar chat desde esa reseña se rechaza.}
+\requisito{RF-15}{Gestión de favoritos}{Funcional}{Necesidad del módulo y código fuente}{Media/Deseado}{El usuario autenticado y sin bloqueo podrá guardar o quitar reseñas y recursos como favoritos y consultar su lista privada. Cada relación usuario-publicación será única. Las reseñas eliminadas dejarán de mostrarse en la lista.}{Marcar o desmarcar actualiza la lista propia sin duplicados. Otro usuario no puede eliminar un favorito ajeno.}
+\requisito{RF-16}{Ordenamiento y selección de reseñas}{Funcional}{Necesidad del módulo y código fuente}{Media/Deseado}{Las reseñas de una ficha podrán ordenarse por más recientes, más antiguas, mayor o menor calificación. Las fichas permitirán seleccionar las reseñas de un docente en una materia o de una materia en un docente, según el contexto.}{La vista inicia con las reseñas más recientes. Un criterio válido cambia el orden sin modificar publicaciones. La selección conserva únicamente las reseñas que coinciden con la relación solicitada.}
+\requisito{RF-17}{Historial privado de publicaciones}{Funcional}{Necesidad del módulo y código fuente}{Media/Deseado}{El usuario sin bloqueo podrá consultar sus reseñas, comentarios y recursos del más reciente al más antiguo y filtrar por tipo. El historial incluirá reseñas y comentarios retirados por moderación con su indicación, y excluirá los eliminados voluntariamente por el autor.}{La sección solo contiene publicaciones de la cuenta autenticada. El contenido retirado conserva su contexto y no vuelve a hacerse público por aparecer en el historial.}
+\Needspace{22\baselineskip}\subsubsection{Ampliaciones del alcance implementado}
+\requisito{RF-18}{Consulta y mantenimiento de la malla de Software}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El sistema ofrecerá el catálogo organizado en ocho semestres y una vista de la malla. Las fichas indicarán prerrequisitos y materias que habilita cada asignatura. Administración podrá actualizar semestre y relaciones, exigiendo que los prerrequisitos pertenezcan a semestres anteriores y las materias habilitadas a posteriores.}{La carga base contiene 48 materias. Se puede combinar búsqueda por nombre o código con semestre. Se rechazan relaciones consigo misma y relaciones que incumplen el orden de semestres; las relaciones inversas se consultan de manera coherente.}
+\requisito{RF-19}{Reseñas de docente en una materia}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{Al reseñar una materia se podrá seleccionar un profesor activo asignado a ella. El sistema distinguirá Solo profesor, Solo materia y Profesor en una materia. La reseña combinada se mostrará en las dos fichas sin duplicar la publicación.}{Se rechaza un profesor inactivo o no asignado a la materia. La creación, edición y eliminación actualizan ambos promedios. La ausencia de docente mantiene una reseña exclusivamente de materia.}
+\requisito{RF-20}{Conversaciones privadas y envío de mensajes}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{El usuario sin bloqueo podrá buscar personas por nombre e iniciar conversaciones directas o desde una reseña con nombre o un recurso. La conversación podrá enviar texto de hasta 2000 caracteres, archivos o ambos. Los mensajes admitirán hasta cinco adjuntos PDF, JPG/JPEG, PNG, WebP o GIF de hasta 10 MiB cada uno; existe además una entrada opcional para un GIF.}{Solo los participantes leen, envían o consultan adjuntos. Se admiten archivos sin texto y se rechaza un envío sin contenido. No se permite conversar consigo mismo. La conversación conserva su historial si se elimina el recurso de origen. El canal WebSocket se autoriza por participación.}
+\requisito{RF-21}{Bloqueo personal de contactos}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{Un participante podrá bloquear o desbloquear al otro desde la conversación. Mientras exista bloqueo en cualquiera de los sentidos, se impedirán nuevas conversaciones y envíos entre ambas cuentas. El historial se conservará y el bloqueo no equivaldrá a una sanción administrativa.}{Después del bloqueo, ninguno de los dos participantes puede enviar mensajes al otro. El usuario que lo estableció puede retirarlo; si existe otro bloqueo o sanción vigente, la comunicación continúa restringida.}
+\requisito{RF-22}{Presencia y usuarios en línea}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{Los usuarios autenticados y sin bloqueo podrán consultar quién está en línea. Una página visible confirmará la presencia cada 30 segundos; cada presencia tendrá una vigencia de hasta 90 segundos, limitada también por la expiración del JWT. Los comentarios con nombre mostrarán presencia solo a usuarios autenticados.}{Se excluyen presencias vencidas, tokens revocados o anteriores al cambio de contraseña y cuentas bloqueadas. Cerrar una sesión elimina esa presencia; otra sesión vigente mantiene al usuario en línea. Los comentarios anónimos no revelan presencia ni identidad.}
+\requisito{RF-23}{Actualización de fotografía de perfil}{Funcional}{Necesidad del módulo y código fuente}{Media/Deseado}{El propietario sin bloqueo podrá sustituir su foto por una imagen JPG/JPEG, PNG o WebP de hasta 2 MiB y 4096 por 4096 píxeles. La imagen se almacenará en disco privado y se servirá mediante una ruta autenticada.}{Los tipos y tamaños inválidos se rechazan. Al sustituir la imagen se conserva la nueva ruta y se elimina el archivo anterior después de guardar el cambio. Un visitante no accede a la ruta de fotografías.}
+\requisito{RF-24}{Sanciones y administración de usuarios}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{Al resolver un reporte, administración podrá advertir durante 30 días o bloquear por 1, 7 o 30 días o hasta levantamiento, indicando motivo. No se exigirá una advertencia previa. Se mostrará al sancionado el motivo y vencimiento. Administración podrá consultar sanciones vigentes e historial y levantar por separado advertencias y bloqueos. Las cuentas administradoras no admitirán sanciones.}{La advertencia no restringe operaciones. El bloqueo permite iniciar sesión, consultar contenido público, ver el perfil propio y cerrar sesión, pero impide las rutas protegidas por CuentaActiva, incluida mensajería, publicación, favoritos e historial. Una sanción vencida o levantada deja de aplicarse y conserva trazabilidad.}
+\requisito{RF-25}{Inicialización de datos según el entorno}{Funcional}{Necesidad del módulo y código fuente}{Alta/Esencial}{La carga base incorporará la malla y el catálogo de docentes. En producción no ejecutará datos de demostración, cuentas de contraseña conocida ni asignaciones docentes de referencia. El administrador se creará mediante el comando admin:crear. Los entornos de demostración podrán incluir publicaciones y cuentas de ejemplo identificables.}{Con APP\_ENV=production, los seeders de demostración no crean datos, incluso al invocarlos individualmente. El comando administrativo valida los datos y permite iniciar sesión con la cuenta creada. Las reseñas de ejemplo se identifican como demostración.}
 
-\diagrama{cu-usuarios}{0.92}{Casos de uso del módulo de gestión de usuarios.}
+\subsection{Casos de uso y reglas de interacción}
+Los actores humanos son externos al sistema. Se conservan CU-15, CU-16 y CU-21 como referencias
+a procedimientos internos, no como objetivos de un actor denominado Sistema. Los diagramas
+resumen los objetivos principales y no sustituyen las reglas y alternativas escritas.
+Un estudiante representa aquí una cuenta sin bloqueo; administración hereda las consultas y
+acciones generales autorizadas, además de sus atribuciones específicas.
+{\small\setstretch{1.05}\begin{longtable}{|L{1.2cm}|L{6.1cm}|L{3.1cm}|L{3.7cm}|}\hline
+\textbf{CU} & \textbf{Nombre} & \textbf{Actor} & \textbf{Requisitos}\\\hline\endhead
+CU-01 & Solicitar registro & Visitante & RF-01 \\\hline
+CU-02 & Iniciar sesión & Visitante & RF-02 \\\hline
+CU-03 & Cerrar sesión & Usuario autenticado & RF-02 \\\hline
+CU-04 & Consultar perfil & Usuario autenticado & RF-03 \\\hline
+CU-05 & Actualizar nombre de usuario & Estudiante & RF-03 \\\hline
+CU-06 & Cambiar contraseña & Estudiante & RF-03 \\\hline
+CU-07 & Consultar historial propio & Estudiante & RF-17 \\\hline
+CU-08 & Buscar profesor o materia & Visitante & RF-04 \\\hline
+CU-09 & Consultar ficha y reseñas & Visitante & RF-04, RF-07 \\\hline
+CU-10 & Ordenar o seleccionar reseñas & Visitante & RF-16 \\\hline
+CU-11 & Publicar reseña & Estudiante & RF-05, RF-19 \\\hline
+CU-12 & Elegir anonimato de reseña & Estudiante & RF-14 \\\hline
+CU-13 & Editar reseña propia & Estudiante & RF-06 \\\hline
+CU-14 & Eliminar reseña propia & Estudiante & RF-06 \\\hline
+CU-15 & Recalcular promedios (procedimiento) & Interno & RF-07 \\\hline
+CU-16 & Difundir cambios (procedimiento) & Interno / Reverb & RNF-10 \\\hline
+CU-17 & Comentar con nombre o anónimo & Estudiante & RF-08 \\\hline
+CU-18 & Eliminar comentario propio & Estudiante & RF-08 \\\hline
+CU-19 & Gestionar reacción & Estudiante & RF-09 \\\hline
+CU-20 & Adjuntar archivos & Estudiante & RF-10 \\\hline
+CU-21 & Validar archivo (procedimiento) & Interno & RNF-06 \\\hline
+CU-22 & Abrir o descargar adjunto público & Visitante & RF-10 \\\hline
+CU-23 & Publicar recurso & Estudiante & RF-11 \\\hline
+CU-24 & Consultar recursos & Visitante & RF-11 \\\hline
+CU-25 & Eliminar recurso & Autor / Administrador & RF-11 \\\hline
+CU-26 & Guardar o quitar favorito & Estudiante & RF-15 \\\hline
+CU-27 & Consultar favoritos propios & Estudiante & RF-15 \\\hline
+CU-28 & Reportar contenido ajeno & Estudiante & RF-13 \\\hline
+CU-29 & Registrar o editar profesor & Administrador & RF-12 \\\hline
+CU-30 & Registrar o editar materia & Administrador & RF-12 \\\hline
+CU-31 & Cambiar estado del catálogo & Administrador & RF-12 \\\hline
+CU-32 & Consultar reportes & Administrador & RF-13 \\\hline
+CU-33 & Resolver reporte y sanción opcional & Administrador & RF-13, RF-24 \\\hline
+CU-34 & Retirar reseña o comentario & Administrador & RF-06, RF-08 \\\hline
+CU-35 & Confirmar código de correo & Visitante & RF-01 \\\hline
+CU-36 & Consultar materias por semestre & Visitante & RF-04, RF-18 \\\hline
+CU-37 & Mantener prerrequisitos & Administrador & RF-18 \\\hline
+CU-38 & Seleccionar docente de la materia & Estudiante & RF-19 \\\hline
+CU-39 & Iniciar o consultar conversación & Estudiante & RF-20 \\\hline
+CU-40 & Enviar mensaje y adjuntos & Estudiante & RF-20 \\\hline
+CU-41 & Bloquear o desbloquear contacto & Estudiante & RF-21 \\\hline
+CU-42 & Consultar y confirmar presencia & Estudiante & RF-22 \\\hline
+CU-43 & Cambiar fotografía propia & Estudiante & RF-23 \\\hline
+CU-44 & Consultar usuarios y sanciones & Administrador & RF-24 \\\hline
+CU-45 & Levantar sanción & Administrador & RF-24 \\\hline
+CU-46 & Inicializar datos y administrador & Responsable técnico & RF-25, RNF-11 \\\hline
+\end{longtable}}
+\casodeuso{CU-01 / CU-35}{Registro y confirmación}{Visitante}{RF-01}{No existe cuenta con ese nombre o correo.}{1. El visitante completa datos y confirmación de contraseña. 2. El servidor valida y guarda una solicitud pendiente con hashes. 3. Envía el código por correo. 4. El visitante lo introduce. 5. El servidor bloquea la solicitud, comprueba código y vigencia, crea la cuenta y elimina la solicitud. 6. Entrega JWT.}{Datos duplicados o inválidos: se solicita corrección. SMTP no disponible: no se completa el registro. Código erróneo: consume un intento; vencido o agotado: se rechaza. No se reutiliza una solicitud confirmada.}{Cuenta verificada con rol estudiante y sesión iniciada.}
+\casodeuso{CU-02 / CU-03}{Iniciar y cerrar sesión}{Visitante / usuario autenticado}{RF-02, RNF-03}{Cuenta existente para iniciar; token válido para cerrar.}{1. Se reciben correo y contraseña. 2. Se verifica el hash y se emite JWT. 3. El servidor consulta la cuenta y sus permisos en cada petición. 4. Al cerrar, registra la revocación, elimina la presencia del token y retira la cookie web.}{Credenciales inválidas: se deniega. Límite excedido: 429. Cuenta bloqueada: puede iniciar y consultar lo permitido, pero CuentaActiva deniega operaciones restringidas.}{El token autoriza hasta que vence, se revoca o queda invalidado por cambio de contraseña.}
+\casodeuso{CU-04 a CU-07 / CU-43}{Gestionar cuenta propia}{Usuario autenticado}{RF-03, RF-17, RF-23}{Sesión válida; sin bloqueo para cambios e historial.}{1. Abre Mi cuenta. 2. Consulta datos o cambia nombre, contraseña o fotografía. 3. El servidor valida usando la cuenta autenticada. 4. Guarda y muestra confirmación. 5. El historial muestra contribuciones propias con filtros por tipo.}{Nombre duplicado, clave actual incorrecta o foto inválida: no se aplica el cambio. El correo no es editable. La sustitución de imagen compensa el nuevo archivo si falla la persistencia.}{Cambios aplicados únicamente a la cuenta propia; la foto anterior se elimina tras guardar.}
+\casodeuso{CU-08 a CU-10 / CU-36}{Consultar catálogo y reseñas}{Visitante}{RF-04, RF-16, RF-18}{Aplicación y base de datos disponibles.}{1. Busca un nombre o abre materias. 2. En materias combina nombre o código con semestre. 3. Abre una ficha y revisa relaciones, calificaciones, reseñas o recursos. 4. Ordena o selecciona las reseñas por la relación docente-materia.}{Sin coincidencias: se muestra un estado vacío. Sin reseñas: Sin calificaciones. El filtro de reseñas no cambia el promedio general de la ficha.}{Información pública consultada sin modificar datos.}
+\casodeuso{CU-11 / CU-12 / CU-38}{Publicar reseña}{Estudiante}{RF-05, RF-07, RF-10, RF-14, RF-19}{Cuenta sin bloqueo; objetivo activo.}{1. Selecciona objetivo y calificación, y opcionalmente docente de la materia, texto, anonimato y adjuntos. 2. El servidor valida archivos y los guarda. 3. En transacción bloquea objetivos, valida la asociación y guarda la reseña. 4. Recalcula una o dos fichas. 5. Confirma y difunde eventos.}{Objetivo inactivo o docente no asignado: se rechaza. Fallo transaccional: se revierten filas y se compensan archivos. Fallo de Reverb tras guardar: se conserva la publicación. Texto ausente o vacío: válido con calificación. Texto no vacío menor de 10 o mayor de 3000 caracteres, o calificación ausente: se rechaza.}{Una publicación persistida, visible en las fichas relacionadas y con promedios actualizados.}
+\casodeuso{CU-13 a CU-16}{Editar, eliminar y actualizar promedio}{Autor de la reseña}{RF-06, RF-07, RNF-10}{Reseña vigente del usuario sin bloqueo.}{1. El autor modifica la puntuación y, si lo desea, el texto; puede vaciarlo sin eliminar la reseña. También puede solicitar eliminar la publicación. 2. El servicio verifica autoría. 3. Bloquea objetivos y reseña y aplica el cambio en transacción. 4. Recalcula las fichas relacionadas. 5. Difunde el promedio actualizado.}{Autor distinto: rechazo. Reseña retirada mientras se esperaba el bloqueo: contenido no disponible. Eliminación: borrado lógico, no eliminación de auditoría.}{Publicación y agregados permanecen coherentes; las reseñas eliminadas dejan de verse.}
+\casodeuso{CU-17 a CU-19}{Comentar y reaccionar}{Estudiante}{RF-08, RF-09}{Cuenta sin bloqueo y reseña vigente.}{1. Escribe comentario con nombre o anónimo, o elige reacción. 2. El servidor valida y comprueba disponibilidad. 3. Guarda comentario o alterna la reacción única. 4. Difunde el cambio. 5. El autor puede eliminar su comentario.}{Texto vacío, emoji inválido o reseña eliminada: rechazo. Seleccionar la misma reacción puede retirarla. El anonimato oculta también presencia.}{Interacción guardada sin reacciones duplicadas ni exposición pública de autores anónimos.}
+\casodeuso{CU-20 a CU-25}{Compartir y consultar material}{Estudiante / visitante / administrador}{RF-10, RF-11, RNF-06}{Cuenta sin bloqueo para publicar; materia activa.}{1. El estudiante escribe título y selecciona materia y archivos. 2. El servidor valida y almacena adjuntos. 3. Guarda recurso y metadatos en transacción. 4. El visitante consulta o descarga. 5. Autor o administración puede eliminar el recurso.}{Recurso sin archivos o formato inválido: rechazo. Fallo de persistencia: compensación. Un recurso eliminado pierde acceso público y sus favoritos se eliminan en cascada.}{Recurso consultable con archivos controlados, o eliminado con limpieza posterior de disco.}
+\casodeuso{CU-26 / CU-27}{Organizar favoritos}{Estudiante}{RF-15}{Cuenta sin bloqueo; publicación disponible.}{1. Marca o desmarca una publicación. 2. El servicio verifica tipo y disponibilidad y alterna su relación única. 3. Desde el perfil consulta la lista propia y abre una publicación o la retira de favoritos.}{Favorito ajeno: rechazo. Reseña eliminada: no aparece en la lista.}{Lista privada actualizada sin duplicados.}
+\diagrama{cu-administracion}{0.95}{Casos de uso administrativos y de reportes.}
+\casodeuso{CU-28 / CU-32 a CU-34}{Reportar y resolver contenido}{Estudiante / administrador}{RF-13, RF-24}{Contenido ajeno disponible; para mensajes, el reportante es receptor.}{1. El usuario indica motivo y detalle opcional. 2. Se registra el reporte único. 3. Administración revisa el contenido y el historial de sanciones. 4. Decide conservar o retirar contenido público y puede sancionar. 5. En transacción se aplican cambios y se cierran los reportes pendientes del contenido.}{Reporte propio, duplicado o de chat ajeno: rechazo. Reporte ya resuelto: conflicto. Mensaje privado: solo conservar, con sanción opcional. Retirar reseña recalcula las fichas.}{Decisión registrada con administrador y fecha; la sanción, si existe, conserva motivo y vigencia.}
+\casodeuso{CU-29 a CU-31 / CU-37}{Mantener catálogo y malla}{Administrador}{RF-12, RF-18}{Sesión de administración válida.}{1. Crea o edita un profesor o materia. 2. Asocia docentes, semestre y prerrequisitos. 3. Se validan nombres, códigos y orden de semestres. 4. Se guardan datos y relaciones en transacción. 5. Puede activar o desactivar el registro.}{Rol insuficiente, duplicados o secuencia de materias inválida: rechazo. Desactivar conserva el historial e impide nuevas publicaciones.}{Catálogo actualizado sin perder reseñas históricas.}
+\diagrama{cu-mensajeria}{0.95}{Mensajería privada, presencia y bloqueo personal.}
+\casodeuso{CU-39 / CU-40}{Conversar en privado}{Estudiante}{RF-20, RNF-09}{Ambas cuentas sin bloqueo administrativo ni bloqueo personal entre sí.}{1. Busca persona o abre chat desde publicación con autor visible. 2. El servicio reutiliza o crea conversación para ese par y origen. 3. Solo participantes consultan mensajes paginados. 4. Se envía texto, archivos o GIF. 5. Se bloquean participantes y conversación para guardar. 6. Se notifica por canal privado.}{Conversación ajena: no disponible. Reseña anónima, contacto propio, bloqueo o envío vacío: rechazo. Fallo de guardado: se compensan adjuntos. Fallo de difusión: la consulta HTTP conserva lo guardado.}{Mensaje persistido y consultable únicamente por participantes; la revisión del mensaje reportado tiene acceso administrativo específico.}
+\casodeuso{CU-41}{Bloquear o desbloquear contacto}{Participante}{RF-21}{Conversación propia y cuenta sin sanción de bloqueo.}{1. El participante elige bloquear. 2. Se bloquean las cuentas y se guarda el par dirigido. 3. Los nuevos envíos se rechazan en ambos sentidos. 4. El bloqueante puede desbloquear desde la misma conversación.}{Si el otro participante también bloqueó o tiene una sanción, retirar un bloqueo no habilita la comunicación.}{Historial conservado y permiso de nuevos envíos actualizado.}
+\casodeuso{CU-42}{Consultar y confirmar presencia}{Estudiante}{RF-22}{JWT vigente y cuenta sin bloqueo.}{1. La página visible envía confirmaciones cada 30 segundos. 2. Se actualiza la presencia del jti hasta 90 segundos o expiración del token. 3. El usuario consulta el directorio. 4. Al cerrar sesión se elimina su presencia.}{Sin confirmación, la presencia vence. Otra sesión vigente mantiene al usuario en línea. No se muestra estado en comentarios anónimos ni a visitantes.}{Directorio basado en sesiones recientes y autorizadas.}
+\casodeuso{CU-44 / CU-45}{Consultar y levantar sanciones}{Administrador}{RF-24}{Cuenta de administración; sanción vigente para levantarla.}{1. Consulta usuarios y motivos de sanción. 2. Selecciona quitar advertencia o desbloquear. 3. El servicio bloquea la cuenta y marca levantadas las sanciones vigentes de ese tipo. 4. Registra administrador y fecha sin borrar historial.}{Si no hay sanción vigente del tipo solicitado, se informa y no se cambia otra sanción. Levantar advertencia no elimina bloqueo.}{Permisos y avisos se evalúan con las sanciones todavía vigentes.}
+\casodeuso{CU-46}{Inicializar el entorno}{Responsable técnico}{RF-25, RNF-11}{Docker disponible y variables de entorno configuradas.}{1. Ejecuta el script en modo demo o produccion. 2. Se comprueba coherencia con APP\_ENV. 3. Prepara dependencias, recursos, claves y migraciones. 4. Carga el catálogo cuando corresponde. 5. En producción crea el administrador con credenciales propias.}{Docker, SMTP o dependencias no disponibles: se corrige el entorno antes de aceptar. Los seeders de ejemplo no se ejecutan en producción. No se elimina una base existente para actualizar.}{Entorno preparado según el modo, sujeto a prueba operativa y configuración de publicación.}
 
-\requisito{RF-01}{Registro de estudiantes}{Funcional}
-  {Necesidad de identificar a los autores de publicaciones}{Alta/Esencial}
-  {El sistema deberá permitir crear una cuenta con nombre de usuario, correo electrónico y
-   contraseña. Deberá verificar que los campos obligatorios estén completos, que el correo
-   tenga un formato válido y que no exista una cuenta con el mismo correo.}
-  {Al enviar un registro válido se crea la cuenta; ante un correo duplicado o campos
-   incorrectos se muestra un error y no se guarda el registro.}
+\subsection{Base de datos lógica y reglas de integridad}
+Las migraciones deben interpretarse en orden: una migración posterior puede sustituir una
+restricción inicial. En particular, una reseña puede tener profesor y materia simultáneamente
+y su texto puede ser nulo. La tabla distingue reglas declarativas de reglas del servicio.
+{\small\setstretch{1.05}\begin{longtable}{|L{3.1cm}|L{10.7cm}|}\hline
+\textbf{Entidad} & \textbf{Datos y reglas principales}\\\hline\endhead
+Usuario y registro pendiente & Nombre y correo únicos, hash, rol, verificación, fotografía y marca de validez de tokens. Solicitud con UUID, hash del código, intentos y expiración; se elimina al confirmar.\\\hline
+Profesor y materia & Nombre único sin distinguir mayúsculas; materia con código único opcional y semestre de 1 a 8. Estado activo, promedio y total. Asociación docente-materia muchos a muchos con marca de referencia.\\\hline
+Prerrequisito & Par de materias único, sin autorrelación en base de datos. El servicio exige semestres anteriores o posteriores según la dirección y sincroniza relaciones.\\\hline
+Reseña & Al menos un objetivo no nulo: profesor, materia o ambos. Calificación obligatoria de 1 a 5; texto nulo o no vacío. Las validaciones de creación y edición exigen de 10 a 3000 caracteres cuando se incluye texto. Anonimato, clave de demostración y retiro lógico. El servicio valida docente asignado.\\\hline
+Comentario y reacción & Comentario con autor, reseña, texto, anonimato y borrado lógico. Reacción única por usuario y reseña con tipo controlado.\\\hline
+Recurso y archivo & Recurso de una materia con autor y título. Archivo de reseña o recurso con ruta única, MIME y tamaño; el servicio valida contenido y cantidad.\\\hline
+Favorito & Relación única de usuario con reseña o recurso. Se filtran reseñas retiradas al consultar.\\\hline
+Conversación y mensaje & Dos participantes distintos y ordenados, par-origen único, referencias opcionales a publicación. Mensaje con autor, texto opcional, GIF opcional y adjuntos relacionados. El servicio comprueba participación y bloqueo.\\\hline
+Bloqueo personal & Par dirigido bloqueante-bloqueado único; se consulta en ambos sentidos para autorizar mensajes.\\\hline
+Reporte y sanción & Reporte sobre exactamente una reseña, comentario o mensaje; único por reportante y contenido. Sanción separada con tipo, motivo, vencimiento y responsables de imposición y levantamiento.\\\hline
+Presencia y revocación & Presencia por jti con cuenta, emisión y vigencia. Revocación por jti y expiración. Se excluyen sesiones inválidas de las consultas.\\\hline
+\end{longtable}}
+El límite de formatos y el reconocimiento MIME son validaciones de aplicación, no capacidades
+que la base de datos pueda comprobar sobre archivos físicos. Las conversaciones conservan el
+historial al perder el recurso de origen; la eliminación lógica preserva referencias de moderación.
 
-\requisito{RF-02}{Autenticación y cierre de sesión}{Funcional}
-  {Control de acceso a las operaciones de publicación}{Alta/Esencial}
-  {Los estudiantes y administradores deberán ingresar mediante correo y contraseña. El
-   sistema identificará el rol de la cuenta y permitirá cerrar la sesión. Los visitantes no
-   podrán realizar operaciones de publicación.}
-  {Con credenciales válidas se inicia sesión y se habilitan las funciones del rol; con
-   credenciales incorrectas se deniega el acceso. Tras cerrar sesión se bloquean las
-   operaciones privadas.}
+\subsection{Requisitos no funcionales}
+\requisito{RNF-01}{Facilidad de uso}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{La interfaz deberá emplear etiquetas comprensibles, mensajes de validación y navegación consistente entre catálogo, publicaciones y cuenta.}{En una prueba con cinco estudiantes, al menos cuatro completan sin ayuda el inicio de sesión, la búsqueda de una materia y la publicación de una reseña. La evaluación con participantes está pendiente.}
+\requisito{RNF-02}{Tiempo de respuesta}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{El catálogo y la consulta de reseñas deberán responder en un máximo de 3 segundos en al menos el 95 por ciento de las solicitudes con 20 usuarios concurrentes. Se excluyen descargas de archivos.}{Ejecutar la prueba de carga con 20 usuarios y 1000 peticiones, registrar entorno, versión, errores y percentil 95. Los errores cuentan como fallos. El anexo B registra la ejecución actual y sus límites.}
+\requisito{RNF-03}{Protección de cuentas y permisos}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{Las contraseñas y códigos de registro deberán guardarse mediante hash. El servidor verificará JWT, rol vigente, autoría, participación y bloqueo antes de autorizar cada operación protegida. Los formularios web usarán CSRF.}{Sin credenciales, con token inválido, rol insuficiente o cuenta ajena se rechazan las operaciones correspondientes. Los campos de rol enviados por un visitante no conceden administración.}
+\requisito{RNF-04}{Privacidad y anonimato}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{Las salidas públicas no deberán exponer correo, contraseña, código de registro, JWT ni la identidad de publicaciones anónimas. El propietario y la administración tendrán el acceso autorizado para cuenta y moderación.}{Revisar HTML, JSON y eventos públicos. Una publicación anónima no muestra nombre ni identificador del autor a terceros; el reporte administrativo permite identificarlo para moderar.}
+\requisito{RNF-05}{Compatibilidad y adaptación}{No funcional}{Calidad y restricciones del proyecto}{Media/Deseado}{Las funciones principales deberán operar en versiones recientes de Chrome y Firefox, en anchos de 375 y 1366 píxeles, sin desplazamiento horizontal no previsto.}{Registrar las tareas probadas y versiones de ambos navegadores. Incluir chat, malla y administración. La ejecución actual de Chrome presenta incidencias móviles y no acredita Firefox; véase el anexo B.}
+\requisito{RNF-06}{Validación y almacenamiento de archivos}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{Los adjuntos de publicaciones y chat deberán validar extensión, tipo declarado, contenido identificable y tamaño según el contexto. Las fotos de perfil aplicarán validación de imagen, formato, tamaño y dimensiones. El almacenamiento será privado.}{Rechazar tipos no permitidos, contenido falsificado, archivos vacíos y límites excedidos en adjuntos. Comprobar las reglas de fotografía y que los adjuntos privados exijan autorización. Identificar el MIME no equivale a un análisis antivirus.}
+\requisito{RNF-07}{Integridad de la información}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{Las claves foráneas, índices únicos y restricciones de base de datos deberán mantener referencias válidas. Las operaciones relacionadas usarán transacciones y bloqueos. Los archivos escritos antes de una transacción fallida se eliminarán mediante compensación.}{Probar creación, modificación, retiro, duplicados y fallos de almacenamiento. Los promedios coinciden con las reseñas vigentes y no se sirve contenido eliminado por sus rutas públicas. La consistencia de filas y disco se verifica por separado.}
+\requisito{RNF-08}{Organización y mantenimiento}{No funcional}{Calidad y restricciones del proyecto}{Media/Deseado}{El proyecto deberá separar vistas, controladores, validación, servicios y modelos, mantener pruebas e instrucciones reproducibles y gestionar cambios mediante Git.}{El repositorio contiene código organizado, README, migraciones y pruebas. El historial por integrante debe verificarse en el repositorio compartido; su mera existencia no demuestra participación individual.}
+\requisito{RNF-09}{Confidencialidad de mensajería}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{Las conversaciones y sus adjuntos deberán ser accesibles solo a participantes autorizados. Administración podrá revisar el mensaje denunciado y sus adjuntos desde el reporte. Los registros de mensajería no incluirán el texto de los mensajes ni sus archivos.}{Una tercera cuenta no puede leer la conversación, descargar adjuntos ni autorizar su canal privado. El reporte permite la revisión administrativa del mensaje señalado. Se inspeccionan los logs para comprobar la ausencia de contenido.}
+\requisito{RNF-10}{Tolerancia a fallos de difusión}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{El fallo de Reverb no deberá revertir una publicación o mensaje ya confirmado en PostgreSQL. Los eventos se emitirán después de guardar el cambio y el fallo de difusión quedará registrado.}{Simular una excepción al difundir y comprobar que el contenido sigue consultable por HTTP. La actualización en vivo puede requerir recargar o volver a consultar; no se garantiza entrega o reproducción de eventos perdidos.}
+\requisito{RNF-11}{Despliegue y persistencia local}{No funcional}{Calidad y restricciones del proyecto}{Alta/Esencial}{El proyecto deberá proporcionar un despliegue reproducible mediante Docker Compose y PowerShell. PostgreSQL utilizará el volumen pgdata y los archivos privados se conservarán en el directorio del proyecto. El modo producción requerirá configuración de correo y credenciales propias.}{Reiniciar los contenedores sin eliminar volúmenes ni directorios conserva datos y archivos. El script detecta incongruencias de modo y entorno. El servicio app usa un servidor de desarrollo; el modo producción del script no acredita una infraestructura pública endurecida.}
 
-\requisito{RF-03}{Consulta y actualización del perfil}{Funcional}
-  {Gestión básica de la cuenta del estudiante}{Media/Deseado}
-  {El estudiante autenticado podrá consultar su información, modificar su nombre de usuario
-   y contraseña, y revisar sus reseñas publicadas. El correo será el identificador principal
-   de la cuenta y no se modificará en esta versión.}
-  {Los cambios válidos quedan registrados y solo el propietario puede modificar la
-   información de su cuenta.}
+\subsection{Restricciones de diseño y operación}
+Los controladores reciben peticiones, las validaciones controlan el formato y los servicios
+concentran reglas de negocio reutilizables. Las lecturas de presentación también pueden
+realizarse en controladores. Los modelos representan relaciones y las migraciones definen
+restricciones. Esta organización no implica que toda operación del proyecto use exclusivamente
+servicios o transacciones.
 
-\requisito{RF-17}{Historial de publicaciones del estudiante}{Funcional}
-  {Necesidad de organizar las contribuciones realizadas}{Media/Deseado}
-  {El sistema deberá permitir que cada estudiante consulte desde su perfil un historial de
-   sus reseñas, comentarios y recursos académicos publicados. Cada registro mostrará
-   información básica como el contenido o título, la fecha de publicación y la materia o
-   profesor relacionado, según corresponda. El historial facilitará el acceso a las
-   publicaciones propias para su consulta y gestión.}
-  {Al ingresar a su historial, el estudiante visualizará sus publicaciones organizadas desde
-   la más reciente hasta la más antigua. Solo podrá consultar su propio historial privado y
-   acceder a las acciones permitidas sobre cada publicación.}
+La autenticación usa JWT sin sesión de identidad, pero consulta usuario y revocaciones en la
+base de datos. La web conserva sesiones auxiliares para CSRF, mensajes y registro pendiente;
+por ello no se describe toda la aplicación como completamente sin estado. Las transacciones
+relacionan publicaciones, promedios, reportes y sanciones. El disco requiere compensaciones
+porque no comparte la transacción de PostgreSQL.
 
-\casodeuso{CU-02}{Iniciar sesión}{Visitante (principal)}{RF-02, RNF-03}
-  {El visitante tiene una cuenta registrada.}
-  {\item El visitante abre «Iniciar sesión» e ingresa correo y contraseña.
-   \item El sistema busca la cuenta por correo y compara la contraseña con su hash.
-   \item El sistema emite un JWT firmado con el identificador, el nombre público, el rol, la
-         expiración y un identificador único.
-   \item El sistema entrega el token en una cookie HttpOnly (navegador) o en el cuerpo de la
-         respuesta (API) y registra el inicio de sesión en el log de autenticación.
-   \item La interfaz muestra las opciones correspondientes al rol.}
-  {\item Credenciales incorrectas: se muestra «correo o contraseña incorrectos» sin indicar
-         cuál falló, se registra el intento y no se emite token.
-   \item Más de cinco intentos por minuto: el sistema rechaza temporalmente nuevos intentos.}
-  {El usuario queda autenticado hasta que el token expire o cierre sesión (CU-03), lo que
-   revoca el token.}
+Los eventos se emiten después de guardar. No se ha definido un mecanismo de reintento duradero
+para difusión perdida. Los logs diarios de autenticación, publicaciones, moderación y
+mensajería tienen retención de 30 días en la configuración. La ruta \texttt{/estado} muestra
+información de aplicación y consulta PostgreSQL; no constituye un chequeo de todos los nodos.
 
-% ---------------------------------------------------------------------
-\subsubsection{Catálogo académico y reseñas}
+\section{Condiciones de aceptación}
+La aceptación exige demostrar los criterios de los requisitos esenciales en un entorno
+identificado y conservar comando, fecha, versión y salida de las pruebas. Una revisión estática
+permite comprobar presencia de reglas, pero no confirma por sí sola su ejecución correcta,
+rendimiento, compatibilidad o comportamiento bajo concurrencia real.
 
-\diagrama{cu-catalogo-resenas}{1}{Casos de uso del módulo de catálogo y reseñas.}
+La versión actual de los documentos se considera actualizada respecto del código inspeccionado.
+La batería actual está aprobada, pero la aceptación integral continúa condicionada por los
+resultados de carga e interfaz, los hallazgos abiertos y las evaluaciones pendientes con usuarios
+y Firefox. El anexo B recoge los resultados y el anexo C sus limitaciones.
 
-\requisito{RF-04}{Consulta de profesores y materias}{Funcional}
-  {Necesidad de localizar información académica}{Alta/Esencial}
-  {El sistema mostrará listados de profesores y materias y permitirá buscar registros
-   mediante coincidencias por nombre. Al seleccionar un elemento se abrirá su ficha, con
-   información básica, reseñas asociadas y calificación promedio cuando corresponda.}
-  {Una búsqueda con coincidencias presenta los registros encontrados; una búsqueda sin
-   resultados muestra un aviso. La ficha seleccionada muestra únicamente reseñas vinculadas
-   al registro.}
-
-\requisito{RF-05}{Publicación de reseñas y calificaciones}{Funcional}
-  {Necesidad de compartir experiencias estudiantiles}{Alta/Esencial}
-  {El estudiante autenticado podrá registrar una reseña sobre un profesor o una materia.
-   Cada reseña incluirá texto, una calificación entera de 1 a 5 estrellas, autor y fecha de
-   publicación. El estudiante seleccionará el elemento académico antes de publicarla.}
-  {Se guarda una reseña si existe el profesor o materia, el texto no está vacío y la
-   calificación está entre 1 y 5; de lo contrario se impide su publicación.}
-
-\requisito{RF-06}{Edición y eliminación de reseñas}{Funcional}
-  {Control de las publicaciones propias}{Alta/Esencial}
-  {El estudiante podrá editar el texto o la calificación de sus reseñas y eliminarlas. Las
-   opciones de modificación estarán disponibles para el autor; los administradores podrán
-   retirar reseñas mediante la moderación.}
-  {Los cambios se reflejan al guardar; una cuenta distinta del autor no puede editar ni
-   eliminar la reseña. Al eliminarla deja de mostrarse públicamente.}
-
-\requisito{RF-07}{Cálculo de calificaciones promedio}{Funcional}
-  {Consulta resumida de valoraciones académicas}{Alta/Esencial}
-  {El sistema calculará la media aritmética de las calificaciones de reseñas vigentes de
-   cada profesor y materia. Presentará el resultado con un decimal y la cantidad de reseñas
-   utilizadas.}
-  {El promedio se recalcula al crear, modificar o eliminar una calificación. Si no existen
-   reseñas se muestra «Sin calificaciones» en lugar de un valor numérico.}
-
-\requisito{RF-14}{Publicación anónima de reseñas}{Funcional}
-  {Necesidad de proteger la identidad pública de los estudiantes}{Alta/Esencial}
-  {El sistema deberá permitir que los estudiantes autenticados seleccionen si desean
-   publicar una reseña de manera anónima. Cuando se active esta opción, la publicación
-   mostrará el identificador «Estudiante anónimo» en lugar del nombre de usuario. Sin
-   embargo, el sistema conservará internamente la relación entre la reseña y su autor, con
-   el fin de permitir su edición, eliminación y moderación.}
-  {Al publicar una reseña anónima, los demás estudiantes y visitantes no podrán visualizar
-   la identidad de su autor. El propietario podrá gestionar su publicación y el
-   administrador conservará los permisos necesarios para moderarla.}
-
-\requisito{RF-16}{Ordenamiento de reseñas}{Funcional}
-  {Necesidad de facilitar la consulta de experiencias estudiantiles}{Media/Deseado}
-  {El sistema deberá permitir ordenar las reseñas asociadas a un profesor o materia mediante
-   criterios básicos: más recientes, más antiguas, mayor calificación y menor calificación.
-   El ordenamiento se realizará sobre las reseñas disponibles sin modificar su contenido ni
-   aplicar filtros avanzados.}
-  {Al seleccionar un criterio, las reseñas se mostrarán en el orden correspondiente. El
-   criterio predeterminado será mostrar primero las publicaciones más recientes.}
-
-\casodeuso{CU-11}{Publicar reseña}{Estudiante (principal); Servidor WebSocket (secundario)}
-  {RF-05, RF-07, RF-10, RF-14}
-  {El estudiante inició sesión (CU-02). El profesor o la materia existe y está activo.}
-  {\item El estudiante elige el profesor o la materia, la calificación (1 a 5 estrellas) y
-         escribe el texto; opcionalmente marca «anónima» (CU-12) y adjunta archivos (CU-20).
-   \item El sistema valida los datos y los archivos (CU-21).
-   \item En una transacción, el sistema bloquea la fila del profesor o materia, comprueba que
-         siga activo, guarda la reseña y sus archivos y recalcula el promedio y el total
-         (CU-15).
-   \item Tras confirmar la transacción, el sistema registra la publicación en el log y
-         difunde la nueva reseña y el nuevo promedio a quienes ven la ficha (CU-16).
-   \item El estudiante es dirigido a su reseña en la ficha.}
-  {\item Datos inválidos (texto vacío o calificación fuera de rango): se indican los errores
-         y no se guarda nada.
-   \item Registro desactivado: se informa que no admite nuevas publicaciones.
-   \item Falla al guardar: la transacción se revierte y los archivos ya almacenados se
-         eliminan (compensación).
-   \item Nodo WebSocket no disponible: la reseña se publica igual y se registra la falla
-         parcial.}
-  {La reseña es visible en la ficha; el promedio y el total reflejan la nueva calificación.}
-
-% ---------------------------------------------------------------------
-\subsubsection{Interacciones y recursos}
-
-\diagrama{cu-interacciones-recursos}{0.8}{Casos de uso del módulo de interacciones y recursos.}
-
-\requisito{RF-08}{Comentarios en reseñas}{Funcional}
-  {Intercambio de opiniones entre estudiantes}{Alta/Esencial}
-  {Los estudiantes autenticados podrán agregar comentarios de texto a una reseña y eliminar
-   los comentarios propios. Los comentarios se mostrarán con el autor y la fecha, ordenados
-   cronológicamente. No se incluirán respuestas anidadas en esta versión.}
-  {Un comentario no vacío se publica en la reseña seleccionada. Solo su autor o el
-   administrador puede retirarlo.}
-
-\requisito{RF-09}{Reacciones mediante emojis}{Funcional}
-  {Interacción rápida con publicaciones}{Media/Deseado}
-  {Los estudiantes autenticados podrán reaccionar a las reseñas con un conjunto fijo de
-   emojis. Cada usuario podrá tener una reacción activa por reseña, con opción de cambiarla
-   o retirarla. Se mostrará el total por tipo de reacción.}
-  {Al seleccionar un emoji se registra la reacción y se actualiza el contador. Al cambiarla
-   o retirarla no se generan reacciones duplicadas.}
-
-\requisito{RF-10}{Carga y consulta de archivos adjuntos}{Funcional}
-  {Necesidad de compartir documentos e imágenes}{Alta/Esencial}
-  {Los estudiantes podrán adjuntar a sus reseñas y publicaciones de recursos archivos PDF,
-   JPG o PNG, de hasta 10 MB cada uno. El sistema almacenará el archivo y su relación con la
-   publicación, y ofrecerá una opción para abrirlo o descargarlo.}
-  {Los archivos válidos quedan accesibles desde su publicación. Los archivos de otro formato
-   o mayores de 10 MB son rechazados con un mensaje de error.}
-
-\requisito{RF-11}{Publicación y consulta de recursos académicos}{Funcional}
-  {Organización de material de apoyo por materia}{Alta/Esencial}
-  {El estudiante autenticado podrá publicar un recurso con título, descripción opcional,
-   materia asociada y al menos un archivo permitido. Los usuarios podrán consultar los
-   recursos de una materia y abrir o descargar sus archivos. El autor podrá eliminar su
-   recurso.}
-  {El recurso se publica únicamente con título, materia válida y archivo permitido. Al
-   ingresar a una materia se muestran sus recursos y sus opciones de acceso.}
-
-\requisito{RF-15}{Gestión de publicaciones favoritas}{Funcional}
-  {Necesidad de conservar contenido académico de interés}{Media/Deseado}
-  {Los estudiantes autenticados podrán guardar reseñas y recursos académicos como favoritos
-   para consultarlos posteriormente. El sistema deberá proporcionar una sección dentro del
-   perfil donde se muestren los elementos guardados, permitiendo acceder a su contenido o
-   retirarlos de la lista de favoritos.}
-  {Al marcar una publicación como favorita, esta aparecerá en la sección correspondiente del
-   perfil. El estudiante podrá eliminarla de sus favoritos y el sistema evitará registros
-   duplicados de un mismo elemento.}
-
-% ---------------------------------------------------------------------
-\subsubsection{Administración}
-
-\diagrama{cu-administracion}{1}{Casos de uso del módulo de administración.}
-
-\requisito{RF-12}{Administración de profesores y materias}{Funcional}
-  {Mantenimiento del catálogo académico}{Alta/Esencial}
-  {El administrador podrá registrar, consultar y editar profesores y materias. También podrá
-   desactivar registros que no deban aparecer en nuevas publicaciones, conservando la
-   integridad de las reseñas existentes. Se evitarán nombres idénticos duplicados dentro de
-   cada catálogo.}
-  {Las operaciones administrativas se habilitan solo al rol administrador. Los registros
-   desactivados dejan de estar disponibles para nuevas reseñas y sus datos históricos se
-   conservan.}
-
-\requisito{RF-13}{Reportes y moderación de contenido}{Funcional}
-  {Prevención de publicaciones inapropiadas}{Alta/Esencial}
-  {Los estudiantes autenticados podrán reportar reseñas y comentarios indicando un motivo. El
-   administrador podrá consultar los reportes pendientes, revisar el contenido señalado y
-   decidir si lo conserva o retira, marcando el reporte como resuelto.}
-  {Cada reporte registra autor, contenido, motivo y estado. Solo el administrador puede
-   resolver reportes y retirar publicaciones ajenas.}
-
-\casodeuso{CU-33}{Resolver reporte}{Administrador}{RF-13, RF-06, RF-07}
-  {El administrador inició sesión y existe un reporte pendiente.}
-  {\item El administrador abre el reporte y revisa el contenido, el motivo y los demás
-         reportes sobre el mismo contenido.
-   \item El administrador elige «Conservar contenido» o «Retirar contenido».
-   \item En una transacción, el sistema bloquea el contenido y el reporte y comprueba que el
-         reporte siga pendiente.
-   \item Si la decisión es retirar, el contenido deja de mostrarse (se conserva marcado como
-         retirado por moderación) y, si es una reseña, se recalcula el promedio (CU-15).
-   \item El sistema marca como resueltos todos los reportes pendientes sobre ese contenido,
-         con la decisión, el administrador y la fecha, y registra la acción en el log de
-         moderación.}
-  {\item El reporte ya fue resuelto por otro administrador: se informa y no se aplica una
-         segunda decisión.
-   \item Una cuenta sin rol de administrador: el servidor rechaza la operación (403).}
-  {El reporte queda resuelto y el contenido conservado o retirado de forma consistente.}
-
-% ---------------------------------------------------------------------
-\subsection{Requisitos de rendimiento}
-
-Los requisitos no funcionales definen las condiciones de calidad y las restricciones medibles
-del sistema. Los valores propuestos deberán comprobarse durante las pruebas del proyecto. En
-esta versión se ubican en las secciones 3.3 a 3.6 según IEEE 830, conservando su
-identificador y su texto (Tabla~\ref{tab:rnf}).
-
-\begin{table}[H]
-  \centering\small
-  \renewcommand{\arraystretch}{1.2}
-  \caption{Ubicación de los requisitos no funcionales.}\label{tab:rnf}
-  \begin{tabularx}{\textwidth}{|L{1.9cm}|Y|L{4.8cm}|}
-    \hline
-    \textbf{ID} & \textbf{Grupo en la v1.0} & \textbf{Sección en la v1.1} \\ \hline
-    RNF-01 & Usabilidad y rendimiento & 3.6.1 Usabilidad \\ \hline
-    RNF-02 & Usabilidad y rendimiento & 3.3 Rendimiento \\ \hline
-    RNF-03 & Seguridad y privacidad & 3.6.2 Seguridad \\ \hline
-    RNF-04 & Seguridad y privacidad & 3.6.2 Seguridad \\ \hline
-    RNF-05 & Compatibilidad y archivos & 3.6.3 Portabilidad \\ \hline
-    RNF-06 & Compatibilidad y archivos & 3.6.2 Seguridad \\ \hline
-    RNF-07 & Fiabilidad y mantenibilidad & 3.4 Base de datos lógica \\ \hline
-    RNF-08 & Fiabilidad y mantenibilidad & 3.6.4 Mantenibilidad \\ \hline
-  \end{tabularx}
-\end{table}
-
-\requisito{RNF-02}{Tiempo de respuesta}{No funcional -- Rendimiento}
-  {Tiempo de espera aceptable en consultas académicas}{Alta/Esencial}
-  {El sistema deberá atender las operaciones de consulta del catálogo y visualización de
-   reseñas en un máximo de 3 segundos para al menos el 95\,\% de las solicitudes, con una
-   carga de 20 usuarios concurrentes. Se excluye la descarga de archivos.}
-  {Una prueba de carga de 20 usuarios concurrentes confirma que al menos el 95\,\% de las
-   consultas responde dentro del límite establecido.}
-
-% ---------------------------------------------------------------------
-\subsection{Requisitos de base de datos lógica}
-
-La Tabla~\ref{tab:entidades} resume las entidades persistentes y las reglas de integridad que
-la base de datos debe garantizar por sí misma, independientemente de la aplicación.
-
-\begin{table}[H]
-  \centering\small
-  \renewcommand{\arraystretch}{1.2}
-  \caption{Entidades y reglas de integridad.}\label{tab:entidades}
-  \begin{tabularx}{\textwidth}{|L{3cm}|Y|}
-    \hline
-    \textbf{Entidad} & \textbf{Datos y reglas} \\ \hline
-    Usuario & Nombre de usuario único, correo único, hash de contraseña, rol (estudiante o administrador). \\ \hline
-    Profesor, Materia & Nombre único sin distinguir mayúsculas; estado activo; promedio y total de reseñas. Materia con código único opcional. Relación muchos a muchos entre ambos. \\ \hline
-    Reseña & Autor, exactamente un objetivo (profesor o materia), texto no vacío, calificación entera entre 1 y 5, indicador de anonimato, marca de retiro por moderación. \\ \hline
-    Comentario & Reseña y autor; texto no vacío; marca de retiro por moderación. \\ \hline
-    Reacción & Una por usuario y reseña (índice único); tipo dentro del conjunto fijo. \\ \hline
-    Recurso & Autor, materia, título y descripción opcional. \\ \hline
-    Archivo & Pertenece exactamente a una reseña o a un recurso; nombre interno único; tamaño máximo de 10 MB. \\ \hline
-    Favorito & Un usuario guarda una reseña o un recurso, sin duplicados. \\ \hline
-    Reporte & Autor, exactamente un contenido (reseña o comentario), motivo, estado; un reporte por usuario y contenido; un reporte resuelto siempre tiene decisión. \\ \hline
-    Token revocado & Identificador único del JWT y su fecha de expiración (para cerrar sesión). \\ \hline
-  \end{tabularx}
-\end{table}
-
-\requisito{RNF-07}{Integridad de la información}{No funcional -- Fiabilidad}
-  {Consistencia de las relaciones entre entidades}{Alta/Esencial}
-  {La base de datos deberá mantener referencias válidas entre usuarios, profesores, materias,
-   reseñas, comentarios, reacciones y archivos. Las operaciones de eliminación o
-   desactivación no deberán producir registros huérfanos visibles.}
-  {Las pruebas de creación, edición y eliminación no producen comentarios sin reseña ni
-   recursos sin materia; las operaciones inválidas son rechazadas o tratadas de forma
-   consistente.}
-
-% ---------------------------------------------------------------------
-\subsection{Restricciones de diseño}
-
-\begin{itemize}[nosep]
-  \item \textbf{Autenticación sin estado con JWT:} el servidor no guarda sesiones de usuario;
-        cada petición se autentica verificando la firma, la vigencia y la revocación del token.
-  \item \textbf{Capa de servicios:} las reglas de negocio residen en servicios reutilizados por
-        la interfaz web y por la API; los controladores solo traducen peticiones y respuestas.
-  \item \textbf{Transacciones:} toda operación que modifique varias filas relacionadas (por
-        ejemplo, una reseña y el promedio de su ficha) se ejecuta en una única transacción.
-  \item \textbf{Despliegue en nodos} independientes (aplicación, base de datos, WebSocket y
-        tareas programadas) orquestados con Docker Compose.
-  \item \textbf{Registro de eventos:} los eventos relevantes de autenticación, publicación y
-        moderación se registran en archivos separados, sin contraseñas ni tokens.
-  \item Nombres de dominio (entidades, servicios, rutas) en español.
-\end{itemize}
-
-% ---------------------------------------------------------------------
-\subsection{Atributos del sistema}
-
-\subsubsection{Usabilidad}
-
-\requisito{RNF-01}{Facilidad de uso}{No funcional -- Usabilidad}
-  {Necesidad de una plataforma comprensible para estudiantes}{Alta/Esencial}
-  {La interfaz utilizará nombres claros para las acciones principales, formularios con
-   etiquetas, avisos de validación y navegación consistente entre catálogo, reseñas y
-   recursos.}
-  {En una prueba con al menos cinco estudiantes, cuatro deberán completar sin ayuda las
-   tareas de iniciar sesión, localizar una materia y publicar una reseña.}
-
-\subsubsection{Seguridad}
-
-\requisito{RNF-03}{Protección de cuentas y control de acceso}{No funcional -- Seguridad}
-  {Protección de usuarios y permisos por rol}{Alta/Esencial}
-  {Las contraseñas deberán almacenarse con un algoritmo de hash adecuado para contraseñas. El
-   servidor verificará la autenticación y el rol antes de permitir operaciones protegidas,
-   incluida la modificación de contenido y la administración.}
-  {No se almacenan contraseñas en texto plano y las pruebas de acceso deniegan operaciones de
-   usuarios sin sesión o sin el rol requerido.}
-
-\requisito{RNF-04}{Privacidad de los estudiantes}{No funcional -- Privacidad}
-  {Protección de datos personales}{Alta/Esencial}
-  {La información pública de las reseñas mostrará únicamente el nombre de usuario del autor;
-   no expondrá correos, contraseñas ni otros datos privados. La consulta de información de
-   cuenta estará restringida a su propietario y a las operaciones administrativas
-   autorizadas.}
-  {Un visitante y otro estudiante no pueden consultar el correo o los datos privados de una
-   cuenta ajena desde la interfaz ni desde las solicitudes al servidor.}
-
-\requisito{RNF-06}{Validación de archivos}{No funcional -- Seguridad de archivos}
-  {Control de archivos compartidos por estudiantes}{Alta/Esencial}
-  {El servidor aceptará únicamente PDF, JPG y PNG de hasta 10 MB por archivo, verificando
-   extensión, tipo declarado y contenido identificable. Los archivos se almacenarán con
-   nombres internos generados por el sistema.}
-  {Los intentos de subir formatos no permitidos, archivos mayores de 10 MB o archivos cuyo
-   contenido no coincida con el formato esperado son rechazados.}
-
-\subsubsection{Portabilidad}
-
-\requisito{RNF-05}{Compatibilidad y adaptación de interfaz}{No funcional -- Portabilidad}
-  {Acceso desde computadoras y dispositivos móviles}{Media/Deseado}
-  {La aplicación deberá funcionar en versiones recientes de Chrome y Firefox, con diseño
-   adaptable a pantallas de escritorio y móviles, sin exigir la instalación de software
-   adicional.}
-  {Las funcionalidades principales se ejecutan en ambos navegadores y se visualizan sin
-   desplazamiento horizontal en anchos de 375 px y 1366 px.}
-
-\subsubsection{Mantenibilidad}
-
-\requisito{RNF-08}{Organización y mantenimiento del código}{No funcional -- Mantenibilidad}
-  {Trabajo colaborativo de tres desarrolladores}{Media/Deseado}
-  {El proyecto deberá mantener una estructura modular que separe interfaz, lógica de negocio
-   y acceso a datos. El código y los cambios del proyecto se administrarán mediante un
-   repositorio Git compartido.}
-  {El repositorio contiene una estructura organizada, instrucciones para ejecutar el proyecto
-   y un historial de cambios identificables por integrante.}
-
-\subsubsection{Disponibilidad}
-
-La comunicación en tiempo real es un complemento: la caída del nodo WebSocket no debe impedir
-publicar, comentar ni reaccionar (falla parcial). Del mismo modo, si la base de datos no
-responde, el sistema informa el error sin exponer detalles internos, y la ruta de estado de
-los nodos permite comprobar qué componente falla.
-
-% =====================================================================
-\section{Consideraciones de aceptación}
-% =====================================================================
-
-El sistema se considerará conforme con esta versión de la ERS cuando se hayan verificado los
-requisitos esenciales mediante pruebas funcionales y de calidad.
-
-Las funciones de prioridad media se incorporarán según el avance del equipo, sin ampliar el
-alcance fuera de los módulos definidos.
-
-Los criterios cuantitativos son objetivos de prueba propuestos y no representan resultados ya
-medidos. El Apéndice~\ref{ap:verificacion} registra cómo se verificó cada requisito en la
-implementación entregada.
-
-\newpage
 \appendix
+\section{Matriz de trazabilidad}
+La matriz relaciona requisitos con sus pruebas; los resultados de la ejecución actual se detallan en el anexo B.
+Los componentes permiten localizar las reglas correspondientes en el repositorio.
+{\scriptsize\setstretch{1.05}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{1.2cm}|L{2.7cm}|L{4.6cm}|L{5.5cm}|}\hline
+\textbf{Req.} & \textbf{CU} & \textbf{Implementación} & \textbf{Prueba o validación}\\\hline\endhead
+RF-01 & CU-01, CU-35 & Registro\allowbreak{}Service, Autenticacion\allowbreak{}Service & Autenticacion\allowbreak{}Jwt\allowbreak{}Test \\\hline
+RF-02 & CU-02, CU-03 & Autenticacion\allowbreak{}Service, JwtService & Autenticacion\allowbreak{}Jwt\allowbreak{}Test, PresenciaTest \\\hline
+RF-03 & CU-04 a CU-06 & PerfilService, Perfil\allowbreak{}Controller & Autenticacion\allowbreak{}Jwt\allowbreak{}Test \\\hline
+RF-04 & CU-08, CU-09, CU-36 & Consulta\allowbreak{}Service, Materia\allowbreak{}Controller, Profesor\allowbreak{}Controller & CatalogoTest, Malla\allowbreak{}Software\allowbreak{}Test \\\hline
+RF-05 & CU-11 & ResenaService, ResenaRequest & ResenasTest, Malla\allowbreak{}Software\allowbreak{}Test \\\hline
+RF-06 & CU-13, CU-14, CU-34 & ResenaService, Moderacion\allowbreak{}Service & ResenasTest, ModeracionTest \\\hline
+RF-07 & CU-09, CU-15 & ResenaService, EsResenable & ResenasTest, Malla\allowbreak{}Software\allowbreak{}Test, CatalogoTest \\\hline
+RF-08 & CU-17, CU-18 & Comentario\allowbreak{}Service, Comentario\allowbreak{}Resource & Interacciones\allowbreak{}Test, PresenciaTest, ModeracionTest \\\hline
+RF-09 & CU-19 & Reaccion\allowbreak{}Service, TipoReaccion & Interacciones\allowbreak{}Test \\\hline
+RF-10 & CU-20 a CU-22 & ArchivoService, Archivo\allowbreak{}Controller, ReglasArchivos & ArchivosTest \\\hline
+RF-11 & CU-23 a CU-25 & RecursoService, RecursoRequest & ArchivosTest, ChatTest \\\hline
+RF-12 & CU-29 a CU-31 & Catalogo\allowbreak{}Service & ModeracionTest, Malla\allowbreak{}Software\allowbreak{}Test \\\hline
+RF-13 & CU-28, CU-32 a CU-34 & ReporteService, Moderacion\allowbreak{}Service & Interacciones\allowbreak{}Test, ModeracionTest, ChatTest \\\hline
+RF-14 & CU-12 & Resena, ResenaResource, ChatService & ResenasTest, ChatTest \\\hline
+RF-15 & CU-26, CU-27 & Favorito\allowbreak{}Service, Perfil\allowbreak{}Controller & Interacciones\allowbreak{}Test \\\hline
+RF-16 & CU-10 & OrdenResenas, Consulta\allowbreak{}Service & ResenasTest, Malla\allowbreak{}Software\allowbreak{}Test \\\hline
+RF-17 & CU-07 & Consulta\allowbreak{}Service, Perfil\allowbreak{}Controller & Interacciones\allowbreak{}Test, ModeracionTest \\\hline
+RF-18 & CU-36, CU-37 & Materia\allowbreak{}Controller, Catalogo\allowbreak{}Service, Malla\allowbreak{}Software\allowbreak{}Seeder & Malla\allowbreak{}Software\allowbreak{}Test \\\hline
+RF-19 & CU-11, CU-38 & ResenaService, Resena, Catalogo\allowbreak{}Service & Malla\allowbreak{}Software\allowbreak{}Test, Resenas\allowbreak{}Demostracion\allowbreak{}Test \\\hline
+RF-20 & CU-39, CU-40 & ChatService, ChatController, Mensaje\allowbreak{}Publicado & ChatTest \\\hline
+RF-21 & CU-41 & ChatService, bloqueos\_chat & ChatTest \\\hline
+RF-22 & CU-42 & Presencia\allowbreak{}Service, Presencia\allowbreak{}Controller & PresenciaTest \\\hline
+RF-23 & CU-43 & Perfil\allowbreak{}Controller, PerfilService & Autenticacion\allowbreak{}Jwt\allowbreak{}Test \\\hline
+RF-24 & CU-33, CU-44, CU-45 & Moderacion\allowbreak{}Service, Sancion, CuentaActiva & ModeracionTest, PresenciaTest \\\hline
+RF-25 & CU-46 & DatabaseSeeder, seeders, routes/console.php & Modos\allowbreak{}De\allowbreak{}Datos\allowbreak{}Test, Resenas\allowbreak{}Demostracion\allowbreak{}Test \\\hline
+RNF-01 & Todos & Vistas Blade & Evaluación con usuarios pendiente \\\hline
+RNF-02 & CU-08 a CU-10 & scripts/prueba-carga.php & Carga actual: no cumple RNF-02 \\\hline
+RNF-03 & CU-01 a CU-06 & JwtService, middlewares y servicios & Autenticacion\allowbreak{}Jwt\allowbreak{}Test, ModeracionTest, ChatTest \\\hline
+RNF-04 & CU-09, CU-12, CU-17 & API Resources y nombres públicos & CatalogoTest, ResenasTest, PresenciaTest \\\hline
+RNF-05 & Todos & Tailwind, vistas y JavaScript & Chrome: 3 desbordamientos móviles; Firefox pendiente \\\hline
+RNF-06 & CU-20 a CU-22, CU-40, CU-43 & ArchivoService, Perfil\allowbreak{}Controller & ArchivosTest, ChatTest, Autenticacion\allowbreak{}Jwt\allowbreak{}Test \\\hline
+RNF-07 & Todos & Migraciones y servicios & ResenasTest, ArchivosTest, ModeracionTest, Malla\allowbreak{}Software\allowbreak{}Test \\\hline
+RNF-08 & Todos & Estructura del repositorio & Inspección estática \\\hline
+RNF-09 & CU-28, CU-39, CU-40 & ChatService, canales y rutas de reportes & ChatTest \\\hline
+RNF-10 & CU-16, CU-40 & Difusion\allowbreak{}Service & ResenasTest; escenario de chat por repetir \\\hline
+RNF-11 & CU-46 & docker-compose.yml, desplegar.ps1 & Revisión de configuración; prueba operativa pendiente \\\hline
 
-\section{Matriz de trazabilidad}\label{ap:trazabilidad}
-
-{\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|L{1.45cm}|L{2.6cm}|L{5.2cm}|L{5.2cm}|}
-  \hline
-  \textbf{Req.} & \textbf{Casos de uso} & \textbf{Componente principal} & \textbf{Prueba automatizada} \\ \hline
-  \endfirsthead
-  \hline
-  \textbf{Req.} & \textbf{Casos de uso} & \textbf{Componente principal} & \textbf{Prueba automatizada} \\ \hline
-  \endhead
-  RF-01 & CU-01 & AutenticacionService::registrar & AutenticacionJwtTest (registro) \\ \hline
-  RF-02 & CU-02, CU-03 & AutenticacionService, JwtService & AutenticacionJwtTest (credenciales, Bearer, firma, expiración, logout) \\ \hline
-  RF-03 & CU-04 a CU-07 & PerfilService & AutenticacionJwtTest (cambio de contraseña) \\ \hline
-  RF-04 & CU-08, CU-09 & ConsultaService, modelos Profesor y Materia & CatalogoTest \\ \hline
-  RF-05 & CU-11 & ResenaService::publicar & ResenasTest (publicar, validación) \\ \hline
-  RF-06 & CU-13, CU-14, CU-34 & ResenaService::editar / eliminar & ResenasTest (autor), ModeracionTest \\ \hline
-  RF-07 & CU-09, CU-15 & ResenaService (recalcular en la transacción) & ResenasTest, CatalogoTest \\ \hline
-  RF-08 & CU-17, CU-18, CU-34 & ComentarioService, ModeracionService & InteraccionesTest, ModeracionTest \\ \hline
-  RF-09 & CU-19 & ReaccionService & InteraccionesTest (una reacción por usuario) \\ \hline
-  RF-10 & CU-20 a CU-22 & ArchivoService, ArchivoController & ArchivosTest \\ \hline
-  RF-11 & CU-23 a CU-25 & RecursoService & ArchivosTest (recurso, compensación) \\ \hline
-  RF-12 & CU-29 a CU-31 & CatalogoService & ModeracionTest (duplicados, desactivación) \\ \hline
-  RF-13 & CU-28, CU-32 a CU-34 & ReporteService, ModeracionService & ModeracionTest, InteraccionesTest \\ \hline
-  RF-14 & CU-12 & Resena::nombreAutorPublico, ResenaResource & ResenasTest (anónima: HTML, API y evento) \\ \hline
-  RF-15 & CU-26, CU-27 & FavoritoService & InteraccionesTest (favoritos) \\ \hline
-  RF-16 & CU-10 & Enum OrdenResenas & ResenasTest (orden) \\ \hline
-  RF-17 & CU-07 & ConsultaService::historial & InteraccionesTest, ModeracionTest (historial) \\ \hline
-  RNF-01 & Todos & Vistas Blade y componentes & Revisión de interfaz (prueba con usuarios pendiente) \\ \hline
-  RNF-02 & CU-08 a CU-10 & Nodo app con varios procesos & \texttt{scripts/prueba-carga.php} \\ \hline
-  RNF-03 & CU-02 & Hash bcrypt, guards JWT, middleware \textit{admin} & AutenticacionJwtTest, ModeracionTest \\ \hline
-  RNF-04 & CU-09, CU-12 & API Resources sin datos privados & CatalogoTest, ResenasTest \\ \hline
-  RNF-05 & Todos & Diseño adaptable (Tailwind) & Revisión automatizada a 375 y 1366 px \\ \hline
-  RNF-06 & CU-21 & ArchivoService::validar & ArchivosTest \\ \hline
-  RNF-07 & Todos & Claves foráneas, CHECK, índices únicos & ResenasTest, ModeracionTest \\ \hline
-  RNF-08 & --- & Estructura por capas & Revisión del repositorio \\ \hline
 \end{longtable}}
 
-\section{Estado de verificación}\label{ap:verificacion}
+\section{Estado de verificación al 12/12/2026}
+\subsection{Revisión actual}
+La batería actual aprobó 73 pruebas con 588 aserciones y cero fallos sobre PostgreSQL 17.11 y PHP 8.4.26. Artisan informó 204,51 segundos. La ejecución utilizó el proyecto Docker aislado apoyo-revision-proyecto2p y la base plataforma\_pruebas; la aplicación de demostración se publicó en localhost:18080.
 
-Resultados obtenidos sobre la implementación entregada (diciembre de 2026):
+La prueba de carga ejecutó 1000 consultas con 20 usuarios concurrentes: percentil 95 de 4,563 segundos, máximo de 5,831 segundos y 0 errores. El 51,8 por ciento respondió en hasta 3 segundos; no cumplió RNF-02 en este entorno.
 
-\begin{itemize}
-  \item \textbf{Pruebas automatizadas:} 43 pruebas de integración ejecutadas contra
-        PostgreSQL, todas aprobadas (223 verificaciones). Cubren RF-01 a RF-17 y RNF-03,
-        RNF-04, RNF-06 y RNF-07.
-  \item \textbf{RNF-02:} prueba de carga con 20 usuarios concurrentes y 1000 consultas de
-        catálogo y reseñas sin tiempos de espera: 100\,\% de las respuestas en menos de
-        3 segundos (percentil 95 global de 0,42 s y máximo de 0,53 s), sin errores.
-  \item \textbf{RNF-05:} 46 vistas revisadas con un navegador Chromium automatizado a 375 px
-        y 1366 px de ancho, sin desplazamiento horizontal. Falta la comprobación manual en
-        Firefox.
-  \item \textbf{RNF-01:} la interfaz cumple las pautas descritas; la prueba con cinco
-        estudiantes queda pendiente de ejecución por el equipo.
-  \item \textbf{RNF-08:} la estructura por capas está implementada y documentada en el
-        archivo README; el historial por integrante depende del uso del repositorio Git
-        compartido.
-\end{itemize}
+Se realizaron 52 comprobaciones en Google Chrome 158.0.8127.108 a 375 y 1366 píxeles. Todas devolvieron HTTP 200; tres presentaron desbordamiento horizontal a 375 píxeles: alta de profesores (540 píxeles), alta de materias (409) y usuarios (405). Se registraron cuatro errores JavaScript en los dos formularios administrativos. La conexión pública de Reverb mostró estado connected. Firefox no se evaluó.
+
+Los resultados se conservan en \texttt{docs/informe/resultados/}, con sufijo
+\texttt{2026-12-12}: salida de PHPUnit, XML JUnit, carga, navegador y prueba del límite JWT.
+La verificación corresponde a Git \texttt{f0e3d27669c7}; no se extiende a cambios posteriores del repositorio.
+Las dependencias se montaron en solo lectura
+desde la otra copia del proyecto, después de comprobar que su composer.lock era idéntico;
+la interfaz se compiló con las fuentes actuales. No se usó su base de datos.
+
+\subsection{Evidencia histórica conservada}
+El archivo \texttt{pruebas.txt} registra 43 pruebas aprobadas y 223 aserciones en 1,74 segundos.
+No identifica de forma suficiente la revisión de Git ni cubre todas las ampliaciones actuales;
+por ello se conserva como evidencia histórica, sin presentarlo como resultado de esta revisión.
+
+El registro de carga fechado el 09/12/2026 indica 20 usuarios, 1000 consultas, percentil 95 de
+0,422 segundos, máximo de 0,534 segundos y cero errores. El registro de adaptabilidad del
+08/12/2026 informa 46 vistas en Chromium a 375 y 1366 píxeles, sin desplazamiento horizontal.
+No se extienden esos resultados automáticamente a las nuevas pantallas ni a Firefox.
+
+\subsection{Validación pendiente}
+\begin{enumerate}[nosep]
+\item Resolver los hallazgos de interfaz y JWT y repetir los escenarios afectados; conservar las pruebas aprobadas como evidencia de su alcance específico.
+\item Revisar RNF-02 según los resultados del entorno evaluado, sin sustituirlos por cifras históricas.
+\item Evaluar Firefox y realizar la prueba de usabilidad con cinco estudiantes.
+\item Comprobar reinicios, persistencia y concurrencia real, además de los fallos simulados de difusión cubiertos por la batería.
+\end{enumerate}
+
+\section{Observaciones abiertas de la revisión}
+\begin{enumerate}
+\item \textbf{Diagnóstico y privacidad.} La ruta pública \texttt{/estado} devuelve nombre del nodo,
+versión de PostgreSQL o mensaje de excepción. No cumple una interpretación estricta de RNF-04
+respecto de ocultar información interna. Conviene limitar su acceso y reducir la respuesta.
+Esta revisión documental no modifica la ruta.
+\item \textbf{Cambio de contraseña.} La emisión y la comparación del JWT usan segundos. Se reprodujo que un token emitido en el mismo segundo del cambio continúa autenticando después de cambiar la contraseña. El escenario usó una cuenta temporal y revirtió la transacción; véase la evidencia del límite JWT. La batería aprobada no cubre ese caso.
+\item \textbf{Actualización en ambas fichas.} Las reseñas combinadas actualizan y difunden
+promedios en ambos objetivos. Comentarios y reacciones usan el canal del objetivo principal;
+la actualización instantánea de la otra ficha necesita una prueba específica y no se da por
+garantizada en este documento.
+\item \textbf{Interfaz móvil y JavaScript.} Chrome mostró desbordamientos en
+\path{/admin/profesores/crear}, \path{/admin/materias/crear} y \path{/admin/usuarios}
+a 375 píxeles. Los dos formularios declaran \texttt{data-contador} sin el identificador que
+\texttt{contadores()} busca en JavaScript; se produce un acceso a \texttt{textContent} de un
+elemento nulo. RNF-05 no se considera cumplido en esta revisión.
+\item \textbf{Concurrencia y preparación pública.} Los bloqueos y transacciones muestran medidas
+de consistencia, pero no demuestran ausencia absoluta de interbloqueos, tolerancia a toda
+caída ni alta disponibilidad. El Compose local y el modo produccion del script requieren
+trabajo adicional para una publicación pública segura y mantenida.
+\end{enumerate}

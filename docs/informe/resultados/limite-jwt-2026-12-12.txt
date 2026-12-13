@@ -1,0 +1,5 @@
+{
+    "escenario": "token emitido en el mismo segundo del cambio",
+    "token_anterior_aceptado": true,
+    "datos": "usuario temporal; transaccion revertida"
+}

@@ -6,7 +6,7 @@
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         @include('admin.nav', ['titulo' => 'Usuarios', 'subtitulo' => 'Sanciones vigentes de las cuentas. Las advertencias y los bloqueos con fecha vencen solos; levántalos aquí solo para corregir un error.'])
 
-        <div class="tarjeta mt-6 overflow-x-auto">
+        <div class="tarjeta relative mt-6 overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-stone-200 bg-stone-50">
                     <tr>
@@ -24,9 +24,9 @@
                             $advertencia = $cuenta->advertenciaVigente();
                         @endphp
                         <tr>
-                            <th scope="row" class="px-4 py-3 align-top wrap-anywhere">{{ $cuenta->name }}</th>
+                            <th scope="row" class="px-4 py-3 align-top break-words">{{ $cuenta->name }}</th>
                             <td class="px-4 py-3 align-top">{{ $cuenta->rol->etiqueta() }}</td>
-                            <td class="px-4 py-3 align-top">
+                            <td class="px-4 py-3 align-top whitespace-nowrap">
                                 @if (! $bloqueo && ! $advertencia)
                                     <span class="insignia bg-stone-100 text-stone-600">Sin novedad</span>
                                 @endif

@@ -53,9 +53,9 @@
             <input type="hidden" name="plan_enviado" value="1">
             @foreach (['prerrequisitos' => 'Debe aprobar antes', 'habilita' => 'Materias que habilita'] as $campo => $titulo)
                 @php $elegidas = array_map('intval', (array) (old('plan_enviado') ? old($campo, []) : ($editando ? $materia->{$campo}()->pluck('materias.id')->all() : []))); @endphp
-                <fieldset>
+                <fieldset class="min-w-0">
                     <legend class="etiqueta">{{ $titulo }}</legend>
-                    <div class="grid max-h-48 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
+                    <div class="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
                         @foreach ($opcionesMalla as $opcion)
                             <label class="flex items-start gap-2 text-sm">
                                 <input type="checkbox" name="{{ $campo }}[]" value="{{ $opcion->id }}" class="mt-1 accent-marca-700" @checked(in_array($opcion->id, $elegidas, true))>
@@ -68,14 +68,14 @@
                 </fieldset>
             @endforeach
 
-            <fieldset>
+            <fieldset class="min-w-0">
                 <legend class="etiqueta">Profesores que la dictan</legend>
                 @if ($profesores->isEmpty())
                     <p class="ayuda">Aún no hay profesores registrados. <a href="{{ route('admin.profesores.create') }}" class="enlace">Registrar uno</a>.</p>
                 @else
-                    <div class="mt-1 grid max-h-72 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
+                    <div class="mt-1 grid max-h-72 grid-cols-1 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
                         @foreach ($profesores as $profesor)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm hover:bg-stone-50 has-checked:bg-marca-50">
+                            <label class="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm hover:bg-stone-50 has-checked:bg-marca-50">
                                 <input type="checkbox" name="profesores[]" value="{{ $profesor->id }}" class="size-4 rounded accent-marca-700"
                                     @checked(in_array($profesor->id, array_map('intval', $seleccionados), true))>
                                 <x-avatar :nombre="$profesor->nombre" tamano="sm" />

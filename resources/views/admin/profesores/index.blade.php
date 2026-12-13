@@ -23,7 +23,7 @@
         @if ($profesores->isEmpty())
             <x-vacio icono="usuarios" :titulo="$q !== '' ? 'Ningún profesor coincide con «'.$q.'»' : 'No hay profesores registrados'" class="mt-6" />
         @else
-            <div class="tarjeta mt-6 overflow-x-auto">
+            <div class="tarjeta relative mt-6 overflow-x-auto">
                 <table class="w-full min-w-[40rem] text-left text-sm">
                     <thead class="border-b border-stone-200 bg-stone-50 text-xs font-semibold tracking-wide text-stone-500 uppercase">
                         <tr>

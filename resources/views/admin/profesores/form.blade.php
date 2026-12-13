@@ -40,18 +40,18 @@
                 </div>
             </div>
 
-            <fieldset>
+            <fieldset class="min-w-0">
                 <legend class="etiqueta">Materias que dicta</legend>
                 @if ($materias->isEmpty())
                     <p class="ayuda">Aún no hay materias registradas. <a href="{{ route('admin.materias.create') }}" class="enlace">Registrar una</a>.</p>
                 @else
-                    <div class="mt-1 grid max-h-72 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
+                    <div class="mt-1 grid max-h-72 grid-cols-1 gap-2 overflow-y-auto rounded border border-stone-200 p-3 sm:grid-cols-2">
                         @foreach ($materias as $materia)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm hover:bg-stone-50 has-checked:bg-marca-50">
+                            <label class="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm hover:bg-stone-50 has-checked:bg-marca-50">
                                 <input type="checkbox" name="materias[]" value="{{ $materia->id }}" class="size-4 rounded accent-marca-700"
                                     @checked(in_array($materia->id, array_map('intval', $seleccionadas), true))>
                                 <span class="min-w-0 flex-1">
-                                    <span class="block truncate font-medium text-stone-800">{{ $materia->nombre }}</span>
+                                    <span class="block font-medium text-stone-800 sm:truncate">{{ $materia->nombre }}</span>
                                     <span class="text-xs text-stone-500">{{ $materia->codigo ?? 'Sin código' }}@unless ($materia->activo) · inactiva @endunless</span>
                                 </span>
                             </label>

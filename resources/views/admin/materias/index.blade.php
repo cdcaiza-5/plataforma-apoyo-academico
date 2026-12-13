@@ -23,7 +23,7 @@
         @if ($materias->isEmpty())
             <x-vacio icono="libro" :titulo="$q !== '' ? 'Ninguna materia coincide con «'.$q.'»' : 'No hay materias registradas'" class="mt-6" />
         @else
-            <div class="tarjeta mt-6 overflow-x-auto">
+            <div class="tarjeta relative mt-6 overflow-x-auto">
                 <table class="w-full min-w-[44rem] text-left text-sm">
                     <thead class="border-b border-stone-200 bg-stone-50 text-xs font-semibold tracking-wide text-stone-500 uppercase">
                         <tr>

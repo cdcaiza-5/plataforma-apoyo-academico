@@ -237,6 +237,28 @@ class AutenticacionJwtTest extends TestCase
         $this->withToken($tokenNuevo)->getJson('/api/auth/yo')->assertOk();
     }
 
+    public function test_un_token_del_mismo_segundo_tampoco_sirve_tras_cambiar_la_contrasena(): void
+    {
+        // Todo ocurre en el mismo segundo: el token viejo y el cambio comparten «iat».
+        $this->freezeSecond();
+        $usuario = User::factory()->create();
+        $tokenViejo = app(JwtService::class)->emitir($usuario);
+
+        $respuesta = $this->withUnencryptedCookie('jwt', $tokenViejo)->put('/perfil/contrasena', [
+            'actual' => 'password',
+            'password' => 'nuevaClave123',
+            'password_confirmation' => 'nuevaClave123',
+        ])->assertSessionHas('exito');
+        $tokenNuevo = $respuesta->getCookie('jwt', decrypt: false)->getValue();
+
+        $this->withToken($tokenViejo)->getJson('/api/auth/yo')->assertUnauthorized();
+        $this->withToken($tokenNuevo)->getJson('/api/auth/yo')->assertOk();
+
+        // Un inicio de sesión en el mismo segundo, ya con la clave nueva, también sirve.
+        $tokenLogin = $this->postJson('/api/auth/login', ['email' => $usuario->email, 'password' => 'nuevaClave123'])->json('token');
+        $this->withToken($tokenLogin)->getJson('/api/auth/yo')->assertOk();
+    }
+
     public function test_el_scheduler_purga_solo_las_revocaciones_vencidas(): void
     {
         $usuario = User::factory()->create();

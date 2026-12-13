@@ -29,7 +29,9 @@ class JwtService
 {
     public function emitir(User $usuario): string
     {
-        $ahora = now()->timestamp;
+        // Nunca antes de la marca de cambio de contraseña: justo después de un cambio
+        // esa marca es el segundo siguiente (ver PerfilService::cambiarContrasena).
+        $ahora = max(now()->timestamp, $usuario->tokens_validos_desde?->timestamp ?? 0);
 
         // Nada privado en el payload: un JWT está firmado, no cifrado (cualquiera lo lee).
         $claims = [

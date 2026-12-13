@@ -116,8 +116,12 @@ class PerfilService
             throw new ContrasenaIncorrectaException();
         }
 
+        // El JWT guarda la hora en segundos. Si la marca fuera «ahora», un token emitido
+        // en este mismo segundo con la contraseña anterior seguiría sirviendo. La marca es
+        // el inicio del segundo siguiente; el token nuevo se emite desde ella y la
+        // tolerancia de reloj (jwt.tolerancia) lo acepta de inmediato.
         $usuario->password = $nueva;
-        $usuario->tokens_validos_desde = now();
+        $usuario->tokens_validos_desde = now()->startOfSecond()->addSecond();
         $usuario->save();
 
         Log::channel('autenticacion')->info('Contraseña cambiada; tokens anteriores invalidados', ['usuario' => $usuario->id]);

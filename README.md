@@ -232,4 +232,6 @@ docker compose exec app php artisan test tests/Feature
 php scripts/prueba-carga.php http://localhost:8000 20 50
 ```
 
-La suite usa la base separada `plataforma_pruebas`, creada la primera vez que arranca PostgreSQL. La especificación y el informe técnico están en [docs](docs/).
+La suite usa la base separada `plataforma_pruebas`, creada la primera vez que arranca PostgreSQL. La especificación y el informe técnico están en [docs](docs/), con los resultados de sus verificaciones en `docs/informe/resultados/`.
+
+Para recompilar los documentos se usa `make -C docs` (pdflatex). Los diagramas PDF ya están en el repositorio y no se redibujan solos. Tras editar un `.puml`, ejecuta `make -C docs diagramas` (requiere PlantUML y rsvg-convert) y confirma el PDF junto con el `.puml`.

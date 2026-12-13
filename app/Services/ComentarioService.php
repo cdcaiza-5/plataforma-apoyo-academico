@@ -51,14 +51,16 @@ class ComentarioService
             'usuario' => $autor->id,
         ]);
 
-        $this->difusion->difundir(new ComentarioPublicado(
-            $resena->objetivo()->canal(),
-            $resena->id,
-            $comentario->id,
-            $comentario->nombreAutorPublico(),
-            $comentario->texto,
-            $anonimo,
-        ));
+        foreach ($resena->canales() as $canal) {
+            $this->difusion->difundir(new ComentarioPublicado(
+                $canal,
+                $resena->id,
+                $comentario->id,
+                $comentario->nombreAutorPublico(),
+                $comentario->texto,
+                $anonimo,
+            ));
+        }
 
         return $comentario;
     }

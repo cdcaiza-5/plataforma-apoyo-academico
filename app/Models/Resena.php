@@ -77,6 +77,23 @@ class Resena extends Model
         return $this->materia_id ? $this->materia : $this->profesor;
     }
 
+    /**
+     * Canales públicos de las fichas donde se ve la reseña: la de su objetivo y, si es
+     * de un profesor en una materia, también la del profesor.
+     *
+     * @return list<string>
+     */
+    public function canales(): array
+    {
+        $canales = [$this->objetivo()->canal()];
+
+        if ($this->materia_id && $this->profesor_id) {
+            $canales[] = $this->profesor->canal();
+        }
+
+        return $canales;
+    }
+
     public function tipoObjetivo(): string
     {
         return $this->materia_id ? Materia::TIPO : Profesor::TIPO;

@@ -6,6 +6,8 @@ use App\Events\ComentarioPublicado;
 use App\Events\ReaccionesActualizadas;
 use App\Models\Comentario;
 use App\Models\Favorito;
+use App\Models\Materia;
+use App\Models\Profesor;
 use App\Models\Reaccion;
 use App\Models\Recurso;
 use App\Models\Resena;
@@ -119,5 +121,22 @@ class InteraccionesTest extends TestCase
         $this->comoUsuario($usuario)->get('/perfil/historial')->assertOk()
             ->assertSee('Mi propia reseña sobre el curso.')
             ->assertDontSee('Reseña escrita por otra persona.');
+    }
+
+    public function test_comentarios_y_reacciones_de_una_resena_de_profesor_en_materia_llegan_a_las_dos_fichas(): void
+    {
+        Event::fake([ComentarioPublicado::class, ReaccionesActualizadas::class]);
+        $materia = Materia::factory()->create();
+        $profesor = Profesor::factory()->create();
+        $resena = Resena::factory()->paraMateria($materia)->create(['profesor_id' => $profesor->id]);
+        $api = $this->conBearer(User::factory()->create());
+
+        $api->postJson("/api/resenas/{$resena->id}/comentarios", ['texto' => 'Coincido con la reseña.'])->assertCreated();
+        $api->putJson("/api/resenas/{$resena->id}/reaccion", ['tipo' => 'util'])->assertOk();
+
+        foreach ([ComentarioPublicado::class, ReaccionesActualizadas::class] as $evento) {
+            Event::assertDispatched($evento, fn ($e) => $e->canal === "materia.{$materia->id}");
+            Event::assertDispatched($evento, fn ($e) => $e->canal === "profesor.{$profesor->id}");
+        }
     }
 }

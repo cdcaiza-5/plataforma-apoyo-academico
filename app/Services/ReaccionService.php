@@ -104,7 +104,9 @@ class ReaccionService
     {
         $conteos = $this->conteos($resena);
 
-        $this->difusion->difundir(new ReaccionesActualizadas($resena->objetivo()->canal(), $resena->id, $conteos));
+        foreach ($resena->canales() as $canal) {
+            $this->difusion->difundir(new ReaccionesActualizadas($canal, $resena->id, $conteos));
+        }
 
         return ['conteos' => $conteos, 'mia' => $mia?->value];
     }

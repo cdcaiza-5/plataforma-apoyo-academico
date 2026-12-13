@@ -8,6 +8,7 @@ use App\Models\Recurso;
 use App\Models\Resena;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CatalogoTest extends TestCase
@@ -102,5 +103,25 @@ class CatalogoTest extends TestCase
                 ->assertSee('data-contador="contador-descripcion"', false)
                 ->assertSee('id="contador-descripcion"', false);
         }
+    }
+
+    public function test_la_pagina_de_estado_no_revela_detalles_de_la_base(): void
+    {
+        $this->get('/estado')->assertOk()
+            ->assertSee('Base de datos (db): Funcionando: PostgreSQL')
+            ->assertDontSee(DB::scalar('select version()'));
+
+        // Con la base caída, la página lo dice sin mostrar el mensaje del error.
+        config([
+            'database.connections.caida' => ['host' => 'nodo-inexistente.invalid'] + config('database.connections.pgsql'),
+            'database.default' => 'caida',
+        ]);
+        $this->get('/estado')->assertOk()
+            ->assertSee('Base de datos (db): Caído')
+            ->assertDontSee('nodo-inexistente')
+            ->assertDontSee('SQLSTATE');
+
+        // RefreshDatabase revierte su transacción en la conexión por defecto.
+        config(['database.default' => 'pgsql']);
     }
 }

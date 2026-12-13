@@ -9,6 +9,7 @@ use App\Services\ConsultaService;
 use App\Services\PerfilService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class InicioController extends Controller
@@ -52,11 +53,14 @@ class InicioController extends Controller
 
         try {
             // Enviamos una consulta al nodo db, por la red
-            $version = DB::scalar('select version()');
-            $estadoDb = 'Funcionando: '.$version;
+            DB::scalar('select 1');
+            $estadoDb = 'Funcionando: PostgreSQL';
         } catch (Throwable $e) {
-            // db no responde: no rompemos la página, solo informamos
-            $estadoDb = 'Caído: '.$e->getMessage();
+            // db no responde: no rompemos la página, solo informamos. La página es
+            // pública: ni la versión ni el mensaje del error (puede nombrar host o
+            // usuario de la base) salen de aquí; el detalle queda en el log.
+            Log::error('Estado: la base de datos no responde', ['error' => $e::class]);
+            $estadoDb = 'Caído';
         }
 
         return response("Servidor web (app): funcionando en el nodo {$nodo}\nBase de datos (db): {$estadoDb}\n")

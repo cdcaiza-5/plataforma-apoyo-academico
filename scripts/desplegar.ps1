@@ -12,7 +12,23 @@ $ErrorActionPreference = 'Stop'
 function Invoke-Compose {
     & docker compose @args
     if ($LASTEXITCODE -ne 0) {
-        throw "Docker Compose fallo al ejecutar: $($args -join ' ')"
+        $mensaje = "Docker Compose fallo al ejecutar: $($args -join ' ')"
+        if ($args[0] -eq 'up') {
+            $mensaje += '. Si el error de arriba dice que un puerto ya esta en uso (port is already allocated), cambia APP_PORT (y APP_URL), REVERB_PUBLIC_PORT o MAILPIT_PORT en .env y vuelve a ejecutar.'
+        }
+        throw $mensaje
+    }
+}
+
+function Test-PuertoLibre([int] $Puerto) {
+    $escucha = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $Puerto)
+    try {
+        $escucha.Start()
+        return $true
+    } catch {
+        return $false
+    } finally {
+        $escucha.Stop()
     }
 }
 
@@ -60,6 +76,23 @@ try {
         if ($config -match '(?m)^MAIL_HOST=mailpit') {
             Write-Warning 'MAIL_HOST=mailpit no entrega correos reales: configura un SMTP en .env o nadie podra registrarse.'
         }
+    }
+
+    # Antes de construir: los puertos del host que publica docker-compose deben estar libres.
+    # Los que ya ocupa este mismo proyecto en marcha no cuentan (el script se puede repetir).
+    $propios = (@(& docker compose ps --format '{{range .Publishers}}{{.PublishedPort}} {{end}}') -join ' ') -split '\s+'
+    $puertos = [ordered]@{ APP_PORT = 8000; REVERB_PUBLIC_PORT = 8080 }
+    if ($Modo -eq 'demo') { $puertos.MAILPIT_PORT = 8025 }
+    foreach ($variable in @($puertos.Keys)) {
+        $valor = [regex]::Match($config, "(?m)^$variable=\s*(\d+)").Groups[1].Value
+        if ($valor) { $puertos[$variable] = [int] $valor }
+        $puerto = $puertos[$variable]
+        if ($propios -contains "$puerto" -or (Test-PuertoLibre $puerto)) { continue }
+        $libre = $puerto + 1
+        while ($libre -lt 65535 -and (($puertos.Values -contains $libre) -or -not (Test-PuertoLibre $libre))) { $libre++ }
+        $ejemplo = "$variable=$libre"
+        if ($variable -eq 'APP_PORT') { $ejemplo += " (y APP_URL=http://localhost:$libre si apunta a localhost)" }
+        throw "El puerto $puerto ya esta en uso en este equipo. Usa otro libre en .env, por ejemplo $ejemplo, y vuelve a ejecutar."
     }
 
     Invoke-Compose build app reverb scheduler
@@ -141,7 +174,7 @@ DB::transaction(function () {
     if ($Modo -eq 'produccion') {
         Write-Host 'Para un dominio publico sirve public/ con un servidor web de produccion y HTTPS (ver README).'
     } else {
-        Write-Host 'Bandeja de correo local: http://localhost:8025'
+        Write-Host "Bandeja de correo local: http://localhost:$($puertos.MAILPIT_PORT)"
     }
 } finally {
     Pop-Location

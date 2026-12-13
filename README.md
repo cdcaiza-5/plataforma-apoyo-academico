@@ -131,10 +131,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\desplegar.ps1
 
 En Linux o macOS funciona igual con PowerShell 7 instalado: `pwsh scripts/desplegar.ps1`.
 
-El script prepara `.env` si falta, instala dependencias, compila la interfaz, aplica migraciones y
-levanta la plataforma. Puedes repetir el comando para actualizar el proyecto con los datos
-existentes. Reutiliza las dependencias de Composer si sus archivos de configuración no cambiaron y
-usa Node local cuando es compatible. Acepta dos modos:
+El script prepara `.env` si falta, comprueba que los puertos estén libres, instala dependencias,
+compila la interfaz, aplica migraciones y levanta la plataforma. Si un puerto está ocupado, se
+detiene antes de construir y sugiere uno libre. Puedes repetir el comando para actualizar el
+proyecto con los datos existentes. Reutiliza las dependencias de Composer si sus archivos de
+configuración no cambiaron y usa Node local cuando es compatible. Acepta dos modos:
 
 - `-Modo demo` (por defecto): en una base vacía carga los datos iniciales y levanta Mailpit.
 - `-Modo produccion`: si falta `.env`, lo crea con `APP_ENV=production` y `APP_DEBUG=false`. En una

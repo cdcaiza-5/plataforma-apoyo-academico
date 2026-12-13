@@ -211,6 +211,7 @@ function archivos() {
 function contadores() {
     document.querySelectorAll('textarea[data-contador]').forEach((area) => {
         const salida = document.getElementById(area.dataset.contador);
+        if (!salida) return;
         const actualizar = () => {
             salida.textContent = `${area.value.length} / ${area.maxLength}`;
         };

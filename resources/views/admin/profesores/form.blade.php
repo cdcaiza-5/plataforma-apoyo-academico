@@ -30,8 +30,11 @@
                     <x-error campo="departamento" />
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="descripcion" class="etiqueta">Descripción <span class="font-normal text-stone-400">(opcional)</span></label>
-                    <textarea id="descripcion" name="descripcion" rows="4" maxlength="2000" data-contador
+                    <div class="flex items-end justify-between">
+                        <label for="descripcion" class="etiqueta">Descripción <span class="font-normal text-stone-400">(opcional)</span></label>
+                        <span id="contador-descripcion" class="mb-1.5 text-xs text-stone-400 tabular-nums"></span>
+                    </div>
+                    <textarea id="descripcion" name="descripcion" rows="4" maxlength="2000" data-contador="contador-descripcion"
                         placeholder="Áreas de especialidad, horarios de tutoría…" @class(['campo', 'campo-error' => $errors->has('descripcion')])>{{ old('descripcion', $profesor->descripcion) }}</textarea>
                     <x-error campo="descripcion" />
                 </div>

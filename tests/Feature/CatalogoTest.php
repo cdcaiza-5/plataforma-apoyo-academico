@@ -87,4 +87,20 @@ class CatalogoTest extends TestCase
         $this->conBearer($autor)->getJson('/api/auth/yo')->assertJsonPath('data.email', 'privado@apoyo.test');
         $this->conBearer(User::factory()->create())->getJson('/api/auth/yo')->assertJsonMissing(['email' => 'privado@apoyo.test']);
     }
+
+    public function test_los_contadores_de_los_formularios_de_administracion_tienen_donde_escribir(): void
+    {
+        $admin = User::factory()->administrador()->create();
+        $paginas = [
+            route('admin.profesores.create'), route('admin.profesores.edit', Profesor::factory()->create()),
+            route('admin.materias.create'), route('admin.materias.edit', Materia::factory()->create()),
+        ];
+
+        foreach ($paginas as $pagina) {
+            // Sin el elemento de salida, contadores() fallaba y detenía el resto del JavaScript de la página.
+            $this->comoUsuario($admin)->get($pagina)->assertOk()
+                ->assertSee('data-contador="contador-descripcion"', false)
+                ->assertSee('id="contador-descripcion"', false);
+        }
+    }
 }

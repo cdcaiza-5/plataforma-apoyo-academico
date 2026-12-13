@@ -1,10 +1,15 @@
-# Genera los diagramas (PlantUML -> SVG -> PDF) y los documentos (pdflatex).
-#   make            todo
+# Genera los documentos (pdflatex) y, a pedido, los diagramas (PlantUML -> SVG -> PDF).
+#   make            ERS e informe, con los diagramas PDF que ya están en el repositorio
 #   make ers        solo la ERS
 #   make informe    solo el informe
-#   make limpiar    borra archivos auxiliares de LaTeX
+#   make diagramas  vuelve a dibujar los diagramas desde los .puml (necesita plantuml y rsvg-convert)
+#   make limpiar    borra archivos auxiliares de LaTeX y los SVG intermedios
+#
+# Los diagramas no se redibujan solos: después de clonar, git deja fechas de archivo
+# arbitrarias y make los redibujaría al azar. Tras editar un .puml, ejecutar
+# «make diagramas» y confirmar los PDF junto con el .puml.
 
-DIAGRAMAS := $(patsubst %.puml,%.pdf,$(wildcard diagramas/*.puml))
+DIAGRAMAS := $(wildcard diagramas/*.pdf)
 LATEX := pdflatex -interaction=nonstopmode -halt-on-error
 
 ERS := ers/ERS_Caiza_Frias_Medina.pdf
@@ -15,11 +20,16 @@ INFORME := informe/Informe_Caiza_Frias_Medina.pdf
 all: $(ERS) $(INFORME)
 ers: $(ERS)
 informe: $(INFORME)
-diagramas: $(DIAGRAMAS)
 
-diagramas/%.pdf: diagramas/%.puml diagramas/estilo.iuml
-	plantuml -tsvg $<
-	rsvg-convert -f pdf -o $@ $(<:.puml=.svg)
+# La fecha interna de cada PDF es la del último commit de su fuente, para que
+# volver a dibujar sin cambios produzca exactamente los mismos bytes.
+diagramas:
+	@for f in diagramas/*.puml; do \
+	  echo "$$f"; \
+	  plantuml -tsvg "$$f" || exit 1; \
+	  fecha=$$(git log -1 --format=%ct -- "$$f" diagramas/estilo.iuml 2>/dev/null); \
+	  SOURCE_DATE_EPOCH=$${fecha:-0} rsvg-convert -f pdf -o "$${f%.puml}.pdf" "$${f%.puml}.svg" || exit 1; \
+	done
 
 # Tres pasadas: índice, referencias cruzadas y «Página X de Y».
 $(ERS): ers/*.tex $(DIAGRAMAS)

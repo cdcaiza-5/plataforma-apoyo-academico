@@ -1,0 +1,7 @@
+# Intermedios de LaTeX y PlantUML (ver Makefile).
+*.aux
+*.out
+*.toc
+*.lof
+*.lot
+diagramas/*.svg

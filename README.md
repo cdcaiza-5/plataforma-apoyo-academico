@@ -17,8 +17,8 @@ Proyecto de **Aplicaciones Distribuidas** (NRC 36882, ESPE) de Caiza, Frias y Me
 - Búsqueda de profesores y materias por nombre. Las fichas muestran promedios de calificaciones y reseñas ordenables.
 - Catálogo de Software con panel lateral para combinar la búsqueda por nombre o código y el filtro de semestre. El filtro se conserva al cambiar de vista.
 - Las fichas muestran qué materias se deben aprobar primero y cuáles habilita cada asignatura. Una reseña de materia puede incluir al profesor y aparecer también en su ficha.
-- El catálogo inicial trae las 48 materias de la malla de Software y 104 docentes con sus áreas, tomados del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Los docentes se asignan a las materias desde Administración; la carga local incluye asignaciones (al menos dos docentes activos por materia, marcadas como referencia).
-- Las reseñas se identifican como **Solo profesor**, **Solo materia** o **Profesor en una materia**.
+- El catálogo inicial trae las 48 materias de la malla de Software y 104 docentes con sus áreas, tomados del [directorio público de la ESPE](https://www.espe.edu.ec/departamentos/ciencias-de-la-computacion/). Los docentes se asignan a las materias desde Administración; la carga local incluye asignaciones de ejemplo (al menos dos docentes activos por materia), marcadas «(de ejemplo)» en las fichas.
+- Una reseña puede ser de un profesor, de una materia o de un profesor en una materia. Cada reseña dice solo lo que su ficha no dice: en la del profesor, «en Redes»; en la de la materia, «con» el docente; en la página de la reseña, «sobre» ambos.
 - La carga local incluye reseñas de los tres tipos con docentes y materias del catálogo actual.
 - Reseñas y comentarios con nombre o anónimos, y reacciones. Los comentarios con nombre muestran **En línea** a usuarios autenticados mientras su autor esté conectado. Los comentarios anónimos ocultan la identidad y el estado de conexión. Las fichas se actualizan solas por Reverb y solo muestran un aviso si la conexión falla.
 - En una reseña, la puntuación de 1 a 5 estrellas es obligatoria y el texto es opcional.
@@ -99,7 +99,7 @@ En una base nueva, `docker compose exec app php artisan db:seed` carga los datos
 | Datos | Entorno local (`APP_ENV` distinto de `production`) | Producción (`APP_ENV=production`) |
 |---|---|---|
 | Malla de Software: 48 materias y prerrequisitos | Sí | Sí |
-| 104 docentes del directorio de la ESPE | Sí, más docentes ficticios y asignaciones de referencia | Sí, sin asignar a materias |
+| 104 docentes del directorio de la ESPE | Sí, más docentes ficticios y asignaciones de ejemplo | Sí, sin asignar a materias |
 | Cuentas | Usuarios iniciales con la contraseña `password` | Solo el administrador creado con `admin:crear` |
 | Reseñas, recursos y reportes | Ejemplos | Ninguno |
 | Correo | Mailpit | SMTP propio |
@@ -184,7 +184,7 @@ docker compose exec app php artisan db:seed --class=ResenasSeeder
 ```
 
 El primero agrega la malla y los docentes del directorio; el segundo, los docentes ficticios y las
-asignaciones de referencia; el tercero, las reseñas de ejemplo. Puedes repetirlos sin duplicar datos
+asignaciones de ejemplo; el tercero, las reseñas de ejemplo. Puedes repetirlos sin duplicar datos
 y conservan las reseñas existentes. En una base de producción, ejecuta solo el primero.
 
 Si un puerto está ocupado, cámbialo en `.env` como se indica en [Puertos locales](#puertos-locales) y vuelve a ejecutar `docker compose up -d`.

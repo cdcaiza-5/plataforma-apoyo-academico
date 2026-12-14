@@ -4,9 +4,9 @@
 
 @section('contenido')
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        @include('admin.nav', ['titulo' => 'Panel de control', 'subtitulo' => 'Estado general de la plataforma y reportes que esperan revisión.'])
+        @include('admin.nav', ['titulo' => 'Panel de control', 'subtitulo' => 'Revisa los reportes pendientes y gestiona las cuentas de usuarios.'])
 
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
             <a href="{{ route('admin.reportes.index') }}" @class([
                 'tarjeta group p-5 transition',
                 'border-rose-200 bg-rose-50/60' => $pendientes > 0,
@@ -17,21 +17,11 @@
                 <p @class(['mt-2 font-serif text-3xl font-semibold tabular-nums', 'text-rose-700' => $pendientes > 0, 'text-stone-900' => $pendientes === 0])>{{ $pendientes }}</p>
                 <p class="mt-1 text-xs text-stone-500 group-hover:text-stone-700">{{ $pendientes > 0 ? 'Revisar ahora →' : 'Todo al día' }}</p>
             </a>
-            @foreach ([
-                ['Profesores', $totales['profesores'], $totales['profesoresInactivos'], 'usuarios', route('admin.profesores.index')],
-                ['Materias', $totales['materias'], $totales['materiasInactivas'], 'libro', route('admin.materias.index')],
-            ] as [$etiqueta, $total, $inactivos, $icono, $url])
-                <a href="{{ $url }}" class="tarjeta group p-5 transition">
-                    <p class="flex items-center justify-between text-sm font-medium text-stone-600">{{ $etiqueta }} <x-icono :nombre="$icono" class="size-5 text-stone-400" /></p>
-                    <p class="mt-2 font-serif text-3xl font-semibold text-stone-900 tabular-nums">{{ $total }}</p>
-                    <p class="mt-1 text-xs text-stone-500">{{ $inactivos > 0 ? $inactivos.' inactivo'.($inactivos === 1 ? '' : 's') : 'Todos activos' }}</p>
-                </a>
-            @endforeach
-            <div class="tarjeta p-5">
+            <a href="{{ route('admin.usuarios.index') }}" class="tarjeta group p-5 transition">
                 <p class="flex items-center justify-between text-sm font-medium text-stone-600">Usuarios <x-icono nombre="usuario" class="size-5 text-stone-400" /></p>
                 <p class="mt-2 font-serif text-3xl font-semibold text-stone-900 tabular-nums">{{ $totales['usuarios'] }}</p>
-                <p class="mt-1 text-xs text-stone-500">Cuentas registradas</p>
-            </div>
+                <p class="mt-1 text-xs text-stone-500">Cuentas registradas →</p>
+            </a>
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -62,14 +52,6 @@
                             </div>
                         @endforeach
                     </dl>
-                </section>
-                <section class="tarjeta p-5">
-                    <h2 class="font-semibold text-stone-900">Accesos rápidos</h2>
-                    <div class="mt-4 grid gap-2">
-                        <a href="{{ route('admin.profesores.create') }}" class="btn-secundario justify-start"><x-icono nombre="mas" class="size-4" /> Registrar profesor</a>
-                        <a href="{{ route('admin.materias.create') }}" class="btn-secundario justify-start"><x-icono nombre="mas" class="size-4" /> Registrar materia</a>
-                        <a href="{{ route('estado') }}" class="btn-secundario justify-start" target="_blank" rel="noopener"><x-icono nombre="rayo" class="size-4" /> Estado del nodo</a>
-                    </div>
                 </section>
             </aside>
         </div>

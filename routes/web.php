@@ -42,11 +42,11 @@ Route::get('/archivos/{archivo}/descargar', [ArchivoController::class, 'descarga
 */
 Route::middleware('guest')->group(function () {
     Route::get('/registro', [AutenticacionController::class, 'mostrarRegistro'])->name('registro');
-    Route::post('/registro', [AutenticacionController::class, 'registrar'])->middleware('throttle:10,1');
+    Route::post('/registro', [AutenticacionController::class, 'registrar'])->middleware('throttle:10,1,registro');
     Route::get('/registro/codigo', [AutenticacionController::class, 'mostrarCodigo'])->name('registro.codigo');
-    Route::post('/registro/codigo', [AutenticacionController::class, 'confirmarRegistro'])->middleware('throttle:10,1');
+    Route::post('/registro/codigo', [AutenticacionController::class, 'confirmarRegistro'])->middleware('throttle:10,1,registro-codigo');
     Route::get('/login', [AutenticacionController::class, 'mostrarLogin'])->name('login');
-    Route::post('/login', [AutenticacionController::class, 'iniciarSesion'])->middleware('throttle:5,1');
+    Route::post('/login', [AutenticacionController::class, 'iniciarSesion'])->middleware('throttle:5,1,login');
 });
 
 /*
@@ -56,16 +56,16 @@ Route::middleware(['auth', CuentaActiva::class])->group(function () {
     Route::post('/logout', [AutenticacionController::class, 'cerrarSesion'])->withoutMiddleware(CuentaActiva::class)->name('logout');
 
     Route::get('/usuarios/en-linea', [PresenciaController::class, 'index'])->name('presencia.index');
-    Route::post('/usuarios/en-linea/estado', [PresenciaController::class, 'actualizar'])->middleware('throttle:30,1')->name('presencia.actualizar');
+    Route::post('/usuarios/en-linea/estado', [PresenciaController::class, 'actualizar'])->middleware('throttle:30,1,presencia')->name('presencia.actualizar');
 
     Route::prefix('mensajes')->name('chat.')->group(function () {
         Route::get('/', [ChatController::class, 'index'])->name('index');
-        Route::post('/personas/{destinatario}', [ChatController::class, 'directo'])->middleware('throttle:30,1')->name('directo');
+        Route::post('/personas/{destinatario}', [ChatController::class, 'directo'])->middleware('throttle:30,1,chat-abrir')->name('directo');
         Route::post('/publicaciones/{tipo}/{publicacion}', [ChatController::class, 'publicacion'])
             ->whereIn('tipo', ['resena', 'recurso'])->whereNumber('publicacion')
-            ->middleware('throttle:30,1')->name('publicacion');
+            ->middleware('throttle:30,1,chat-abrir')->name('publicacion');
         Route::get('/{chat}', [ChatController::class, 'show'])->whereNumber('chat')->name('show');
-        Route::post('/{chat}', [ChatController::class, 'enviar'])->whereNumber('chat')->middleware('throttle:60,1')->name('enviar');
+        Route::post('/{chat}', [ChatController::class, 'enviar'])->whereNumber('chat')->middleware('throttle:60,1,chat-enviar')->name('enviar');
         Route::match(['put', 'delete'], '/{chat}/bloqueo', [ChatController::class, 'cambiarBloqueo'])->whereNumber('chat')->name('bloqueo');
         Route::get('/{chat}/adjuntos/{adjunto}', [ChatController::class, 'adjunto'])->whereNumber(['chat', 'adjunto'])->name('adjunto');
         Route::get('/{chat}/gif/{mensaje}', [ChatController::class, 'gif'])->whereNumber(['chat', 'mensaje'])->name('gif');

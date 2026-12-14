@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Route;
 | Authorization: Bearer <token> y el guard "api" lo verifica en cada petición.
 */
 
-Route::post('/auth/registro', [AutenticacionController::class, 'registrar'])->middleware('throttle:10,1');
-Route::post('/auth/registro/codigo', [AutenticacionController::class, 'confirmarRegistro'])->middleware('throttle:10,1');
-Route::post('/auth/login', [AutenticacionController::class, 'iniciarSesion'])->middleware('throttle:5,1');
+Route::post('/auth/registro', [AutenticacionController::class, 'registrar'])->middleware('throttle:10,1,registro');
+Route::post('/auth/registro/codigo', [AutenticacionController::class, 'confirmarRegistro'])->middleware('throttle:10,1,registro-codigo');
+Route::post('/auth/login', [AutenticacionController::class, 'iniciarSesion'])->middleware('throttle:5,1,login');
 
 Route::get('/profesores', [CatalogoController::class, 'profesores']);
 Route::get('/profesores/{profesor}', [CatalogoController::class, 'profesor']);

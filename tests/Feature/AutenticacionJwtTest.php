@@ -269,4 +269,30 @@ class AutenticacionJwtTest extends TestCase
 
         $this->assertSame(1, TokenRevocado::count());
     }
+
+    public function test_limites_de_registro_y_login_usan_contadores_separados(): void
+    {
+        $usuario = User::factory()->create(['password' => 'claveSegura123']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/auth/registro', [])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/auth/login', [
+            'email' => $usuario->email,
+            'password' => 'claveSegura123',
+        ])->assertOk();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->postJson('/api/auth/login', [
+                'email' => $usuario->email,
+                'password' => 'incorrecta',
+            ])->assertUnauthorized();
+        }
+
+        $this->postJson('/api/auth/login', [
+            'email' => $usuario->email,
+            'password' => 'claveSegura123',
+        ])->assertStatus(429);
+    }
 }

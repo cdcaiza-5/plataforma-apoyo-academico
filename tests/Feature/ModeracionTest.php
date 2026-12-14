@@ -53,14 +53,16 @@ class ModeracionTest extends TestCase
         $this->comoUsuario(User::factory()->administrador()->create())->get('/admin')->assertOk();
     }
 
-    public function test_el_panel_muestra_moderacion_sin_accesos_al_catalogo(): void
+    public function test_el_panel_muestra_moderacion_y_accesos_al_catalogo(): void
     {
         $this->comoUsuario(User::factory()->administrador()->create())->get('/admin')
             ->assertOk()
             ->assertSee(route('admin.reportes.index'))
             ->assertSee(route('admin.usuarios.index'))
-            ->assertDontSee('/admin/profesores')
-            ->assertDontSee('/admin/materias');
+            ->assertSee(route('admin.profesores.index'))
+            ->assertSee(route('admin.materias.index'))
+            ->assertSee(route('admin.profesores.create'))
+            ->assertSee(route('admin.materias.create'));
     }
 
     public function test_el_rol_se_lee_de_la_base_y_no_solo_del_token(): void
